@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 const exercises = [
     {
         text: 'Vi såg en räv.',
-        audio: '/audio/visågenräv1.mp3',
+        audio: '/audio/visågenräv2.mp3',
     },
     {
         text: 'Vi såg en hare.',
