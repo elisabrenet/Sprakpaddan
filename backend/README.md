@@ -170,3 +170,15 @@ sessionskontroll. Efter inloggning väljer barnet sin avatar under Vem vill trä
 Välj profil och Byt profil på startsidan öppnar samma vy. Nyregistrerade vuxna
 kan först lägga till profiler i föräldrapanelen och sedan välja Till barnets profilval.
 Vald profil lagras fortfarande bara i Reacts tillstånd under sidvisningen.
+
+## Individuella ordljud i uttalsträningen
+
+Ordljud finns i frontend/public/audio/words. I frontend-mappen körs
+npm run audio:words för att uppdatera src/data/wordAudio.json. Detta sker också
+automatiskt före npm run dev, npm run build och npm test. Om nya filer läggs till
+medan utvecklingsservern körs kan förteckningen uppdateras med det manuella kommandot.
+Vanliga filnamn ska motsvara ordet med små bokstäver, till exempel räv.mp3.
+Cykeln är uttryckligen kopplat till cykeln1.mp3 i generatorn.
+Ord utan matchande fil visas som vanlig text. Hela meningar och enskilda ord
+använder samma ljudspelare så att ljuden inte överlappar. Frontendens npm test
+kontrollerar ordmatchning, skiljetecken och filkopplingar.

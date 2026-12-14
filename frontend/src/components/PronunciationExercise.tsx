@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import ExerciseCompletion from './ExerciseCompletion'
+import ListenButton from './ListenButton'
+import wordAudio from '../data/wordAudio.json'
+import { findWordAudio, splitSentence } from '../utils/sentenceWords'
 
 type Exercise = {
     id: number
@@ -142,11 +145,13 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         }
     }, [loading, selectedCategory])
 
-    async function playSentence() {
+    async function playAudio(path: string) {
         const audio = audioRef.current
         if (!audio) return
 
         setError('')
+        audio.pause()
+        audio.src = path
         audio.currentTime = 0
 
         try {
@@ -158,6 +163,10 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
 
             setError('Ljudet kunde inte spelas upp. Försök igen.')
         }
+    }
+
+    function playSentence() {
+        if (exercise?.audio) void playAudio(exercise.audio)
     }
 
     function nextSentence() {
@@ -248,7 +257,17 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                 ) : (
                     <>
                         <p>Lyssna på meningen. Prova sedan att säga den själv.</p>
-                        <h3>{exercise.text}</h3>
+                        <div className="sentence-with-audio">
+                        <h3>{splitSentence(exercise.text).map((part, index) => {
+                            const path = findWordAudio(part, wordAudio)
+                            return path ? (
+                                <button key={index} type="button" className="pronunciation-word"
+                                    aria-label={`Lyssna på ordet ${part}`} title={`Lyssna på ${part}`}
+                                    onClick={() => void playAudio(path)}>{part}</button>
+                            ) : <span key={index}>{part}</span>
+                        })}</h3>
+                        <ListenButton onClick={playSentence} disabled={!exercise.audio} />
+                        </div>
                         {!exercise.audio && <p>Den här meningen saknar ljud just nu.</p>}
 
                         <audio
@@ -258,9 +277,6 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                             onError={() => setError('Ljudfilen kunde inte laddas.')}
                         />
 
-                        <button type="button" className="exercise-button" onClick={playSentence} disabled={!exercise.audio}>
-                            Lyssna på meningen
-                        </button>
                         <button type="button" className="exercise-button" onClick={nextSentence} disabled={savingCompletion}>
                             Nästa mening
                         </button>

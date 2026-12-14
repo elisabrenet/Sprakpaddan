@@ -213,6 +213,78 @@
   font-weight: bold;
 }
 
+.sentence-with-audio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.sentence-with-audio > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.listen-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background-color: #27623f;
+  color: #fff;
+  cursor: pointer;
+}
+
+.listen-icon-button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.listen-icon-button:hover {
+  background-color: #1c4b2f;
+}
+
+.listen-icon-button:focus-visible {
+  outline: 3px solid #20352b;
+  outline-offset: 3px;
+}
+
+.listen-icon-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pronunciation-word {
+  display: inline;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.pronunciation-word:hover {
+  background-color: #e5f1e8;
+  text-decoration-style: solid;
+}
+
+.pronunciation-word:focus-visible {
+  outline: 2px solid #27623f;
+  outline-offset: 3px;
+}
+
 .reading-question {
   min-width: 0;
   margin: 24px 0 16px;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ListenButton from './ListenButton'
 
 
 const modes = {
@@ -125,16 +126,14 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                     {imageError && <p role="alert">Bilden kunde inte laddas. Gå tillbaka och öppna ordspelet igen.</p>}
                 </>
             ) : (
-                <>
+                <div className="sentence-with-audio">
                     <p className="reading-sentence">{exercise.text}</p>
-                </>
+                    {exercise.audio && <ListenButton onClick={playSentence} />}
+                </div>
             )}
             {mode === 'reading' && exercise.audio && <>
             <audio ref={audioRef} src={exercise.audio ?? undefined} preload="none"
                 onError={() => setAudioError('Ljudfilen kunde inte laddas.')} />
-            <button type="button" className="exercise-button" onClick={playSentence} disabled={!exercise.audio}>
-                Lyssna på meningen
-            </button>
             {audioError && <p role="alert">{audioError}</p>}
             </>}
             <fieldset className={mode === 'wordgame' ? 'wordgame-answers' : 'reading-question'}

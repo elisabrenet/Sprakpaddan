@@ -4,6 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "audio:words": "node scripts/generate-word-audio.mjs",
+    "predev": "npm run audio:words",
+    "prebuild": "npm run audio:words",
+    "pretest": "npm run audio:words",
+    "test": "node --test tests/*.test.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
