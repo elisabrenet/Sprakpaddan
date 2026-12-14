@@ -1,25 +1,138 @@
 import { useEffect, useRef, useState } from 'react'
+import ExerciseCompletion from './ExerciseCompletion'
 
-const exercises = [
-    {
-        text: 'Vi såg en räv.',
-        audio: '/audio/visågenräv2.mp3',
-    },
-    {
-        text: 'Vi såg en hare.',
-        audio: '/audio/visågenhare.mp3',
-    },
-    {
-        text: 'Musen satt i en bur.',
-        audio: '/audio/musensattienbur.mp3',
-    },
-]
+type Exercise = {
+    id: number
+    text: string
+    difficulty: number
+    audio: string | null
+}
 
-function PronunciationExercise() {
+type SoundCategory = {
+    id: number
+    code: string
+    name: string
+}
+
+function shuffleExercises(exercises: Exercise[]) {
+    const shuffled = [...exercises]
+
+    for (let index = shuffled.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1))
+        ;[shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]]
+    }
+
+    return shuffled
+}
+
+type PronunciationExerciseProps = {
+    onReturnToStart: () => void
+    childId: number | null
+    onProfileUnavailable: () => void
+}
+
+function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable }: PronunciationExerciseProps) {
     const [exerciseIndex, setExerciseIndex] = useState(0)
+    const [savingCompletion, setSavingCompletion] = useState(false)
     const [error, setError] = useState('')
     const audioRef = useRef<HTMLAudioElement>(null)
-    const exercise = exercises[exerciseIndex]
+    const [exercises, setExercises] = useState<Exercise[]>([])
+    const [loading, setLoading] = useState(false)
+    const [categories, setCategories] = useState<SoundCategory[]>([])
+    const [categoryError, setCategoryError] = useState('')
+    const [selectedCategory, setSelectedCategory] = useState<{
+        code: string | null
+        name: string
+    } | null>(null)
+    const exercise = exercises[exerciseIndex % exercises.length]
+
+    useEffect(() => {
+        const controller = new AbortController()
+
+        async function loadCategories() {
+            try {
+                const url = childId === null ? '/api/sound-categories' : `/api/children/${childId}/training`
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                    cache: 'no-store',
+                })
+
+                if (response.status === 401 || response.status === 404) {
+                    if (!controller.signal.aborted) onProfileUnavailable()
+                    return
+                }
+
+                if (!response.ok) {
+                    throw new Error('Ljudkategorierna kunde inte hämtas.')
+                }
+
+                const data: SoundCategory[] | {
+                    allCategories: boolean; categoryCodes: string[]; categories: SoundCategory[]
+                } = await response.json()
+                const available = Array.isArray(data) ? data : data.categories.filter(
+                    (category) => data.allCategories || data.categoryCodes.includes(category.code)
+                )
+
+                if (!controller.signal.aborted) {
+                    setCategories(available)
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    setCategoryError('Ljudkategorierna kunde inte hämtas.')
+                }
+            }
+        }
+
+        loadCategories()
+
+        return () => controller.abort()
+    }, [childId, onProfileUnavailable])
+
+    useEffect(() => {
+        if (selectedCategory === null) return
+
+        const category = selectedCategory
+        const controller = new AbortController()
+
+        async function loadExercises() {
+            try {
+                const base = childId === null ? '/api/exercises' : `/api/children/${childId}/exercises`
+                const url = category.code === null ? base : `${base}?category=${encodeURIComponent(category.code)}`
+
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                    cache: 'no-store',
+                })
+
+                if (response.status === 401 || response.status === 404) {
+                    if (!controller.signal.aborted) onProfileUnavailable()
+                    return
+                }
+
+                if (!response.ok) {
+                    throw new Error('Övningarna kunde inte hämtas.')
+                }
+
+                const data: Exercise[] = await response.json()
+
+                if (!controller.signal.aborted) {
+                    setExercises(category.code === null ? shuffleExercises(data) : data)
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    setError('Övningarna kunde inte hämtas. Försök igen senare.')
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false)
+                }
+            }
+        }
+
+        loadExercises()
+
+        return () => controller.abort()
+    }, [selectedCategory, childId, onProfileUnavailable])
 
     useEffect(() => {
         const audio = audioRef.current
@@ -27,7 +140,7 @@ function PronunciationExercise() {
         return () => {
             audio?.pause()
         }
-    }, [])
+    }, [loading, selectedCategory])
 
     async function playSentence() {
         const audio = audioRef.current
@@ -50,29 +163,119 @@ function PronunciationExercise() {
     function nextSentence() {
         audioRef.current?.pause()
         setError('')
-        setExerciseIndex((index) => (index + 1) % exercises.length)
+        setExerciseIndex((index) => index + 1)
+    }
+
+    function selectCategory(code: string | null, name: string) {
+        audioRef.current?.pause()
+        setExerciseIndex(0)
+        setExercises([])
+        setError('')
+        setLoading(true)
+        setSelectedCategory({ code, name })
+    }
+
+    function returnToCategories() {
+        audioRef.current?.pause()
+        setSelectedCategory(null)
+        setExercises([])
+        setExerciseIndex(0)
+        setError('')
+        setLoading(false)
+    }
+
+    if (selectedCategory === null) {
+        return (
+            <>
+                <button
+                    type="button"
+                    className="exercise-button"
+                    onClick={onReturnToStart}
+                >
+                    Tillbaka till startsidan
+                </button>
+                <section>
+                    <h2>Välj ljud</h2>
+                    <div className="sound-category-options" role="group" aria-label="Välj ljudkategori">
+                        <button
+                            type="button"
+                            className="exercise-button mixed-category-button"
+                            onClick={() => selectCategory(null, 'Blandat')}
+                        >
+                            Blandat
+                        </button>
+                        <div className="sound-category-row" style={categories.length < 3 ? {
+                            gridTemplateColumns: `repeat(${Math.max(categories.length, 1)}, minmax(0, 1fr))`,
+                            maxWidth: categories.length * 160,
+                        } : undefined}>
+                            {categories.map((category) => (
+                                <button
+                                    key={category.id}
+                                    type="button"
+                                    className="exercise-button"
+                                    onClick={() => selectCategory(category.code, category.name)}
+                                >
+                                    {category.name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    {categoryError && <p role="status">{categoryError}</p>}
+                </section>
+            </>
+        )
     }
 
     return (
-        <section>
-            <p>Lyssna på meningen. Prova sedan att säga den själv.</p>
-            <h2>{exercise.text}</h2>
-
-            <audio
-                ref={audioRef}
-                src={exercise.audio}
-                preload="none"
-                onError={() => setError('Ljudfilen kunde inte laddas.')}
-            />
-
-            <button type="button" className="exercise-button" onClick={playSentence}>
-                Lyssna på meningen
+        <>
+            <button
+                type="button"
+                className="exercise-button"
+                onClick={returnToCategories}
+                disabled={savingCompletion}
+            >
+                Tillbaka till ljudval
             </button>
-            <button type="button" className="exercise-button" onClick={nextSentence}>
-                Nästa mening
-            </button>
-            <p role="status">{error}</p>
-        </section>
+            <section>
+                <h2>{selectedCategory.name}</h2>
+
+                {loading ? (
+                    <p role="status">Hämtar övningar…</p>
+                ) : !exercise ? (
+                    <p role="status">
+                        {error || 'Det finns inga övningar i den här kategorin ännu.'}
+                    </p>
+                ) : (
+                    <>
+                        <p>Lyssna på meningen. Prova sedan att säga den själv.</p>
+                        <h3>{exercise.text}</h3>
+                        {!exercise.audio && <p>Den här meningen saknar ljud just nu.</p>}
+
+                        <audio
+                            ref={audioRef}
+                            src={exercise.audio ?? undefined}
+                            preload="none"
+                            onError={() => setError('Ljudfilen kunde inte laddas.')}
+                        />
+
+                        <button type="button" className="exercise-button" onClick={playSentence} disabled={!exercise.audio}>
+                            Lyssna på meningen
+                        </button>
+                        <button type="button" className="exercise-button" onClick={nextSentence} disabled={savingCompletion}>
+                            Nästa mening
+                        </button>
+                        {childId !== null ? (
+                            <ExerciseCompletion key={`${childId}-${exercise.id}-${exerciseIndex}`}
+                                childId={childId} exerciseId={exercise.id}
+                                onSavingChange={setSavingCompletion} onProfileUnavailable={onProfileUnavailable} />
+                        ) : (
+                            <p>Logga in och välj en barnprofil i föräldravyn för att spara övningen.</p>
+                        )}
+                        <p role="status">{error}</p>
+                    </>
+                )}
+            </section>
+        </>
     )
 }
 

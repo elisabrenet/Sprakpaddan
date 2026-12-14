@@ -1,0 +1,172 @@
+# Lokal backend
+
+Kör kommandona i backend-mappen. Databasanslutningen hämtas från den lokala
+`.env`-filen, som inte ska läggas i Git.
+
+## Databas
+
+Vid en ny installation körs först `db/schema.sql` och sedan `db/seed.sql` i
+PostgreSQL. Skapa därefter kontotabellerna med:
+
+```powershell
+npm run db:accounts
+npm run db:children
+npm run db:progress
+npm run db:training
+npm run db:reading
+npm run db:wordgame
+npm run db:reading-levels
+```
+
+Kommandot kan även köras i den befintliga databasen. Det tar inte bort övningar
+eller befintliga konton. `db/accounts.sql` innehåller tabellerna för vuxenkonton
+och sessioner.
+`db/children.sql` innehåller barnprofiler med smeknamn, avatar och koppling till
+vuxenkontot. `db/progress.sql` innehåller registrerade övningstillfällen.
+`db/training.sql` innehåller ljudurval per profil. `db/reading.sql` och
+`db/seed-reading.sql` lägger till läsfrågor, svar och försök. `db/wordgame.sql` och
+`db/seed-wordgame.sql` lägger till sex bildfrågor och deras svar. Alla sex kommandon kan köras
+igen utan att befintliga data tas bort.
+
+## Start och test
+
+```powershell
+npm run dev
+```
+
+```powershell
+npm test
+```
+
+Testerna behöver PostgreSQL och rättighet att skapa ett separat testschema.
+De använder slumpade `auth_test_`-, `reading_test_`- och `wordgame_test_`-scheman som tas bort efter testet.
+
+## Kontofunktion
+
+| Anrop | Funktion |
+| --- | --- |
+| POST /api/auth/register | Skapa vuxenkonto och logga in |
+| POST /api/auth/login | Logga in |
+| GET /api/auth/me | Hämta inloggat konto, annars user: null |
+| POST /api/auth/logout | Återkalla session och logga ut |
+| GET /api/children | Hämta egna barnprofiler och tillgängliga avatarer |
+| POST /api/children | Skapa en egen barnprofil |
+| PATCH /api/children/:id | Ändra smeknamn och avatar på en egen profil |
+| POST /api/children/:id/completions | Registrera en övad uttalsmening |
+| GET /api/children/:id/completions | Hämta totalsiffror och de tio senaste övningstillfällena |
+| GET /api/children/:id/training | Hämta profilens träningsval och alla kategorier |
+| PUT /api/children/:id/training | Ersätt profilens träningsval |
+| GET /api/children/:id/exercises | Hämta uttalsövningar med profilens ljudurval och valfritt category-filter |
+| GET /api/reading-exercises | Hämta läsfrågor för gästläget |
+| POST /api/reading-exercises/:exerciseId/answers | Kontrollera gästens svar utan att spara |
+| GET /api/children/:id/reading-exercises | Hämta läsfrågor med profilens ljudurval |
+| POST /api/children/:id/reading-exercises/:exerciseId/answers | Kontrollera och registrera profilens svar |
+| GET /api/wordgame-exercises | Hämta bildfrågor för gästläget |
+| POST /api/wordgame-exercises/:exerciseId/answers | Kontrollera gästens bildord utan lagring |
+| GET /api/children/:id/wordgame-exercises | Hämta bildfrågor med profilens ljudurval |
+| POST /api/children/:id/wordgame-exercises/:exerciseId/answers | Kontrollera och registrera profilens bildord |
+
+Registrering och inloggning tar JSON med `email` och `password`. Lösenordet ska
+vara 12–128 tecken. E-postadressen normaliseras till små bokstäver. Lösenordet
+hashas med Node.js scrypt och ett eget slumpat salt per konto. Sessionen gäller
+i sju dagar och sparas som en hash i PostgreSQL. Webbläsaren får en HttpOnly-cookie,
+inte en token i localStorage.
+
+POST-anrop kräver Origin från frontend. Lokalt tillåts localhost:5173 och
+127.0.0.1:5173. Ange `APP_ORIGIN` för en annan frontendadress. Vid produktion måste
+`NODE_ENV=production` och `APP_ORIGIN=https://din-adress` anges, och appen ska köras
+över HTTPS eftersom sessionscookien då får Secure-flaggan. API och frontend
+förutsätts ligga på samma webbursprung, som med Vites proxy lokalt.
+
+Registrering och inloggning har en enkel försöksbegränsning per IP i serverns minne.
+Den återställs vid omstart och behöver ersättas med en gemensam begränsning vid
+drift med flera serverinstanser. Lösenordsberäkningar begränsas också i antal.
+
+Barnprofiler tar JSON med `nickname` (1–30 tecken) och `avatar` (en kod från
+avatarlistan). Vuxenkontot hämtas alltid från sessionen. En annan förälders profiler
+visas inte och kan inte ändras. Samma smeknamn kan användas av olika vuxenkonton,
+men inte två gånger under samma konto.
+
+En vald profil visas på startsidan under den aktuella sidvisningen. Profilerna
+sparas i databasen; det aktiva profilvalet finns än så länge bara i Reacts tillstånd.
+Utloggning rensar valet. E-postverifiering och lösenordsåterställning är ännu
+inte implementerade.
+
+Jag har övat sparar ett självrapporterat övningstillfälle för vald barnprofil.
+Det innebär ingen bedömning av uttalet. POST tar `exerciseId` och `requestId`
+(UUID v4). Klienten behåller samma requestId när ett misslyckat försök skickas
+igen. Kombinationen av profil och requestId är unik i databasen, så ett omskick
+räknas inte dubbelt. Ett nytt medvetet övningstillfälle använder en ny nyckel.
+Servern kontrollerar session, profilägare och att övningen är en uttalsövning.
+
+Visa framsteg på en barnprofil visar antal övningstillfällen, antal olika övningar
+och högst tio senaste registreringar med tidpunkt. Uppgifterna sparas i PostgreSQL.
+
+Välj träningsljud öppnar profilens ljudurval i föräldravyn. PUT tar `allCategories`
+(boolean) och `categoryCodes` (en lista med kategorikoder). Alla ljud är standard
+och omfattar även kategorier som läggs till senare. Vid eget urval krävs minst en
+giltig kategori. Hela urvalet ersätts i en transaktion. Endast profilens vuxenkonto
+kan läsa och ändra inställningarna eller hämta profilens övningslista.
+
+Barnets ljudknappar visar valt urval. Blandat innehåller meningar från dessa
+kategorier utan dubbletter när samma mening har flera kategorier. En begäran om
+en kategori utanför urvalet ger en tom lista. Gästläget visar allt innehåll.
+
+## Lästräning
+
+Den första versionen innehåller nio läsfrågor på nivå 1, med tre alternativ per
+fråga och befintliga ljudfiler som stöd. GET lämnar inga facitfält. Backend
+kontrollerar `choiceId` mot frågan. Ett fel svar ger möjlighet att försöka igen.
+
+För vald barnprofil skickas även `runId` (ett lästillfälle) och `requestId`
+(ett svarsförsök), båda UUID v4. Samma requestId återanvänds efter nätverksfel.
+Svar och antal försök sparas i reading_answers. Vid första rätta svaret sparas
+en genomförd läsövning i exercise_completions med reading_attempts. Senare
+omskick eller svar på samma slutförda lästillfälle skapar ingen ny registrering.
+Ett nytt lästillfälle använder ett nytt runId. Gäster får återkoppling utan
+lagring. Förälderns historik skiljer läsning från självrapporterad uttalsträning.
+
+## Ordspel
+
+Sex bilder från `frontend/public/wordgame` används direkt som SVG:
+ring → Ring, fox → Räv, bed → Säng, star → Stjärna, chicken → Kyckling och heart → Hjärta.
+Varje bild har tre svenska ord att välja mellan. Fel svar ger ett nytt försök;
+rätt svar låser alternativen och visar Nästa. Rätt svar får en grön tumme upp i
+knappen och fel svar får ett rött kryss; ingen separat återkopplingstext visas. Efter sista bilden börjar listan om.
+Den första versionen har inga nya ljudfiler för ordspelet.
+
+`choice-exercises.js` delar svarskontroll, transaktion och skydd mot dubbla
+registreringar mellan läsning och ordspel. Ordspelets separata tabeller heter
+wordgame_questions, wordgame_choices och wordgame_answers. Samma JSON-fält
+choiceId, runId och requestId används som i lästräningen. Rätt svar sparar
+wordgame_attempts i exercise_completions. Historiken visar Ordspel och antal försök.
+Gäster kan spela utan lagring. Barnprofilens ljudurval filtrerar bildorden;
+en kategori utan bildord ger en tom lista med ett meddelande i gränssnittet.
+
+Tekniska referenser:
+- https://nodejs.org/api/crypto.html#cryptoscryptpassword-salt-keylen-options-callback
+- https://expressjs.com/en/5x/api/response/#res.cookie
+
+
+## Läsnivå per barnprofil
+
+Föräldrapanelens Välj läsnivå sparar en av två läsnivåer i child_reading_preferences.
+GET /api/children/:id/reading-settings hämtar difficulty (standard 1).
+PUT på samma adress tar { "difficulty": 1 } eller { "difficulty": 2 }.
+Båda kräver session och profilägarskap. Nivån påverkar bara läsövningslistan;
+profilens ljudurval används samtidigt. Gäster får nivå 1.
+
+npm run db:reading-levels förbereder inställningstabellen och tre nya texter
+genom db/seed-reading-level2.sql. Kommandot kan köras igen utan dubbletter.
+De tre texterna använder lasning-niva2-raven.mp3, lasning-niva2-ringen.mp3 och
+lasning-niva2-kjolen.mp3 i frontend/public/audio. Startdata kopplar ljudet även
+till befintliga texter utan att byta övnings-id eller påverka framstegen.
+Nivå 1 har fortsatt nio frågor med befintliga MP3-filer.
+
+## Barnets profilval
+
+Frontendens separata profilväljare använder befintliga GET /api/children och dess
+sessionskontroll. Efter inloggning väljer barnet sin avatar under Vem vill träna?.
+Välj profil och Byt profil på startsidan öppnar samma vy. Nyregistrerade vuxna
+kan först lägga till profiler i föräldrapanelen och sedan välja Till barnets profilval.
+Vald profil lagras fortfarande bara i Reacts tillstånd under sidvisningen.

@@ -4,7 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --env-file=.env --test",
+    "db:accounts": "node --env-file=.env scripts/setup-accounts.js",
+    "db:children": "node --env-file=.env scripts/setup-children.js",
+    "db:progress": "node --env-file=.env scripts/setup-progress.js",
+    "db:training": "node --env-file=.env scripts/setup-training.js",
+    "db:reading": "node --env-file=.env scripts/setup-reading.js",
+    "db:reading-levels": "node --env-file=.env scripts/setup-reading-levels.js",
+    "db:wordgame": "node --env-file=.env scripts/setup-wordgame.js",
     "dev": "node --env-file=.env --watch server.js"
   },
   "keywords": [],

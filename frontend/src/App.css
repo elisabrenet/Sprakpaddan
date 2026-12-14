@@ -45,3 +45,396 @@
   outline: 3px solid #20352b;
   outline-offset: 3px;
 }
+
+.sound-category-options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin: 16px 0;
+}
+
+.sound-category-options .exercise-button {
+  margin-top: 0;
+}
+
+.mixed-category-button {
+  box-sizing: border-box;
+  width: min(220px, 100%);
+  padding: 16px 28px;
+  font-size: 1.125rem;
+}
+
+.sound-category-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 480px);
+  gap: 12px;
+}
+
+.sound-category-row .exercise-button {
+  min-width: 0;
+  padding: 14px 8px;
+  font-size: 1.0625rem;
+}
+
+.start-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.start-page-header h1,
+.start-page-header .exercise-button {
+  margin: 0;
+}
+
+.account-form {
+  display: grid;
+  gap: 16px;
+  max-width: 28rem;
+}
+
+.account-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: bold;
+}
+
+.account-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #718a78;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.account-form input:focus-visible {
+  outline: 3px solid #27623f;
+  outline-offset: 2px;
+}
+
+.account-form .exercise-button {
+  margin-top: 0;
+}
+
+.account-mode-button {
+  margin-top: 16px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: #27623f;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.exercise-button:disabled,
+.account-mode-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.child-profile-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.child-profile-form {
+  margin-top: 24px;
+}
+
+.child-progress {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #cbd9ce;
+}
+
+.progress-history li {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.progress-history time {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.training-settings {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #cbd9ce;
+}
+
+.training-settings-form {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.training-settings-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #718a78;
+  border-radius: 8px;
+}
+
+.training-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.training-option input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: #27623f;
+}
+
+.training-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 8px;
+}
+
+.reading-sentence {
+  font-size: 1.6rem;
+  font-weight: bold;
+}
+
+.reading-question {
+  min-width: 0;
+  margin: 24px 0 16px;
+  padding: 16px;
+  border: 1px solid #718a78;
+  border-radius: 12px;
+}
+
+.reading-question legend {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.reading-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 12px;
+}
+
+.reading-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid #718a78;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #20352b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reading-choice-selected {
+  border-color: #526e85;
+  background-color: #edf3f7;
+}
+
+.reading-choice-correct {
+  border-color: #27623f;
+  background-color: #e5f1e8;
+}
+
+.reading-choice:focus-visible {
+  outline: 3px solid #27623f;
+  outline-offset: 3px;
+}
+
+.reading-choice:disabled {
+  cursor: default;
+}
+
+.progress-kind {
+  display: block;
+}
+
+.wordgame-card {
+  text-align: center;
+}
+
+.wordgame-picture {
+  display: grid;
+  place-items: center;
+  width: min(280px, 100%);
+  min-height: 240px;
+  margin: 24px auto;
+  border-radius: 24px;
+  background-color: #f2f7ee;
+}
+
+.wordgame-picture img {
+  display: block;
+  width: min(210px, 80%);
+  height: 210px;
+  object-fit: contain;
+}
+
+.wordgame-answers {
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.wordgame-card .reading-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.answer-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.answer-icon-correct {
+  color: #187137;
+}
+
+.answer-icon-wrong {
+  color: #bf2020;
+}
+
+.child-profile-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #cbd9ce;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile-emoji {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.profile-picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-picker-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 150px;
+  padding: 20px;
+  border: 2px solid #718a78;
+  border-radius: 12px;
+  background-color: #fff;
+  color: #20352b;
+  font: inherit;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.profile-picker-button:focus-visible {
+  outline: 3px solid #27623f;
+  outline-offset: 3px;
+}
+
+.profile-picker-avatar {
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.child-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.child-profile-actions .exercise-button,
+.child-profile-actions .account-mode-button {
+  margin-top: 0;
+}
+
+.parent-account-actions {
+  margin-top: 16px;
+}
+
+.avatar-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #718a78;
+  border-radius: 8px;
+}
+
+.avatar-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar-picker .avatar-option {
+  justify-items: center;
+  gap: 4px;
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.avatar-picker .avatar-selected {
+  border-color: #27623f;
+  background-color: #e5f1e8;
+}
+
+.avatar-option input {
+  width: auto;
+  padding: 0;
+  accent-color: #27623f;
+}
+
+.active-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: #e5f1e8;
+  border-radius: 8px;
+}
+
+.active-child p,
+.active-child .account-mode-button {
+  margin: 0;
+}
