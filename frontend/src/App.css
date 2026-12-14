@@ -133,14 +133,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   border: 1px solid #27623f;
   border-radius: 50%;
   background: transparent;
   color: #27623f;
   font: inherit;
+  font-size: 0.75rem;
   font-weight: bold;
   cursor: help;
 }
@@ -188,6 +189,10 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.parent-code-logout {
+  margin-left: 12px;
 }
 
 .exercise-button:disabled,
@@ -296,6 +301,21 @@
   background-color: #27623f;
   color: #fff;
   cursor: pointer;
+}
+
+.sentence-audio-controls {
+  display: inline-flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pronunciation-progress-info {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px solid #b8d5c2;
+  border-radius: 10px;
+  background-color: #edf6f0;
+  color: #203d2a;
 }
 
 .listen-icon-button svg {

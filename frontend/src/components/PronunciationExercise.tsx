@@ -173,6 +173,14 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         if (exercise?.audio) void playAudio(exercise.audio, true)
     }
 
+    function stopPlayback() {
+        playback.current = null
+        const audio = audioRef.current
+        if (!audio) return
+        audio.pause()
+        audio.currentTime = 0
+    }
+
     async function saveAfterPlayback() {
         const finished = playback.current
         playback.current = null
@@ -302,7 +310,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                                     onClick={() => void playAudio(path)}>{part}</button>
                             ) : <span key={index}>{part}</span>
                         })}</h3>
-                        <ListenButton onClick={playSentence} disabled={!exercise.audio} />
+                        <ListenButton onClick={playSentence} onStop={stopPlayback} disabled={!exercise.audio} />
                         </div>
                         {!exercise.audio && <p>Den här meningen saknar ljud just nu.</p>}
 
@@ -317,13 +325,15 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                         <button type="button" className="exercise-button" onClick={nextSentence} disabled={savingCompletion}>
                             Nästa mening
                         </button>
-                        {childId === null && (
-                            <p>Logga in och välj en barnprofil i föräldravyn för att spara övningen.</p>
-                        )}
                         <p role="status">{error}</p>
                     </>
                 )}
             </section>
+            {childId === null && exercise && !loading && (
+                <aside className="pronunciation-progress-info">
+                    Logga in för att spara dina framsteg!
+                </aside>
+            )}
         </>
     )
 }

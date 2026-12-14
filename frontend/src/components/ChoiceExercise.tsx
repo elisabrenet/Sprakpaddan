@@ -76,6 +76,13 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
         }
     }
 
+    function stopPlayback() {
+        const audio = audioRef.current
+        if (!audio) return
+        audio.pause()
+        audio.currentTime = 0
+    }
+
     async function answer(choiceId: number) {
         if (busy || correct) return
         setBusy(true)
@@ -115,6 +122,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
     }
 
     return (
+        <>
         <section className={mode === 'wordgame' ? 'wordgame-card' : undefined}>
             {mode === 'wordgame' ? (
                 <>
@@ -128,7 +136,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
             ) : (
                 <div className="sentence-with-audio">
                     <p className="reading-sentence">{exercise.text}</p>
-                    {exercise.audio && <ListenButton onClick={playSentence} />}
+                    {exercise.audio && <ListenButton onClick={playSentence} onStop={stopPlayback} />}
                 </div>
             )}
             {mode === 'reading' && exercise.audio && <>
@@ -169,8 +177,13 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                     onNext()
                 }}>{labels.next}</button>
             )}
-            {childId === null && <p>Välj en barnprofil i föräldravyn för att spara dina övningar.</p>}
         </section>
+        {childId === null && (
+            <aside className="pronunciation-progress-info">
+                Logga in för att spara dina framsteg!
+            </aside>
+        )}
+        </>
     )
 }
 

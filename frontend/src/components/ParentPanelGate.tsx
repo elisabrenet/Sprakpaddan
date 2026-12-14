@@ -2,9 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ParentPanelContext } from './parentPanelContext'
 
-type Props = { children: ReactNode; onSessionExpired: () => void }
+type Props = {
+    children: ReactNode
+    onSessionExpired: () => void
+    onLogout: () => Promise<void>
+    loggingOut: boolean
+    accountError: string
+}
 
-function ParentPanelGate({ children, onSessionExpired }: Props) {
+function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, accountError }: Props) {
     const [configured, setConfigured] = useState<boolean | null>(null)
     const [reset, setReset] = useState(false)
     const [token, setToken] = useState<string | null>(null)
@@ -62,7 +68,7 @@ function ParentPanelGate({ children, onSessionExpired }: Props) {
         try {
             const response = await fetch('/api/parent-panel/unlock', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code, setup, ...(setup ? { password } : {}) }), signal: AbortSignal.timeout(15000),
+                body: JSON.stringify({ code, setup, ...(reset ? { password } : {}) }), signal: AbortSignal.timeout(15000),
             })
             if (response.status === 401) { onSessionExpired(); return }
             const data: { token: string; error?: string } = await response.json()
@@ -96,10 +102,10 @@ function ParentPanelGate({ children, onSessionExpired }: Props) {
                                 <input type="password" autoComplete="new-password" required minLength={4} maxLength={64}
                                     value={confirmation} disabled={busy} onChange={(event) => setConfirmation(event.target.value)} />
                             </label>
-                            <label>Vuxenkontots lösenord
+                            {reset && <label>Vuxenkontots lösenord
                                 <input type="password" autoComplete="current-password" required maxLength={128}
                                     value={password} disabled={busy} onChange={(event) => setPassword(event.target.value)} />
-                            </label>
+                            </label>}
                         </>}
                         <button className="exercise-button" type="submit" disabled={busy}>
                             {busy ? 'Vänta…' : setup ? 'Spara föräldrakod' : 'Öppna inställningar'}
@@ -112,6 +118,11 @@ function ParentPanelGate({ children, onSessionExpired }: Props) {
                     </button>}
                 </>
             )}
+            <button type="button" className="account-mode-button parent-code-logout" disabled={busy || loggingOut}
+                onClick={() => void onLogout()}>
+                {loggingOut ? 'Loggar ut…' : 'Logga ut'}
+            </button>
+            {accountError && <p role="alert">{accountError}</p>}
         </section>
     )
 }

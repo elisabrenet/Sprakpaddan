@@ -39,13 +39,21 @@ export function createParentPanelRouter(pool) {
         if (code.length < 4 || code.length > 64) return res.status(400).json({ error: 'Använd 4–64 tecken, till exempel fyra siffror eller ett ord.' })
         const setup = req.body.setup === true
         if (setup) {
-            const password = req.body.password
-            if (typeof password !== 'string' || password.length > 128) return res.status(400).json({ error: 'Ange vuxenkontots lösenord.' })
-            const account = await pool.query('SELECT password_hash FROM parent_accounts WHERE id = $1', [req.panelParent.id])
-            if (!await verifyPassword(password, account.rows[0].password_hash)) return res.status(403).json({ error: 'Fel lösenord till vuxenkontot.' })
+            const existing = await pool.query('SELECT 1 FROM parent_panel_codes WHERE parent_account_id = $1', [req.panelParent.id])
+            if (existing.rowCount > 0) {
+                const password = req.body.password
+                if (typeof password !== 'string' || password.length > 128) return res.status(400).json({ error: 'Ange vuxenkontots lösenord för att återställa koden.' })
+                const account = await pool.query('SELECT password_hash FROM parent_accounts WHERE id = $1', [req.panelParent.id])
+                if (!await verifyPassword(password, account.rows[0].password_hash)) return res.status(403).json({ error: 'Fel lösenord till vuxenkontot.' })
+            }
             const hash = await hashPassword(code)
-            await pool.query(`INSERT INTO parent_panel_codes VALUES ($1, $2)
-                ON CONFLICT (parent_account_id) DO UPDATE SET code_hash = EXCLUDED.code_hash`, [req.panelParent.id, hash])
+            if (existing.rowCount > 0) {
+                await pool.query('UPDATE parent_panel_codes SET code_hash = $2 WHERE parent_account_id = $1', [req.panelParent.id, hash])
+            } else {
+                const inserted = await pool.query(`INSERT INTO parent_panel_codes VALUES ($1, $2)
+                    ON CONFLICT (parent_account_id) DO NOTHING RETURNING parent_account_id`, [req.panelParent.id, hash])
+                if (inserted.rowCount === 0) return res.status(409).json({ error: 'En föräldrakod har redan valts. Öppna föräldravyn igen.' })
+            }
             await pool.query(`DELETE FROM parent_panel_grants WHERE session_hash IN
                 (SELECT token_hash FROM parent_sessions WHERE parent_account_id = $1)`, [req.panelParent.id])
         } else {

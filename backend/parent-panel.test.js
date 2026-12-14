@@ -43,15 +43,19 @@ test('föräldrapanelens kod och behörigheter', async (t) => {
             assert.deepEqual(await (await request('/parent-panel')).json(), { configured: false })
             assert.equal((await request('/children', { method: 'POST', body: { nickname: 'Test', avatar: 'frog' } })).status, 403)
         })
-        await t.test('kodval kräver kontolösenord och minst fyra tecken', async () => {
-            assert.equal((await request('/parent-panel/unlock', { method: 'POST', body: { setup: true, code: '123', password } })).status, 400)
-            assert.equal((await request('/parent-panel/unlock', { method: 'POST', body: { setup: true, code: '1234', password: 'fel' } })).status, 403)
-            const response = await request('/parent-panel/unlock', { method: 'POST', body: { setup: true, code: '1234', password } })
+        await t.test('första kodvalet kräver minst fyra tecken och inget kontolösenord', async () => {
+            assert.equal((await request('/parent-panel/unlock', { method: 'POST', body: { setup: true, code: '123' } })).status, 400)
+            const response = await request('/parent-panel/unlock', { method: 'POST', body: { setup: true, code: '1234' } })
             assert.equal(response.status, 200)
             token = (await response.json()).token
             const hash = (await pool.query('SELECT code_hash FROM parent_panel_codes')).rows[0].code_hash
             assert.ok(hash.startsWith('scrypt-v1$'))
             assert.ok(!hash.includes('1234'))
+        })
+        await t.test('en befintlig kod kan inte ersättas utan rätt kontolösenord', async () => {
+            assert.equal((await request('/parent-panel/unlock', { method: 'POST', body: { setup: true, code: '9876' } })).status, 400)
+            assert.equal((await request('/parent-panel/unlock', { method: 'POST', body: { setup: true, code: '9876', password: 'fel' } })).status, 403)
+            assert.equal((await request('/parent-panel/unlock', { method: 'POST', body: { code: '9876' } })).status, 403)
         })
         let childId
         await t.test('upplåst panel kan ändra profiler, barnets profilval fungerar utan kod', async () => {

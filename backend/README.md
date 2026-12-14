@@ -189,8 +189,10 @@ kontrollerar ordmatchning, skiljetecken och filkopplingar.
 
 Kör npm run db:accounts för parent_panel_codes och parent_panel_grants.
 GET /api/parent-panel anger om kod är vald. POST /api/parent-panel/unlock tar
-{ code } eller { setup: true, code, password } för att välja eller återställa kod.
-Kodval kräver vuxenkontots lösenord. Koden är 4–64 tecken och lagras som scrypt-hash.
+{ code } för upplåsning eller { setup: true, code } för första kodvalet.
+Återställning av en befintlig kod kräver även password med vuxenkontots lösenord.
+Båda kodvyerna har Logga ut via kontots vanliga utloggning.
+Koden är 4–64 tecken och lagras som scrypt-hash.
 Försök begränsas till tio per IP och femton minuter. Svaret innehåller en token.
 Skicka token i X-Parent-Unlock vid administration av profiler, träningsval,
 läsnivå och historik. POST /api/parent-panel/lock med samma header återkallar token.
