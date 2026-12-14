@@ -92,7 +92,9 @@ sparas i databasen; det aktiva profilvalet finns än så länge bara i Reacts ti
 Utloggning rensar valet. E-postverifiering och lösenordsåterställning är ännu
 inte implementerade.
 
-Jag har övat sparar ett självrapporterat övningstillfälle för vald barnprofil.
+När hela meningsljudet spelats färdigt sparas automatiskt ett övningstillfälle
+för vald barnprofil. Ordljud och avbruten uppspelning sparar inget. Upprepad
+uppspelning medan samma mening visas räknas bara en gång. Sparknappen har tagits bort.
 Det innebär ingen bedömning av uttalet. POST tar `exerciseId` och `requestId`
 (UUID v4). Klienten behåller samma requestId när ett misslyckat försök skickas
 igen. Kombinationen av profil och requestId är unik i databasen, så ett omskick

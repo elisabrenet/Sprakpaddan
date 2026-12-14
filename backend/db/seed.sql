@@ -52,11 +52,11 @@ VALUES
     ('Glaset står på bordet.', '/audio/glasetstårpåbordet .mp3', ARRAY['rd']),
     ('Vi lägger jord i krukan.', '/audio/viläggerjordikrukan.mp3', ARRAY['rd']),
     ('Vi leker på gården.', '/audio/vilekerpågården.mp3', ARRAY['rd']),
-    ('Kan du läsa detta ord?', '/audio/kanduläsa.mp3', ARRAY['rd']),
+    ('Kan du läsa detta ord?', '/audio/kanduläsadettaord.mp3', ARRAY['rd']),
 
     ('Katten är svart.', '/audio/kattenärsvart.mp3', ARRAY['rt']),
     ('Vi äter tårta i dag.', '/audio/viätertårtaidag.mp3', ARRAY['rt']),
-    ('Vi gick bort till lekplatsen.', '/audio/vigickbortlekplats.mp3', ARRAY['rt']),
+    ('Vi gick bort till lekplatsen.', '/audio/vigickborttilllekplatsen.mp3', ARRAY['rt']),
     ('Vi ska starta spelet.', '/audio/viskastartaspelet.mp3', ARRAY['rt']),
     ('Jag har ärtor på tallriken.', '/audio/jagharärtorpåtallriken.mp3', ARRAY['rt']),
 
@@ -114,6 +114,12 @@ SET audio_path = '/audio/jagvillköpaenbok.mp3'
 WHERE text = 'Jag vill köpa en bok.'
   AND exercise_type = 'pronunciation'
   AND audio_path = '/audio/köpaenkjol.mp3';
+
+UPDATE exercises
+SET audio_path = '/audio/kanduläsadettaord.mp3'
+WHERE text = 'Kan du läsa detta ord?'
+  AND exercise_type = 'pronunciation'
+  AND (audio_path IS NULL OR audio_path IN ('/audio/kanduläsa.mp3', '/audio/kanduläsadettaord2.mp3'));
 
 INSERT INTO exercise_sound_categories (
     exercise_id,

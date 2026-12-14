@@ -75,7 +75,7 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
                                                 ? `Lästräning – rätt efter ${completion.readingAttempts} försök`
                                                 : completion.exerciseType === 'word_game'
                                                 ? `Ordspel – rätt efter ${completion.wordgameAttempts} försök`
-                                                : 'Uttalsträning – markerad som övad'}
+                                                : 'Uttalsträning – registrerad övning'}
                                         </span>
                                         <time dateTime={completion.completedAt}>
                                             {dateFormat.format(new Date(completion.completedAt))}

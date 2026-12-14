@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import ExerciseCompletion from './ExerciseCompletion'
 import ListenButton from './ListenButton'
 import wordAudio from '../data/wordAudio.json'
 import { findWordAudio, splitSentence } from '../utils/sentenceWords'
@@ -39,6 +38,9 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     const [savingCompletion, setSavingCompletion] = useState(false)
     const [error, setError] = useState('')
     const audioRef = useRef<HTMLAudioElement>(null)
+    const playback = useRef<{ key: string; sentence: boolean } | null>(null)
+    const completion = useRef<{ key: string; requestId: string; saved: boolean } | null>(null)
+    const savingRef = useRef(false)
     const [exercises, setExercises] = useState<Exercise[]>([])
     const [loading, setLoading] = useState(false)
     const [categories, setCategories] = useState<SoundCategory[]>([])
@@ -48,6 +50,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         name: string
     } | null>(null)
     const exercise = exercises[exerciseIndex % exercises.length]
+    const exerciseKey = `${childId}-${exercise?.id}-${exerciseIndex}`
 
     useEffect(() => {
         const controller = new AbortController()
@@ -145,12 +148,13 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         }
     }, [loading, selectedCategory])
 
-    async function playAudio(path: string) {
+    async function playAudio(path: string, sentence = false) {
         const audio = audioRef.current
         if (!audio) return
 
         setError('')
         audio.pause()
+        playback.current = { key: exerciseKey, sentence }
         audio.src = path
         audio.currentTime = 0
 
@@ -166,16 +170,47 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     }
 
     function playSentence() {
-        if (exercise?.audio) void playAudio(exercise.audio)
+        if (exercise?.audio) void playAudio(exercise.audio, true)
+    }
+
+    async function saveAfterPlayback() {
+        const finished = playback.current
+        playback.current = null
+        if (!finished?.sentence || finished.key !== exerciseKey || childId === null || !exercise || savingRef.current) return
+        if (completion.current?.key !== exerciseKey) {
+            completion.current = { key: exerciseKey, requestId: crypto.randomUUID(), saved: false }
+        }
+        const pending = completion.current
+        if (pending.saved) return
+        savingRef.current = true
+        setSavingCompletion(true)
+        try {
+            const response = await fetch(`/api/children/${childId}/completions`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exerciseId: exercise.id, requestId: pending.requestId }),
+                signal: AbortSignal.timeout(15000),
+            })
+            if (response.status === 401 || response.status === 404) { onProfileUnavailable(); return }
+            if (!response.ok) throw new Error()
+            pending.saved = true
+        } catch {
+            setError('Övningen kunde inte sparas. Spela hela meningen igen för att försöka på nytt.')
+        } finally {
+            savingRef.current = false
+            setSavingCompletion(false)
+        }
     }
 
     function nextSentence() {
+        playback.current = null
         audioRef.current?.pause()
         setError('')
         setExerciseIndex((index) => index + 1)
     }
 
     function selectCategory(code: string | null, name: string) {
+        playback.current = null
+        completion.current = null
         audioRef.current?.pause()
         setExerciseIndex(0)
         setExercises([])
@@ -185,6 +220,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     }
 
     function returnToCategories() {
+        playback.current = null
         audioRef.current?.pause()
         setSelectedCategory(null)
         setExercises([])
@@ -274,17 +310,14 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                             ref={audioRef}
                             src={exercise.audio ?? undefined}
                             preload="none"
+                            onEnded={() => void saveAfterPlayback()}
                             onError={() => setError('Ljudfilen kunde inte laddas.')}
                         />
 
                         <button type="button" className="exercise-button" onClick={nextSentence} disabled={savingCompletion}>
                             Nästa mening
                         </button>
-                        {childId !== null ? (
-                            <ExerciseCompletion key={`${childId}-${exercise.id}-${exerciseIndex}`}
-                                childId={childId} exerciseId={exercise.id}
-                                onSavingChange={setSavingCompletion} onProfileUnavailable={onProfileUnavailable} />
-                        ) : (
+                        {childId === null && (
                             <p>Logga in och välj en barnprofil i föräldravyn för att spara övningen.</p>
                         )}
                         <p role="status">{error}</p>
