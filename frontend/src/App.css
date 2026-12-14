@@ -113,6 +113,63 @@
   font: inherit;
 }
 
+.password-field {
+  display: grid;
+  gap: 6px;
+}
+
+.password-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.password-help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #27623f;
+  border-radius: 50%;
+  background: transparent;
+  color: #27623f;
+  font: inherit;
+  font-weight: bold;
+  cursor: help;
+}
+
+.password-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  left: -80px;
+  width: 220px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #193d29;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+
+.password-help:hover .password-tooltip,
+.password-help:focus-within .password-tooltip {
+  display: block;
+}
+
+.password-help-icon:focus-visible {
+  outline: 3px solid #27623f;
+  outline-offset: 2px;
+}
+
 .account-form input:focus-visible {
   outline: 3px solid #27623f;
   outline-offset: 2px;

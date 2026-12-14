@@ -67,7 +67,7 @@ De använder slumpade `auth_test_`-, `reading_test_`- och `wordgame_test_`-schem
 | POST /api/children/:id/wordgame-exercises/:exerciseId/answers | Kontrollera och registrera profilens bildord |
 
 Registrering och inloggning tar JSON med `email` och `password`. Lösenordet ska
-vara 12–128 tecken. E-postadressen normaliseras till små bokstäver. Lösenordet
+vara 8–128 tecken. E-postadressen normaliseras till små bokstäver. Lösenordet
 hashas med Node.js scrypt och ett eget slumpat salt per konto. Sessionen gäller
 i sju dagar och sparas som en hash i PostgreSQL. Webbläsaren får en HttpOnly-cookie,
 inte en token i localStorage.

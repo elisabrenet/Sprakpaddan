@@ -86,7 +86,7 @@ function credentials(body) {
     if (typeof body?.email !== 'string' || typeof body?.password !== 'string') return null
     const email = body.email.trim().toLowerCase()
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null
-    if (body.password.length < 12 || body.password.length > 128) return null
+    if (body.password.length < 8 || body.password.length > 128) return null
     return { email, password: body.password }
 }
 
@@ -144,7 +144,7 @@ export function createAuthRouter(pool) {
     router.post('/register', attemptLimit(10), async (req, res) => {
         const input = credentials(req.body)
         if (!input) {
-            return res.status(400).json({ error: 'Ange en giltig e-postadress och ett lösenord med 12–128 tecken.' })
+            return res.status(400).json({ error: 'Ange en giltig e-postadress och ett lösenord med 8–128 tecken.' })
         }
 
         const passwordHash = await hashPassword(input.password)
@@ -175,7 +175,7 @@ export function createAuthRouter(pool) {
     router.post('/login', attemptLimit(20), async (req, res) => {
         const input = credentials(req.body)
         if (!input) {
-            return res.status(400).json({ error: 'Ange en giltig e-postadress och ett lösenord med 12–128 tecken.' })
+            return res.status(400).json({ error: 'Ange en giltig e-postadress och ett lösenord med 8–128 tecken.' })
         }
         const result = await pool.query(
             'SELECT id, email, password_hash FROM parent_accounts WHERE email = $1',

@@ -66,7 +66,7 @@ test('vuxenkonton via HTTP och PostgreSQL', async (t) => {
         server = app().listen(0, '127.0.0.1')
         await once(server, 'listening')
         const base = `http://127.0.0.1:${server.address().port}/api`
-        const password = `Test-only-${randomBytes(16).toString('hex')}`
+        const password = randomBytes(4).toString('hex')
         const email = 'parent@example.test'
         let cookie
         let profileId
@@ -95,8 +95,10 @@ test('vuxenkonton via HTTP och PostgreSQL', async (t) => {
         await t.test('validering och ursprung kontrolleras', async () => {
             const invalid = await request('/register', { method: 'POST', body: { email: 'fel', password } })
             assert.equal(invalid.status, 400)
-            const short = await request('/register', { method: 'POST', body: { email, password: 'kort' } })
+            const short = await request('/register', { method: 'POST', body: { email, password: '1234567' } })
             assert.equal(short.status, 400)
+            const long = await request('/register', { method: 'POST', body: { email, password: 'a'.repeat(129) } })
+            assert.equal(long.status, 400)
             const blocked = await request('/register', {
                 method: 'POST', body: { email, password }, origin: 'https://example.invalid',
             })

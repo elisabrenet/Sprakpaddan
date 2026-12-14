@@ -124,19 +124,27 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAut
                         maxLength={254} value={email} disabled={busy}
                         onChange={(event) => setEmail(event.target.value)} />
                 </label>
-                <label>
-                    Lösenord
-                    <input type="password" name="password" required minLength={12} maxLength={128}
+                <div className="password-field">
+                    <div className="password-label">
+                        <label htmlFor="account-password">Lösenord</label>
+                        <span className="password-help">
+                            <button type="button" className="password-help-icon"
+                                aria-label="Information om lösenord" aria-describedby="password-hint">!</button>
+                            <span id="password-hint" className="password-tooltip" role="tooltip">
+                                Använd minst åtta tecken.
+                            </span>
+                        </span>
+                    </div>
+                    <input id="account-password" type="password" name="password" required minLength={8} maxLength={128}
                         autoComplete={registering ? 'new-password' : 'current-password'}
                         aria-describedby="password-hint" value={password} disabled={busy}
                         onChange={(event) => setPassword(event.target.value)} />
-                </label>
-                <p id="password-hint">Använd 12–128 tecken.</p>
+                </div>
                 {registering && (
                     <label>
                         Upprepa lösenordet
                         <input type="password" name="confirmation" autoComplete="new-password" required
-                            minLength={12} maxLength={128} value={confirmation} disabled={busy}
+                            minLength={8} maxLength={128} value={confirmation} disabled={busy}
                             onChange={(event) => setConfirmation(event.target.value)} />
                     </label>
                 )}

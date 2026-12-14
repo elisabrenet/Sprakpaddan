@@ -1,9 +1,20 @@
 export function splitSentence(text: string): string[] {
-    // Behåll mellanrum och skiljetecken exakt som i den ursprungliga meningen.
-    return text.split(/(\p{L}+(?:[-'’]\p{L}+)*)/u).filter((part) => part !== '')
+    // Behåll "i dag" tillsammans samt bevara mellanrum och skiljetecken.
+    return text.split(
+        /((?<!\p{L})i dag(?!\p{L})|\p{L}+(?:[-'’]\p{L}+)*)/giu
+    ).filter((part) => part !== '')
 }
 
-export function findWordAudio(word: string, recordings: Record<string, string>): string | undefined {
+export function findWordAudio(
+    word: string,
+    recordings: Record<string, string>
+): string | undefined {
     const key = word.normalize('NFC').toLocaleLowerCase('sv-SE')
-    return Object.hasOwn(recordings, key) ? recordings[key] : undefined
+
+    // Texten "i dag" använder inspelningen idag.mp3.
+    const audioKey = key === 'i dag' ? 'idag' : key
+
+    return Object.hasOwn(recordings, audioKey)
+        ? recordings[audioKey]
+        : undefined
 }
