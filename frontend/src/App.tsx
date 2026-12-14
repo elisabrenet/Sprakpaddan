@@ -62,7 +62,7 @@ function App() {
     <main className="start-page">
       <header className="start-page-header">
         <h1>Språkpaddan</h1>
-        <button type="button" className="exercise-button"
+        <button type="button" className="exercise-button retro-button parent-retro-button"
           onClick={() => setSelectedExercise('Förälder')}>Förälder</button>
       </header>
       <p>Träna på ord och läsning i din egen takt.</p>
@@ -80,18 +80,21 @@ function App() {
 
       <ExerciseCard
         title="Uttalsträning"
+        buttonClassName="retro-button"
         description="Lyssna på ord och öva på att säga dem."
         onSelect={() => setSelectedExercise('Uttalsträning')} //Funktion som körs vid klick
       />
 
       <ExerciseCard
         title="Lästräning"
+        buttonClassName="retro-button"
         description="Läs en mening och svara på en fråga."
         onSelect={() => setSelectedExercise('Lästräning')}
       />
 
       <ExerciseCard
         title="Ordspel"
+        buttonClassName="retro-button"
         description="Öva på att koppla ord till bilder."
         onSelect={() => setSelectedExercise('Ordspel')}
       />

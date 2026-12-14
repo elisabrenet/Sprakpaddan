@@ -37,13 +37,47 @@
   cursor: pointer;
 }
 
-.exercise-button:hover {
+.exercise-button:hover,
+.listen-icon-button:hover {
   background-color: #1c4b2f;
 }
 
-.exercise-button:focus-visible {
+.exercise-button:focus-visible,
+.listen-icon-button:focus-visible {
   outline: 3px solid #20352b;
   outline-offset: 3px;
+}
+
+.exercise-button.retro-button {
+  min-height: 48px;
+  max-width: calc(100% - 4px);
+  border: 3px solid #123f39;
+  border-radius: 10px;
+  background-color: #216e5e;
+  color: #f2f8d7;
+  box-shadow: 4px 4px 0 #123f39;
+  font-family: 'Pixelify Sans', Arial, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.exercise-button.retro-button:hover:not(:disabled) {
+  background-color: #287e6b;
+}
+
+.exercise-button.retro-button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #123f39;
+}
+
+.parent-retro-button {
+  width: 220px;
+}
+
+.start-page section .exercise-button.retro-button {
+  width: 280px;
+  height: 80px;
+  padding: 12px 20px;
 }
 
 .sound-category-options {
@@ -59,7 +93,6 @@
 }
 
 .mixed-category-button {
-  box-sizing: border-box;
   width: min(220px, 100%);
   padding: 16px 28px;
   font-size: 1.125rem;
@@ -166,11 +199,7 @@
   display: block;
 }
 
-.password-help-icon:focus-visible {
-  outline: 3px solid #27623f;
-  outline-offset: 2px;
-}
-
+.password-help-icon:focus-visible,
 .account-form input:focus-visible {
   outline: 3px solid #27623f;
   outline-offset: 2px;
@@ -196,7 +225,8 @@
 }
 
 .exercise-button:disabled,
-.account-mode-button:disabled {
+.account-mode-button:disabled,
+.listen-icon-button:disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -213,7 +243,8 @@
   margin-top: 24px;
 }
 
-.child-progress {
+.child-progress,
+.training-settings {
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid #cbd9ce;
@@ -227,12 +258,6 @@
 .progress-history time {
   display: block;
   font-size: 0.9rem;
-}
-
-.training-settings {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid #cbd9ce;
 }
 
 .training-settings-form {
@@ -277,6 +302,7 @@
 
 .sentence-with-audio {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin: 20px 0;
@@ -286,6 +312,7 @@
   flex: 0 1 auto;
   min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .listen-icon-button {
@@ -323,20 +350,6 @@
   height: 24px;
 }
 
-.listen-icon-button:hover {
-  background-color: #1c4b2f;
-}
-
-.listen-icon-button:focus-visible {
-  outline: 3px solid #20352b;
-  outline-offset: 3px;
-}
-
-.listen-icon-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
 .pronunciation-word {
   display: inline;
   margin: 0;
@@ -350,6 +363,8 @@
   text-decoration: underline dotted;
   text-underline-offset: 0.18em;
   cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .pronunciation-word:hover {
@@ -405,7 +420,8 @@
   background-color: #e5f1e8;
 }
 
-.reading-choice:focus-visible {
+.reading-choice:focus-visible,
+.profile-picker-button:focus-visible {
   outline: 3px solid #27623f;
   outline-offset: 3px;
 }
@@ -447,10 +463,6 @@
 }
 
 .wordgame-card .reading-choice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
   min-height: 64px;
   font-size: 1.25rem;
   font-weight: 600;
@@ -510,11 +522,6 @@
   font-weight: bold;
   overflow-wrap: anywhere;
   cursor: pointer;
-}
-
-.profile-picker-button:focus-visible {
-  outline: 3px solid #27623f;
-  outline-offset: 3px;
 }
 
 .profile-picker-avatar {
@@ -586,4 +593,28 @@
 .active-child p,
 .active-child .account-mode-button {
   margin: 0;
+}
+
+@media (max-width: 600px) {
+  .start-page {
+    padding: 24px 16px;
+  }
+
+  .start-page h1 {
+    font-size: 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .start-page section {
+    padding: 16px;
+  }
+
+  .sound-category-row {
+    gap: 8px;
+  }
+
+  .sound-category-row .exercise-button {
+    padding: 14px 4px;
+    font-size: 1rem;
+  }
 }
