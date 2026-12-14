@@ -21,4 +21,13 @@ CREATE INDEX IF NOT EXISTS parent_sessions_account_idx
 CREATE INDEX IF NOT EXISTS parent_sessions_expiry_idx
     ON parent_sessions(expires_at);
 
+CREATE TABLE IF NOT EXISTS parent_panel_codes (
+    parent_account_id INTEGER PRIMARY KEY REFERENCES parent_accounts(id) ON DELETE CASCADE,
+    code_hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS parent_panel_grants (
+    token_hash TEXT PRIMARY KEY,
+    session_hash TEXT NOT NULL REFERENCES parent_sessions(token_hash) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
 COMMIT;

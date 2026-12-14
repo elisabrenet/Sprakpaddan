@@ -182,3 +182,17 @@ Cykeln är uttryckligen kopplat till cykeln1.mp3 i generatorn.
 Ord utan matchande fil visas som vanlig text. Hela meningar och enskilda ord
 använder samma ljudspelare så att ljuden inte överlappar. Frontendens npm test
 kontrollerar ordmatchning, skiljetecken och filkopplingar.
+
+## Föräldrakod
+
+Kör npm run db:accounts för parent_panel_codes och parent_panel_grants.
+GET /api/parent-panel anger om kod är vald. POST /api/parent-panel/unlock tar
+{ code } eller { setup: true, code, password } för att välja eller återställa kod.
+Kodval kräver vuxenkontots lösenord. Koden är 4–64 tecken och lagras som scrypt-hash.
+Försök begränsas till tio per IP och femton minuter. Svaret innehåller en token.
+Skicka token i X-Parent-Unlock vid administration av profiler, träningsval,
+läsnivå och historik. POST /api/parent-panel/lock med samma header återkallar token.
+Token binds till vuxensessionen och löper ut efter högst en timme. Frontend
+behåller den bara medan panelen visas och låser vid återbesök. Barnets profilval,
+övningslistor och registrering av resultat kräver inte upplåst föräldrapanel.
+Testerna använder även panel_test_-scheman som rensas efter körning.

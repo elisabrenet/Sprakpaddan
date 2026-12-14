@@ -24,13 +24,13 @@ async function passwordKey(password, salt) {
     }
 }
 
-async function hashPassword(password) {
+export async function hashPassword(password) {
     const salt = randomBytes(16)
     const key = await passwordKey(password, salt)
     return `scrypt-v1$${salt.toString('hex')}$${key.toString('hex')}`
 }
 
-async function verifyPassword(password, storedHash) {
+export async function verifyPassword(password, storedHash) {
     const [, salt, key] = storedHash?.split('$') ?? []
     const validHash = storedHash?.startsWith('scrypt-v1$')
         && /^[a-f0-9]{32}$/.test(salt ?? '')
@@ -52,7 +52,12 @@ function tokenHash(token) {
     return createHash('sha256').update(token).digest('hex')
 }
 
-function attemptLimit(maxAttempts) {
+export function sessionHash(req) {
+    const token = sessionToken(req)
+    return token ? tokenHash(token) : null
+}
+
+export function attemptLimit(maxAttempts) {
     const attempts = new Map()
     const windowMs = 15 * 60 * 1000
 

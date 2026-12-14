@@ -3,6 +3,7 @@ import { authenticatedParent, protectAccountRequests } from './auth.js'
 import { listPronunciationExercises, readTraining, saveTraining } from './training.js'
 import { answerReading, readingExercises } from './reading.js'
 import { answerWordgame, wordgameExercises } from './wordgame.js'
+import { requireParentPanel } from './parent-panel.js'
 
 const avatars = [
     { code: 'frog', name: 'Groda', emoji: '🐸' },
@@ -28,6 +29,13 @@ export function createChildrenRouter(pool) {
         if (!parent) return res.status(401).json({ error: 'Logga in för att hantera barnprofiler.' })
         req.parentAccount = parent
         next()
+    })
+
+    router.use((req, res, next) => {
+        const path = req.path.replace(/\/+$/, '') || '/'
+        const admin = (req.method === 'POST' && path === '/') || req.method === 'PATCH' || req.method === 'PUT'
+            || (req.method === 'GET' && /\/(completions|reading-settings)$/.test(path))
+        return admin ? requireParentPanel(pool, req, res, next) : next()
     })
 
     router.get('/', async (req, res) => {

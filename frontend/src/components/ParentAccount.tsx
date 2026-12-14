@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import ChildProfiles from './ChildProfiles'
+import ParentPanelGate from './ParentPanelGate'
 import type { SelectedChild } from './ChildProfiles'
 
 type ParentUser = { id: number; email: string }
@@ -105,9 +106,11 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAut
 
     if (user) {
         return (
-            <ChildProfiles key={user.id} onSelectProfile={onSelectProfile} onSessionExpired={sessionEnded}
+            <ParentPanelGate key={user.id} onSessionExpired={sessionEnded}>
+            <ChildProfiles onSelectProfile={onSelectProfile} onSessionExpired={sessionEnded}
                 onChooseProfile={onChooseProfile}
                 parentEmail={user.email} onLogout={logout} loggingOut={busy} accountError={error} />
+            </ParentPanelGate>
         )
     }
 

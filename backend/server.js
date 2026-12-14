@@ -5,6 +5,7 @@ import { createChildrenRouter } from './children.js'
 import { listPronunciationExercises } from './training.js'
 import { createReadingRouter } from './reading.js'
 import { createWordgameRouter } from './wordgame.js'
+import { createParentPanelRouter } from './parent-panel.js'
 
 const { Pool } = pg
 const pool = new Pool()
@@ -14,6 +15,7 @@ const port = 3001
 
 app.use(express.json({ limit: '8kb' }))
 app.use('/api/auth', createAuthRouter(pool))
+app.use('/api/parent-panel', createParentPanelRouter(pool))
 app.use('/api/children', createChildrenRouter(pool))
 app.use('/api/reading-exercises', createReadingRouter(pool))
 app.use('/api/wordgame-exercises', createWordgameRouter(pool))

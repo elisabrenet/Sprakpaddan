@@ -1,3 +1,4 @@
+import { grantForSession } from './test-support/panel-fixture.js'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
@@ -30,10 +31,12 @@ test('lästräning genom API och PostgreSQL', async (t) => {
         await once(server, 'listening')
         const base = `http://127.0.0.1:${server.address().port}/api`
         const password = `Test-${randomBytes(16).toString('hex')}`
-        function request(path, { method = 'GET', body, cookie, origin = 'http://localhost:5173' } = {}) {
+        async function request(path, { method = 'GET', body, cookie, origin = 'http://localhost:5173' } = {}) {
+            const panelToken = await grantForSession(pool, cookie)
             return fetch(base + path, {
                 method, headers: {
                     Origin: origin,
+                    ...(panelToken ? { 'X-Parent-Unlock': panelToken } : {}),
                     ...(body ? { 'Content-Type': 'application/json' } : {}),
                     ...(cookie ? { Cookie: cookie } : {}),
                 },

@@ -1,3 +1,4 @@
+import { grantForSession } from './test-support/panel-fixture.js'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
@@ -70,11 +71,13 @@ test('vuxenkonton via HTTP och PostgreSQL', async (t) => {
         let cookie
         let profileId
 
-        function request(path, { method = 'GET', body, session = cookie, origin = 'http://localhost:5173', resource = 'auth' } = {}) {
+        async function request(path, { method = 'GET', body, session = cookie, origin = 'http://localhost:5173', resource = 'auth' } = {}) {
+            const panelToken = await grantForSession(pool, session)
             return fetch(`${base}/${resource}${path}`, {
                 method,
                 headers: {
                     Origin: origin,
+                    ...(panelToken ? { 'X-Parent-Unlock': panelToken } : {}),
                     ...(body ? { 'Content-Type': 'application/json' } : {}),
                     ...(session ? { Cookie: session } : {}),
                 },
@@ -375,7 +378,7 @@ test('vuxenkonton via HTTP och PostgreSQL', async (t) => {
                 })
                 assert.deepEqual((await profiles.json()).profiles, [{ id: profileId, nickname: 'Stjärnan', avatar: 'owl' }])
                 const progress = await fetch(`http://127.0.0.1:${other.address().port}/api/children/${profileId}/completions`, {
-                    headers: { Cookie: cookie },
+                    headers: { Cookie: cookie, 'X-Parent-Unlock': await grantForSession(pool, cookie) },
                 })
                 assert.equal((await progress.json()).total, 13)
                 const training = await fetch(`http://127.0.0.1:${other.address().port}/api/children/${profileId}/training`, {

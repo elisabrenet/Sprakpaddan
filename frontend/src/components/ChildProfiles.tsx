@@ -1,3 +1,4 @@
+import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import ChildProgress from './ChildProgress'
@@ -18,6 +19,7 @@ type ChildProfilesProps = {
 }
 
 function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, parentEmail, onLogout, loggingOut, accountError }: ChildProfilesProps) {
+    const panelFetch = useParentPanelFetch()
     const [profiles, setProfiles] = useState<ChildProfile[]>([])
     const [avatars, setAvatars] = useState<Avatar[]>([])
     const [loading, setLoading] = useState(true)
@@ -53,7 +55,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
         const controller = new AbortController()
         async function loadProfiles() {
             try {
-                const response = await fetch('/api/children', { signal: controller.signal, cache: 'no-store' })
+                const response = await panelFetch('/api/children', { signal: controller.signal, cache: 'no-store' })
                 if (response.status === 401) {
                     if (!controller.signal.aborted) onSessionExpired()
                     return
@@ -72,7 +74,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
         }
         loadProfiles()
         return () => controller.abort()
-    }, [onSessionExpired, retry])
+    }, [onSessionExpired, retry, panelFetch])
 
     function resetForm() {
         setFormOpen(false)
@@ -88,7 +90,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
         setError('')
         setMessage('')
         try {
-            const response = await fetch(editing === null ? '/api/children' : `/api/children/${editing}`, {
+            const response = await panelFetch(editing === null ? '/api/children' : `/api/children/${editing}`, {
                 method: editing === null ? 'POST' : 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ nickname, avatar: avatarCode }),

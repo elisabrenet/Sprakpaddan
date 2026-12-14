@@ -1,3 +1,4 @@
+import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useState } from 'react'
 
 type Progress = {
@@ -15,6 +16,7 @@ type ChildProgressProps = {
 const dateFormat = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
 
 function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressProps) {
+    const panelFetch = useParentPanelFetch()
     const [progress, setProgress] = useState<Progress | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -24,7 +26,7 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
         const controller = new AbortController()
         async function loadProgress() {
             try {
-                const response = await fetch(`/api/children/${childId}/completions`, {
+                const response = await panelFetch(`/api/children/${childId}/completions`, {
                     signal: controller.signal, cache: 'no-store',
                 })
                 if (response.status === 401) {
@@ -42,7 +44,7 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
         }
         loadProgress()
         return () => controller.abort()
-    }, [childId, onSessionExpired, retry])
+    }, [childId, onSessionExpired, retry, panelFetch])
 
     return (
         <div className="child-progress" id={`child-progress-${childId}`}>

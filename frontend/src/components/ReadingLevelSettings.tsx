@@ -1,3 +1,4 @@
+import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useState } from 'react'
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 }
 
 function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingChange }: Props) {
+    const panelFetch = useParentPanelFetch()
     const [difficulty, setDifficulty] = useState(1)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
@@ -19,7 +21,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
         const controller = new AbortController()
         async function load() {
             try {
-                const response = await fetch(`/api/children/${childId}/reading-settings`, { signal: controller.signal, cache: 'no-store' })
+                const response = await panelFetch(`/api/children/${childId}/reading-settings`, { signal: controller.signal, cache: 'no-store' })
                 if (response.status === 401) { onSessionExpired(); return }
                 if (!response.ok) throw new Error()
                 const data: { difficulty: number } = await response.json()
@@ -32,7 +34,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
         }
         load()
         return () => controller.abort()
-    }, [childId, onSessionExpired, retry])
+    }, [childId, onSessionExpired, retry, panelFetch])
 
     async function save() {
         setSaving(true)
@@ -40,7 +42,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
         setError('')
         setMessage('')
         try {
-            const response = await fetch(`/api/children/${childId}/reading-settings`, {
+            const response = await panelFetch(`/api/children/${childId}/reading-settings`, {
                 method: 'PUT', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ difficulty }), signal: AbortSignal.timeout(15000),
             })

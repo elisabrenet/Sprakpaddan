@@ -1,3 +1,4 @@
+import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -11,6 +12,7 @@ type ChildTrainingSettingsProps = {
 }
 
 function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingChange }: ChildTrainingSettingsProps) {
+    const panelFetch = useParentPanelFetch()
     const [categories, setCategories] = useState<Category[]>([])
     const [allCategories, setAllCategories] = useState(true)
     const [selected, setSelected] = useState<string[]>([])
@@ -25,7 +27,7 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
         const controller = new AbortController()
         async function loadSettings() {
             try {
-                const response = await fetch(`/api/children/${childId}/training`, {
+                const response = await panelFetch(`/api/children/${childId}/training`, {
                     signal: controller.signal, cache: 'no-store',
                 })
                 if (response.status === 401) {
@@ -47,7 +49,7 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
         }
         loadSettings()
         return () => controller.abort()
-    }, [childId, onSessionExpired, retry])
+    }, [childId, onSessionExpired, retry, panelFetch])
 
     function clearFeedback() {
         setError('')
@@ -60,7 +62,7 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
         onSavingChange(true)
         clearFeedback()
         try {
-            const response = await fetch(`/api/children/${childId}/training`, {
+            const response = await panelFetch(`/api/children/${childId}/training`, {
                 method: 'PUT', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ allCategories, categoryCodes: allCategories ? [] : selected }),
                 signal: AbortSignal.timeout(15000),
