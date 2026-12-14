@@ -1,0 +1,10 @@
+Retro Settings — Iconazo
+
+Original SVG: https://iconazo.com/icons/interfaz-retro-settings.svg
+Icon page: https://iconazo.com/en/iconos/interfaz-retro-settings/
+License statement: https://iconazo.com/en/licencia/
+License: CC0 1.0 Universal
+Full terms: https://creativecommons.org/publicdomain/zero/1.0/
+
+Downloaded 2026-12-14. The original SVG is stored as img/retro-settings.svg.
+The app uses it as a CSS mask so it inherits the button's text color.

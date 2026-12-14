@@ -1,22 +1,22 @@
 type ExerciseCardProps = {
   title: string
-  description: string
-  buttonClassName?: string
-  onSelect: () => void //onSelect: prop och funktion: har typen void, funktionen tar inte emot några argument och lämnar inte tillbaka värden.
+  image: string
+  imageViewBox: string
+  imageLabel: string
+  onSelect: () => void
 }
 
-function ExerciseCard({
-  title, description, onSelect, buttonClassName = '', }:
-  ExerciseCardProps) {
+function ExerciseCard({ title, image, imageViewBox, imageLabel, onSelect }: ExerciseCardProps) {
   return (
-    <section>
-      <h2>{title}</h2>
-      <p>{description}</p>
-
-      <button type="button" className={`exercise-button ${buttonClassName}`} onClick={onSelect}> {/*Vid knappklick: React kör funktionen genom onClick=onSelect.*/}
-        Välj {title.toLowerCase()} {/*Ändrar knapptexten till rätt text-titel.*/}
+    <div className="home-activity">
+      <button type="button" className="exercise-button home-exercise-button"
+        aria-label={`Välj ${title.toLowerCase()}`} onClick={onSelect}>
+        {title}
       </button>
-    </section>
+      <svg className="home-mascot" viewBox={imageViewBox} role="img" aria-label={imageLabel} focusable="false">
+        <image href={image} width="1024" height="1024" />
+      </svg>
+    </div>
   )
 }
 

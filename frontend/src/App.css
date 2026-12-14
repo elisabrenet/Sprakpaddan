@@ -28,28 +28,22 @@
 
 .exercise-button {
   margin-top: 16px;
+  min-height: 48px;
   padding: 12px 20px;
-  border: none;
-  border-radius: 8px;
-  background-color: #27623f;
-  color: #ffffff;
-  font: inherit;
-  cursor: pointer;
-}
-
-.exercise-button:hover,
-.listen-icon-button:hover {
-  background-color: #1c4b2f;
 }
 
 .exercise-button:focus-visible,
-.listen-icon-button:focus-visible {
+.listen-icon-button:focus-visible,
+.reading-choice:focus-visible,
+.profile-picker-button:focus-visible {
   outline: 3px solid #20352b;
   outline-offset: 3px;
 }
 
-.exercise-button.retro-button {
-  min-height: 48px;
+.exercise-button,
+.listen-icon-button,
+.reading-choice,
+.profile-picker-button {
   max-width: calc(100% - 4px);
   border: 3px solid #123f39;
   border-radius: 10px;
@@ -59,13 +53,22 @@
   font-family: 'Pixelify Sans', Arial, sans-serif;
   font-size: 1.125rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-ligatures: none;
+  cursor: pointer;
 }
 
-.exercise-button.retro-button:hover:not(:disabled) {
+.exercise-button:hover:not(:disabled),
+.listen-icon-button:hover:not(:disabled),
+.reading-choice:hover:not(:disabled),
+.profile-picker-button:hover:not(:disabled) {
   background-color: #287e6b;
 }
 
-.exercise-button.retro-button:active:not(:disabled) {
+.exercise-button:active:not(:disabled),
+.listen-icon-button:active:not(:disabled),
+.reading-choice:active:not(:disabled),
+.profile-picker-button:active:not(:disabled) {
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 #123f39;
 }
@@ -74,10 +77,8 @@
   width: 220px;
 }
 
-.start-page section .exercise-button.retro-button {
-  width: 280px;
-  height: 80px;
-  padding: 12px 20px;
+.profile-retro-button {
+  letter-spacing: 0.06em;
 }
 
 .sound-category-options {
@@ -95,7 +96,6 @@
 .mixed-category-button {
   width: min(220px, 100%);
   padding: 16px 28px;
-  font-size: 1.125rem;
 }
 
 .sound-category-row {
@@ -111,18 +111,13 @@
   font-size: 1.0625rem;
 }
 
-.start-page-header {
+.start-page-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-
-.start-page-header h1,
-.start-page-header .exercise-button {
-  margin: 0;
+  justify-content: flex-end;
+  gap: 12px;
+  max-width: 100%;
+  margin-left: auto;
 }
 
 .account-form {
@@ -323,11 +318,6 @@
   width: 44px;
   height: 44px;
   padding: 10px;
-  border: none;
-  border-radius: 8px;
-  background-color: #27623f;
-  color: #fff;
-  cursor: pointer;
 }
 
 .sentence-audio-controls {
@@ -402,28 +392,18 @@
   justify-content: center;
   gap: 10px;
   padding: 16px;
-  border: 2px solid #718a78;
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #20352b;
-  font: inherit;
-  cursor: pointer;
 }
 
 .reading-choice-selected {
   border-color: #526e85;
   background-color: #edf3f7;
+  color: #20352b;
 }
 
 .reading-choice-correct {
   border-color: #27623f;
   background-color: #e5f1e8;
-}
-
-.reading-choice:focus-visible,
-.profile-picker-button:focus-visible {
-  outline: 3px solid #27623f;
-  outline-offset: 3px;
+  color: #20352b;
 }
 
 .reading-choice:disabled {
@@ -465,7 +445,6 @@
 .wordgame-card .reading-choice {
   min-height: 64px;
   font-size: 1.25rem;
-  font-weight: 600;
 }
 
 .answer-icon {
@@ -480,6 +459,13 @@
 
 .answer-icon-wrong {
   color: #bf2020;
+}
+
+.reading-choice .answer-icon {
+  padding: 2px;
+  border-radius: 4px;
+  background-color: #f2f8d7;
+  box-sizing: content-box;
 }
 
 .child-profile-list li {
@@ -514,14 +500,7 @@
   width: 100%;
   min-height: 150px;
   padding: 20px;
-  border: 2px solid #718a78;
-  border-radius: 12px;
-  background-color: #fff;
-  color: #20352b;
-  font: inherit;
-  font-weight: bold;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
 
 .profile-picker-avatar {
@@ -616,5 +595,305 @@
   .sound-category-row .exercise-button {
     padding: 14px 4px;
     font-size: 1rem;
+  }
+}
+
+.home-page,
+.app-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  position: relative;
+  background-color: #e4edab;
+  background-image:
+    radial-gradient(circle at 3px 4px, #91a56540 0 1px, transparent 1.4px),
+    radial-gradient(circle at 18px 20px, #b0bd7f50 0 1px, transparent 1.4px);
+  background-size: 16px 16px;
+}
+
+.app-page > .start-page {
+  flex: 1;
+  width: 100%;
+}
+
+.home-shell {
+  --home-logo-width: min(400px, 28vw, 40svh);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 8.5svh 40px clamp(32px, 12.5svh, 120px);
+}
+
+.home-header {
+  position: absolute;
+  top: 32px;
+  right: 40px;
+  left: 40px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.home-header .exercise-button {
+  margin-top: 0;
+  min-height: 52px;
+}
+
+.home-header .home-account-button {
+  max-width: 100%;
+}
+
+.home-settings-icon {
+  display: none;
+  width: 26px;
+  height: 26px;
+  background-color: currentColor;
+  mask: url('/img/retro-settings.svg') center / contain no-repeat;
+}
+
+.home-logo {
+  width: var(--home-logo-width);
+  margin: 0 auto;
+}
+
+.home-logo svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 694 / 536;
+  filter: drop-shadow(0 5px 5px #163c3850);
+}
+
+.home-activities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: center;
+  width: min(1080px, 75vw);
+  margin-top: auto;
+  padding-top: clamp(32px, 5svh, 64px);
+}
+
+.home-activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.home-activity .home-exercise-button {
+  width: min(280px, 19vw);
+  margin: 0;
+  min-width: 0;
+  height: auto;
+  min-height: clamp(56px, 8.5svh, 80px);
+  padding: 12px clamp(8px, 1.3vw, 20px);
+  font-size: clamp(0.875rem, 1.7vw, 1.125rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.home-mascot {
+  display: block;
+  width: clamp(80px, 8.5vw, 130px);
+  height: clamp(80px, 12svh, 120px);
+  max-width: 100%;
+  margin: clamp(32px, 7.2svh, 72px) auto 0;
+  filter: drop-shadow(0 3px 3px #29492740);
+}
+
+.home-floor {
+  flex-shrink: 0;
+  height: clamp(48px, 9.5svh, 96px);
+  border-top: 3px solid #91ad70;
+  background-color: #d3e6ab;
+  background-image: repeating-conic-gradient(#abcb8b 0% 25%, #d3e6ab 0% 50%);
+  background-size: 48px 48px;
+}
+
+.home-active-child {
+  position: absolute;
+  top: 96px;
+  right: 40px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 220px;
+  max-width: calc(100% - 80px);
+  margin: 0;
+  text-align: center;
+  border: 3px solid #123f39;
+  border-radius: 10px;
+  background-color: #f2f8d7;
+  color: #123f39;
+  box-shadow: 4px 4px 0 #123f39;
+  font-family: 'Pixelify Sans', Arial, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-ligatures: none;
+}
+
+.home-active-child p {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.home-active-child .account-mode-button {
+  min-height: 44px;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 1100px) {
+  .home-header {
+    top: 24px;
+    right: 24px;
+    left: 24px;
+  }
+
+  .home-header .home-account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    padding: 10px;
+  }
+
+  .home-account-label {
+    display: none;
+  }
+
+  .home-settings-icon {
+    display: block;
+  }
+
+  .home-active-child {
+    position: static;
+    align-self: center;
+    width: 160px;
+    max-width: 100%;
+    margin-top: 24px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .home-shell {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .home-activities {
+    width: 100%;
+    gap: 16px;
+  }
+
+  .home-activity .home-exercise-button {
+    width: 100%;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 601px) and (max-height: 650px) {
+  .home-shell {
+    --home-logo-width: min(200px, 24svh, 100%);
+    padding-top: 32px;
+    padding-bottom: 16px;
+  }
+
+  .home-activities {
+    padding-top: 24px;
+  }
+
+  .home-mascot {
+    height: 64px;
+    margin-top: 16px;
+  }
+
+  .home-floor {
+    height: 48px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-shell {
+    --home-logo-width: min(200px, 28svh, 100%);
+    padding: 80px 20px 32px;
+  }
+
+  .home-header {
+    top: 16px;
+    right: 20px;
+    left: 20px;
+  }
+
+  .home-header .exercise-button {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 1rem;
+  }
+
+  .home-activities {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(300px, 100%);
+    margin-top: 32px;
+    padding-top: 0;
+    gap: 36px;
+  }
+
+  .home-activity .home-exercise-button {
+    width: min(240px, calc(100% - 4px));
+    min-height: 56px;
+    padding: 12px;
+    font-size: 1rem;
+  }
+
+  .home-mascot {
+    order: -1;
+    width: 88px;
+    height: 80px;
+    margin: 0 0 12px;
+  }
+
+  .home-active-child {
+    width: calc(var(--home-logo-width) * 0.8);
+    margin-top: 28px;
+    padding: 6px 10px;
+    font-size: 0.875rem;
+  }
+
+  .home-active-child .account-mode-button {
+    padding: 0;
+  }
+
+  .home-active-child + .home-activities {
+    margin-top: 52px;
+  }
+
+  .home-floor {
+    height: 64px;
+    background-size: 36px 36px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 650px) {
+  .home-floor {
+    height: 48px;
   }
 }
