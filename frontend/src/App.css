@@ -183,7 +183,7 @@
   --pron-audio-gap: 24px;
   --pron-sentence-margin: 24px;
   --pron-sentence-padding: 28px 20px;
-  --pron-next-gap: 12px;
+  --pron-next-gap: 32px;
   --pron-exercise-padding: 32px;
   --pron-grid-gap: 12px;
   --pron-cell-gap: 4px;
@@ -1083,9 +1083,12 @@
   font-size: 1.25rem;
 }
 
+.choice-next-button {
+  margin-top: calc(var(--pron-next-gap) + 16px);
+}
+
 .wordgame-card .choice-next-button {
   min-width: min(160px, 100% - 4px);
-  margin-top: 32px;
 }
 
 .answer-icon {
@@ -1368,7 +1371,7 @@
     --pron-audio-gap: 20px;
     --pron-sentence-margin: 20px;
     --pron-sentence-padding: 20px 16px;
-    --pron-next-gap: 10px;
+    --pron-next-gap: 28px;
     --pron-exercise-padding: 24px;
     --pron-cell-padding: 6px 4px;
     --pron-cell-gap: 2px;
@@ -1396,7 +1399,7 @@
     --pron-audio-gap: 16px;
     --pron-sentence-margin: 12px;
     --pron-sentence-padding: 12px;
-    --pron-next-gap: 8px;
+    --pron-next-gap: 24px;
     --pron-exercise-padding: 12px;
     --pron-grid-gap: 8px;
     --pron-cell-padding: 3px 4px;
