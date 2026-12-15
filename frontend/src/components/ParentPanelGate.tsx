@@ -82,7 +82,7 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
 
     if (token) return <ParentPanelContext.Provider value={panelFetch}>{children}</ParentPanelContext.Provider>
     return (
-        <section>
+        <section className="parent-code-card">
             {configured === null ? error ? (
                 <>
                     <p role="alert">{error}</p>
@@ -90,13 +90,14 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
                 </>
             ) : <p role="status">Hämtar föräldrainställningar…</p> : (
                 <>
-                    <h2>{setup ? 'Välj föräldrakod' : 'Ange föräldrakod'}</h2>
-                    <p>{setup ? 'Välj minst fyra tecken, till exempel fyra siffror eller ett enkelt ord.' : 'Ange koden för att öppna föräldrainställningarna.'}</p>
+                    <h2 id="parent-code-title">{setup ? 'Välj föräldrakod' : 'Ange föräldrakod'}</h2>
+                    <p id="parent-code-help" className="parent-code-help">
+                        {setup ? 'Välj minst fyra tecken, till exempel fyra siffror eller ett enkelt ord.' : 'Ange koden för att öppna inställningarna.'}
+                    </p>
                     <form className="account-form" onSubmit={(event) => { event.preventDefault(); void unlock() }}>
-                        <label>Föräldrakod
-                            <input type="password" autoComplete={setup ? 'new-password' : 'off'} required minLength={4} maxLength={64}
-                                value={code} disabled={busy} onChange={(event) => setCode(event.target.value)} />
-                        </label>
+                        <input type="password" aria-labelledby="parent-code-title" aria-describedby="parent-code-help"
+                            autoComplete={setup ? 'new-password' : 'off'} required minLength={4} maxLength={64}
+                            value={code} disabled={busy} onChange={(event) => setCode(event.target.value)} />
                         {setup && <>
                             <label>Upprepa föräldrakoden
                                 <input type="password" autoComplete="new-password" required minLength={4} maxLength={64}
@@ -112,16 +113,18 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
                         </button>
                     </form>
                     {error && <p role="alert">{error}</p>}
-                    {configured && <button className="account-mode-button" type="button" disabled={busy}
-                        onClick={() => { setReset(!reset); setCode(''); setConfirmation(''); setPassword(''); setError('') }}>
-                        {reset ? 'Tillbaka till kodinmatning' : 'Glömt föräldrakoden?'}
-                    </button>}
                 </>
             )}
-            <button type="button" className="account-mode-button parent-code-logout" disabled={busy || loggingOut}
-                onClick={() => void onLogout()}>
-                {loggingOut ? 'Loggar ut…' : 'Logga ut'}
-            </button>
+            <div className="parent-code-actions">
+                {configured && <button className="account-mode-button" type="button" disabled={busy}
+                    onClick={() => { setReset(!reset); setCode(''); setConfirmation(''); setPassword(''); setError('') }}>
+                    {reset ? 'Tillbaka till kodinmatning' : 'Glömt föräldrakoden?'}
+                </button>}
+                <button type="button" className="account-mode-button" disabled={busy || loggingOut}
+                    onClick={() => void onLogout()}>
+                    {loggingOut ? 'Loggar ut…' : 'Logga ut'}
+                </button>
+            </div>
             {accountError && <p role="alert">{accountError}</p>}
         </section>
     )

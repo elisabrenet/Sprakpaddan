@@ -61,8 +61,10 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
             ) : progress && (
                 <>
                     <p>Här visas övade uttalsmeningar samt läsövningar och bildord som barnet har besvarat rätt.</p>
-                    <p>Övningstillfällen: <strong>{progress.total}</strong></p>
-                    <p>Olika övningar: <strong>{progress.uniqueExercises}</strong></p>
+                    <dl className="progress-summary">
+                        <div><dt>Övningstillfällen</dt><dd>{progress.total}</dd></div>
+                        <div><dt>Olika övningar</dt><dd>{progress.uniqueExercises}</dd></div>
+                    </dl>
                     {progress.total === 0 ? <p>Inga sparade övningar ännu.</p> : (
                         <>
                             <h4>Senaste övningarna</h4>

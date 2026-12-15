@@ -4,10 +4,11 @@ import type { FormEvent } from 'react'
 import ChildProgress from './ChildProgress'
 import ChildTrainingSettings from './ChildTrainingSettings'
 import ReadingLevelSettings from './ReadingLevelSettings'
+import ProfileAvatar from './ProfileAvatar'
 
 type ChildProfile = { id: number; nickname: string; avatar: string }
-type Avatar = { code: string; name: string; emoji: string }
-export type SelectedChild = ChildProfile & { emoji: string; avatarName: string }
+type Avatar = { code: string; name: string }
+export type SelectedChild = ChildProfile & { avatarName: string }
 type ChildProfilesProps = {
     onSelectProfile: (profile: SelectedChild) => void
     onChooseProfile: () => void
@@ -33,13 +34,10 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const [progressProfileId, setProgressProfileId] = useState<number | null>(null)
-    const progressProfile = profiles.find((profile) => profile.id === progressProfileId)
     const [trainingProfileId, setTrainingProfileId] = useState<number | null>(null)
     const [savingTraining, setSavingTraining] = useState(false)
-    const trainingProfile = profiles.find((profile) => profile.id === trainingProfileId)
     const [readingProfileId, setReadingProfileId] = useState<number | null>(null)
     const [savingReading, setSavingReading] = useState(false)
-    const readingProfile = profiles.find((profile) => profile.id === readingProfileId)
     const busyWithProfile = saving || savingTraining || savingReading
     const nicknameInput = useRef<HTMLInputElement>(null)
     const addProfileButton = useRef<HTMLButtonElement>(null)
@@ -118,9 +116,9 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
 
     return (
         <>
-            <section>
+            <section className="parent-account-card">
                 <h2>Ditt vuxenkonto</h2>
-                <p>Inloggad som {parentEmail}</p>
+                <p className="parent-account-email">Inloggad som {parentEmail}</p>
                 <div className="child-profile-actions parent-account-actions">
                     <button type="button" className="exercise-button" onClick={onLogout} disabled={loggingOut || busyWithProfile}>
                         {loggingOut ? 'Loggar ut…' : 'Logga ut'}
@@ -162,7 +160,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                                             <input type="radio" name="avatar" value={avatar.code}
                                                 checked={avatarCode === avatar.code}
                                                 onChange={() => setAvatarCode(avatar.code)} />
-                                            <span className="profile-emoji" aria-hidden="true">{avatar.emoji}</span>
+                                            <ProfileAvatar code={avatar.code} />
                                             <span>{avatar.name}</span>
                                         </label>
                                     ))}
@@ -179,7 +177,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                 )}
             </section>
             {loading ? <p role="status">Hämtar barnprofiler…</p> : loadError ? (
-                <section>
+                <section className="parent-profiles-card">
                     <p role="alert">{loadError}</p>
                     <button type="button" className="exercise-button" onClick={() => {
                         setLoadError('')
@@ -188,25 +186,25 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                     }}>Försök igen</button>
                 </section>
             ) : (
-                <section>
+                <section className="parent-profiles-card">
                     <h2>Barnprofiler</h2>
                     {profiles.length === 0 && <p>Lägg till en profil för att välja vem som ska träna.</p>}
                     <ul className="child-profile-list">
                         {profiles.map((profile) => {
                             const avatar = avatars.find((item) => item.code === profile.avatar)
                             return (
-                                <li key={profile.id}>
-                                    <span className="profile-emoji" role="img" aria-label={avatar?.name}>
-                                        {avatar?.emoji}
-                                    </span>
-                                    <strong>{profile.nickname}</strong>
-                                    <div className="child-profile-actions">
-                                        <button type="button" className="exercise-button" disabled={busyWithProfile || loggingOut}
+                                <li key={profile.id} className={progressProfileId === profile.id || trainingProfileId === profile.id || readingProfileId === profile.id ? 'child-profile-expanded' : undefined}>
+                                    <div className="child-profile-heading">
+                                        <ProfileAvatar code={profile.avatar} label={avatar?.name ?? 'Groda'} />
+                                        <strong>{profile.nickname}</strong>
+                                    </div>
+                                    <div className="child-profile-actions child-profile-menu">
+                                        <button type="button" className="exercise-button profile-train-button" disabled={busyWithProfile || loggingOut}
                                             aria-label={`Träna med ${profile.nickname}`}
                                             onClick={() => onSelectProfile({
-                                                ...profile, emoji: avatar?.emoji ?? '', avatarName: avatar?.name ?? '',
+                                                ...profile, avatarName: avatar?.name ?? 'Groda',
                                             })}>Träna</button>
-                                        <button type="button" className="account-mode-button" disabled={busyWithProfile || loggingOut}
+                                        <button type="button" className="exercise-button profile-action-button" disabled={busyWithProfile || loggingOut}
                                             aria-label={`Ändra profil ${profile.nickname}`} onClick={() => {
                                                 setEditing(profile.id)
                                                 setNickname(profile.nickname)
@@ -215,7 +213,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                                                 setMessage('')
                                                 setFormOpen(true)
                                             }}>Ändra</button>
-                                        <button type="button" className="account-mode-button" disabled={loggingOut || busyWithProfile}
+                                        <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
                                             aria-label={`Visa framsteg för ${profile.nickname}`}
                                             aria-expanded={progressProfileId === profile.id}
                                             aria-controls={`child-progress-${profile.id}`}
@@ -226,7 +224,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                                             }}>
                                             Visa framsteg
                                         </button>
-                                        <button type="button" className="account-mode-button" disabled={loggingOut || busyWithProfile}
+                                        <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
                                             aria-label={`Välj träningsljud för ${profile.nickname}`}
                                             aria-expanded={trainingProfileId === profile.id}
                                             aria-controls={`child-training-${profile.id}`}
@@ -235,7 +233,7 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                                                 setProgressProfileId(null)
                                                 setReadingProfileId(null)
                                             }}>Välj träningsljud</button>
-                                        <button type="button" className="account-mode-button" disabled={loggingOut || busyWithProfile}
+                                        <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
                                             aria-label={`Välj läsnivå för ${profile.nickname}`}
                                             aria-expanded={readingProfileId === profile.id} aria-controls={`reading-level-${profile.id}`}
                                             onClick={() => {
@@ -244,24 +242,22 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                                                 setProgressProfileId(null)
                                             }}>Välj läsnivå</button>
                                     </div>
+                                    {progressProfileId === profile.id && (
+                                        <ChildProgress childId={profile.id} nickname={profile.nickname}
+                                            onSessionExpired={onSessionExpired} />
+                                    )}
+                                    {trainingProfileId === profile.id && (
+                                        <ChildTrainingSettings childId={profile.id} nickname={profile.nickname}
+                                            onSessionExpired={onSessionExpired} onSavingChange={setSavingTraining} />
+                                    )}
+                                    {readingProfileId === profile.id && (
+                                        <ReadingLevelSettings childId={profile.id} nickname={profile.nickname}
+                                            onSessionExpired={onSessionExpired} onSavingChange={setSavingReading} />
+                                    )}
                                 </li>
                             )
                         })}
                     </ul>
-                    {progressProfile && (
-                        <ChildProgress key={progressProfile.id} childId={progressProfile.id}
-                            nickname={progressProfile.nickname} onSessionExpired={onSessionExpired} />
-                    )}
-                    {trainingProfile && (
-                        <ChildTrainingSettings key={trainingProfile.id} childId={trainingProfile.id}
-                            nickname={trainingProfile.nickname} onSessionExpired={onSessionExpired}
-                            onSavingChange={setSavingTraining} />
-                    )}
-                    {readingProfile && (
-                        <ReadingLevelSettings key={readingProfile.id} childId={readingProfile.id}
-                            nickname={readingProfile.nickname} onSessionExpired={onSessionExpired}
-                            onSavingChange={setSavingReading} />
-                    )}
                 </section>
             )}
         </>

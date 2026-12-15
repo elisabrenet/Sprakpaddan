@@ -116,7 +116,7 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAut
     }
 
     return (
-        <section>
+        <section className="account-card">
             <h2>{registering ? 'Skapa vuxenkonto' : 'Logga in'}</h2>
             <form className="account-form" onSubmit={submit}>
                 <label>

@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { SelectedChild } from './ChildProfiles'
+import ParentSettingsButton from './ParentSettingsButton'
+import ProfileAvatar from './ProfileAvatar'
+import HomeReturnButton from './HomeReturnButton'
+import ExerciseHeading from './ExerciseHeading'
 
 type Profile = { id: number; nickname: string; avatar: string }
-type Avatar = { code: string; name: string; emoji: string }
+type Avatar = { code: string; name: string }
 type Props = {
     onSelectProfile: (profile: SelectedChild) => void
     onParentPanel: () => void
@@ -45,8 +49,9 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
 
     return (
         <>
-            <button type="button" className="exercise-button" onClick={onReturnToStart}>Tillbaka till startsidan</button>
-            <section>
+            <HomeReturnButton onClick={onReturnToStart} />
+            <ExerciseHeading title="Vem vill träna?" />
+            <div className="profile-picker-content">
                 {loading ? <p role="status">Hämtar profiler…</p> : error ? (
                     <>
                         <p role="alert">{error}</p>
@@ -62,11 +67,10 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
                 ) : profiles.length === 0 ? (
                     <>
                         <p>Det finns inga barnprofiler ännu. Be en vuxen att lägga till en profil.</p>
-                        <button type="button" className="exercise-button" onClick={onParentPanel}>Till föräldrapanelen</button>
+                        <ParentSettingsButton onClick={onParentPanel} />
                     </>
                 ) : (
                     <>
-                        <p>Tryck på din bild.</p>
                         <ul className="profile-picker-list">
                             {profiles.map((profile) => {
                                 const avatar = avatars.find((item) => item.code === profile.avatar)
@@ -75,8 +79,8 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
                                         <button type="button" className="profile-picker-button"
                                             aria-label={`Välj profil ${profile.nickname}`}
                                             onClick={() => onSelectProfile({ ...profile,
-                                                emoji: avatar?.emoji ?? '🐸', avatarName: avatar?.name ?? 'Groda' })}>
-                                            <span className="profile-picker-avatar" aria-hidden="true">{avatar?.emoji ?? '🐸'}</span>
+                                                avatarName: avatar?.name ?? 'Groda' })}>
+                                            <ProfileAvatar code={profile.avatar} className="profile-picker-avatar" />
                                             <span>{profile.nickname}</span>
                                         </button>
                                     </li>
@@ -85,7 +89,7 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
                         </ul>
                     </>
                 )}
-            </section>
+            </div>
         </>
     )
 }

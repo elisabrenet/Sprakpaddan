@@ -5,6 +5,10 @@ import ReadingExercise from './components/ReadingExercise'
 import WordGame from './components/WordGame'
 import ParentAccount from './components/ParentAccount'
 import ChildProfilePicker from './components/ChildProfilePicker'
+import ParentSettingsButton from './components/ParentSettingsButton'
+import ProfileAvatar from './components/ProfileAvatar'
+import HomeReturnButton from './components/HomeReturnButton'
+import ExerciseHeading from './components/ExerciseHeading'
 import type { SelectedChild } from './components/ChildProfiles'
 import './App.css'
 
@@ -40,18 +44,19 @@ function App() {
   }, [selectedExercise])
 
   if (selectedExercise !== null) { //Kontrollerar om övning har valts.
+    const isTraining = ['Uttalsträning', 'Lästräning', 'Ordspel'].includes(selectedExercise)
+    const hasRetroHeading = isTraining || selectedExercise === 'Välj profil' || selectedExercise === 'Förälder'
     return ( //Om övning vald, returnera övningsvyn. Annars, fortsätt funktion till startsidan.
-      <div className="app-page">
-      <main className="start-page">
+      <div className={`app-page${hasRetroHeading ? ' app-page-training' : ''}`}>
+      <main className={`start-page${hasRetroHeading ? ' training-page' : ''}${selectedExercise === 'Lästräning' ? ' reading-page' : ''}${selectedExercise === 'Ordspel' ? ' wordgame-page' : ''}${selectedExercise === 'Välj profil' ? ' profile-picker-page' : ''}${selectedExercise === 'Förälder' ? ' parent-page' : ''}`}>
         {selectedExercise !== 'Uttalsträning' && selectedExercise !== 'Lästräning' && selectedExercise !== 'Ordspel' && selectedExercise !== 'Välj profil' && (
-          <button //Tillbaka knappen sätter valet till null, för att visa startsidan.
-            type="button"
-            className="exercise-button"
-            onClick={() => setSelectedExercise(null)}>Tillbaka till startsidan
-          </button>
+          <HomeReturnButton onClick={() => setSelectedExercise(null)} />
         )}
 
-        <h1>{selectedExercise === 'Välj profil' ? 'Vem vill träna?' : selectedExercise}</h1>
+        {!hasRetroHeading && (
+          <h1>{selectedExercise}</h1>
+        )}
+        {selectedExercise === 'Förälder' && <ExerciseHeading title="Inställningar" />}
 
         {selectedExercise === 'Välj profil' && (
           <ChildProfilePicker onReturnToStart={() => setSelectedExercise(null)}
@@ -88,19 +93,26 @@ function App() {
 
   return (
     <main className="home-page">
-      <div className="home-shell">
+      <div className={`home-shell${signedIn ? ' home-shell-signed-in' : ''}`}>
         <header className="home-header">
           <div className="start-page-actions">
-            <button type="button" className="exercise-button parent-retro-button home-account-button"
-              aria-label={signedIn ? 'Förälder' : 'Logga in'}
-              title={signedIn ? 'Förälderinställningar' : 'Logga in'}
-              onClick={() => setSelectedExercise('Förälder')}>
-              <span className="home-account-label">{signedIn ? 'Förälder' : 'Logga in'}</span>
-              <span className="home-settings-icon" aria-hidden="true" />
-            </button>
+            {signedIn && selectedChild && (
+              <div className="active-child home-active-child">
+                <p><ProfileAvatar code={selectedChild.avatar} label={selectedChild.avatarName} />{' '}
+                  Tränar som <strong>{selectedChild.nickname}</strong></p>
+                <button type="button" className="account-mode-button"
+                  onClick={() => setSelectedExercise('Välj profil')}>Byt profil</button>
+              </div>
+            )}
             {signedIn && !selectedChild && (
               <button type="button" className="exercise-button profile-retro-button"
                 onClick={() => setSelectedExercise('Välj profil')}>Välj profil</button>
+            )}
+            {signedIn ? (
+              <ParentSettingsButton onClick={() => setSelectedExercise('Förälder')} />
+            ) : (
+              <button type="button" className="exercise-button parent-retro-button"
+                onClick={() => setSelectedExercise('Förälder')}>Logga in</button>
             )}
           </div>
         </header>
@@ -110,14 +122,6 @@ function App() {
             <image href="/img/logotitel.png" width="1024" height="1024" />
           </svg>
         </h1>
-        {selectedChild && (
-          <div className="active-child home-active-child">
-            <p><span role="img" aria-label={selectedChild.avatarName}>{selectedChild.emoji}</span>{' '}
-              Tränar som <strong>{selectedChild.nickname}</strong></p>
-            <button type="button" className="account-mode-button"
-              onClick={() => setSelectedExercise('Välj profil')}>Byt profil</button>
-          </div>
-        )}
         <nav className="home-activities" aria-label="Välj övning">
           <ExerciseCard title="Uttalsträning" image="/img/frogspeech1.png" imageViewBox="45 113 917 851"
             imageLabel="En padda som pratar" onSelect={() => setSelectedExercise('Uttalsträning')} />

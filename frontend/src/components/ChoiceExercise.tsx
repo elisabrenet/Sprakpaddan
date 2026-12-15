@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import ListenButton from './ListenButton'
+import HomeReturnButton from './HomeReturnButton'
+import ExerciseHeading from './ExerciseHeading'
+import readingQuestionAudio from '../data/readingQuestionAudio.json'
 
 
 const modes = {
@@ -41,6 +44,8 @@ type ChoiceQuestionProps = {
 
 function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfileUnavailable }: ChoiceQuestionProps) {
     const labels = modes[mode]
+    const questionAudio = mode === 'reading'
+        ? (readingQuestionAudio as Record<string, string>)[exercise.question] : undefined
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
     const audioRef = useRef<HTMLAudioElement>(null)
@@ -63,10 +68,12 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
         if (correct) nextButton.current?.focus()
     }, [correct])
 
-    async function playSentence() {
+    async function playAudio(source: string) {
         const audio = audioRef.current
         if (!audio) return
         setAudioError('')
+        audio.pause()
+        audio.src = source
         audio.currentTime = 0
         try {
             await audio.play()
@@ -122,8 +129,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
     }
 
     return (
-        <>
-        <section className={mode === 'wordgame' ? 'wordgame-card' : undefined}>
+        <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}`}>
             {mode === 'wordgame' ? (
                 <>
                     <h2>Vad är detta?</h2>
@@ -136,10 +142,10 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
             ) : (
                 <div className="sentence-with-audio">
                     <p className="reading-sentence">{exercise.text}</p>
-                    {exercise.audio && <ListenButton onClick={playSentence} onStop={stopPlayback} />}
+                    {exercise.audio && <ListenButton onClick={() => void playAudio(exercise.audio!)} onStop={stopPlayback} />}
                 </div>
             )}
-            {mode === 'reading' && exercise.audio && <>
+            {mode === 'reading' && <>
             <audio ref={audioRef} src={exercise.audio ?? undefined} preload="none"
                 onError={() => setAudioError('Ljudfilen kunde inte laddas.')} />
             {audioError && <p role="alert">{audioError}</p>}
@@ -147,13 +153,24 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
             <fieldset className={mode === 'wordgame' ? 'wordgame-answers' : 'reading-question'}
                 aria-label={mode === 'wordgame' ? 'Vad är detta?' : undefined}
                 disabled={busy || correct || (mode === 'wordgame' && (!imageLoaded || imageError))}>
-                {mode === 'reading' && <legend>{exercise.question}</legend>}
+                {mode === 'reading' && <legend>{questionAudio ? (
+                    <button type="button" className="reading-question-audio"
+                        onClick={() => void playAudio(questionAudio)}
+                        aria-label={`Lyssna på frågan: ${exercise.question}`}>
+                        {exercise.question}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="m11 5-6 4H2v6h3l6 4V5Z" />
+                            <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+                        </svg>
+                    </button>
+                ) : exercise.question}</legend>}
                 <div className="reading-choices">
                     {exercise.choices.map((choice) => (
                         <button key={choice.id} type="button"
-                            className={`reading-choice${selectedChoice === choice.id ? ' reading-choice-selected' : ''}${correct && selectedChoice === choice.id ? ' reading-choice-correct' : ''}`}
+                            className={`reading-choice${selectedChoice === choice.id ? ' reading-choice-selected' : ''}`}
                             aria-pressed={selectedChoice === choice.id} onClick={() => answer(choice.id)}>
-                            {choice.text}
+                            <span>{choice.text}</span>
                             {answerResults[choice.id] !== undefined && (
                                 <svg className={`answer-icon ${answerResults[choice.id] ? 'answer-icon-correct' : 'answer-icon-wrong'}`}
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
@@ -172,18 +189,12 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
             </fieldset>
             {error && <p role="alert">{error}</p>}
             {correct && (
-                <button ref={nextButton} type="button" className="exercise-button" onClick={() => {
+                <button ref={nextButton} type="button" className="exercise-button choice-next-button" onClick={() => {
                     audioRef.current?.pause()
                     onNext()
                 }}>{labels.next}</button>
             )}
         </section>
-        {childId === null && (
-            <aside className="pronunciation-progress-info">
-                Logga in för att spara dina framsteg!
-            </aside>
-        )}
-        </>
     )
 }
 
@@ -196,6 +207,10 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     const [index, setIndex] = useState(0)
     const [busy, setBusy] = useState(false)
     const exercise = exercises[index % exercises.length]
+
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [mode, index])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -222,9 +237,8 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
 
     return (
         <>
-            <button type="button" className="exercise-button" onClick={onReturnToStart} disabled={busy}>
-                Tillbaka till startsidan
-            </button>
+            <HomeReturnButton onClick={onReturnToStart} disabled={busy} />
+            <ExerciseHeading title={mode === 'reading' ? 'Lästräning' : 'Ordspel'} />
             {loading ? <p role="status">{labels.loading}</p> : error ? (
                 <section>
                     <p role="alert">{error}</p>

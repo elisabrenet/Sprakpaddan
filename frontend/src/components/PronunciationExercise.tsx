@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import ListenButton from './ListenButton'
+import HomeReturnButton from './HomeReturnButton'
+import ExerciseHeading from './ExerciseHeading'
 import wordAudio from '../data/wordAudio.json'
 import { findWordAudio, splitSentence } from '../utils/sentenceWords'
 
@@ -51,6 +53,10 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     } | null>(null)
     const exercise = exercises[exerciseIndex % exercises.length]
     const exerciseKey = `${childId}-${exercise?.id}-${exerciseIndex}`
+
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [selectedCategory])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -240,15 +246,16 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     if (selectedCategory === null) {
         return (
             <>
-                <button
-                    type="button"
-                    className="exercise-button"
-                    onClick={onReturnToStart}
-                >
-                    Tillbaka till startsidan
-                </button>
-                <section>
-                    <h2>Välj ljud</h2>
+                <HomeReturnButton onClick={onReturnToStart} />
+                <ExerciseHeading title="Uttalsträning" />
+                <section className="pronunciation-card sound-selection-card">
+                    <div className="sound-selection-header">
+                        <svg className="sound-selection-mascot" viewBox="45 113 917 851"
+                            aria-hidden="true" focusable="false">
+                            <image href="/img/frogspeech1.png" width="1024" height="1024" />
+                        </svg>
+                        <h2>Välj ljud</h2>
+                    </div>
                     <div className="sound-category-options" role="group" aria-label="Välj ljudkategori">
                         <button
                             type="button"
@@ -266,9 +273,13 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                                     key={category.id}
                                     type="button"
                                     className="exercise-button"
+                                    aria-label={category.name}
                                     onClick={() => selectCategory(category.code, category.name)}
                                 >
-                                    {category.name}
+                                    <span className="sound-category-symbol" aria-hidden="true">
+                                        {category.name.replace(/-ljud$/i, '')}
+                                    </span>
+                                    <span className="sound-category-label" aria-hidden="true">ljud</span>
                                 </button>
                             ))}
                         </div>
@@ -281,17 +292,15 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
 
     return (
         <>
-            <button
-                type="button"
-                className="exercise-button"
-                onClick={returnToCategories}
-                disabled={savingCompletion}
-            >
-                Tillbaka till ljudval
-            </button>
-            <section>
-                <h2>{selectedCategory.name}</h2>
-
+            <nav className="pronunciation-navigation" aria-label="Övningsnavigation">
+                <button type="button" className="exercise-button sound-return-button"
+                    onClick={returnToCategories} disabled={savingCompletion}>
+                    Tillbaka till ljudval
+                </button>
+                <HomeReturnButton onClick={onReturnToStart} disabled={savingCompletion} />
+            </nav>
+            <ExerciseHeading title="Uttalsträning" categoryName={selectedCategory.name} />
+            <section className="pronunciation-card pronunciation-exercise-card" aria-label={`Övning: ${selectedCategory.name}`}>
                 {loading ? (
                     <p role="status">Hämtar övningar…</p>
                 ) : !exercise ? (
@@ -322,18 +331,17 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                             onError={() => setError('Ljudfilen kunde inte laddas.')}
                         />
 
-                        <button type="button" className="exercise-button" onClick={nextSentence} disabled={savingCompletion}>
+                        <button type="button" className="exercise-button next-sentence-button"
+                            onClick={nextSentence} disabled={savingCompletion}>
                             Nästa mening
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path fill="currentColor" d="M13 3h3v3h3v3h3v6h-3v3h-3v3h-3v-6H2V9h11V3Z" />
+                            </svg>
                         </button>
-                        <p role="status">{error}</p>
+                        {error && <p role="status">{error}</p>}
                     </>
                 )}
             </section>
-            {childId === null && exercise && !loading && (
-                <aside className="pronunciation-progress-info">
-                    Logga in för att spara dina framsteg!
-                </aside>
-            )}
         </>
     )
 }
