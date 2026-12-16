@@ -1,5 +1,23 @@
 {
+  "Vilket djur såg vi?": "/audio/vilketdjursågvi.mp3",
+  "Vilken färg har kjolen?": "/audio/vilkenfärgharkjolen.mp3",
+  "Var badar vi?": "/audio/varbadarvi.mp3",
+  "Hur känns sängen?": "/audio/hurkännssängen.mp3",
+  "Var leker barnet?": "/audio/varlekerbarnet.mp3",
+  "Vad står på bordet?": "/audio/vadstårpåbordet.mp3",
+  "Vilken färg har katten?": "/audio/vilkenfärgharkatten.mp3",
+  "Var ligger borsten?": "/audio/varliggerborsten.mp3",
+  "Vad hittade jag?": "/audio/vadhittadejag.mp3",
   "Vart springer räven?": "/audio/vartspringeräven.mp3",
   "Var lägger Maja ringen först?": "/audio/varläggermajaringenförst.mp3",
-  "Vilken färg har Saras kjol?": "/audio/vilkenfärgharsaraskjol.mp3"
+  "Vilken färg har Saras kjol?": "/audio/vilkenfärgharsaraskjol.mp3",
+  "Vad ritar Rami?": "/audio/lasning-roboten-fraga.mp3",
+  "Vad åker vi?": "/audio/lasning-skidorna-fraga.mp3",
+  "Vad äter vi till middag?": "/audio/lasning-middagen-fraga.mp3",
+  "Vad fångar hunden?": "/audio/lasning-bollen-fraga.mp3",
+  "Vilken fågel ser barnet?": "/audio/lasning-ornen-fraga.mp3",
+  "Var planterar Maja fröna?": "/audio/lasning-frona-fraga.mp3",
+  "När börjar filmen?": "/audio/lasning-filmen-fraga.mp3",
+  "Vilken dag spelar vi fotboll?": "/audio/lasning-fotbollen-fraga.mp3",
+  "Vad tycker vi är härligt?": "/audio/lasning-badet-fraga.mp3"
 }

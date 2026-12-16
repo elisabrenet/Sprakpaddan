@@ -9,21 +9,9 @@
   margin-bottom: 8px;
 }
 
-.start-page section {
-  margin-top: 24px;
-  padding: 24px;
-  background-color: #ffffff;
-  border: 1px solid #cbd9ce;
-  border-radius: 16px;
-}
-
 .start-page h2 {
   font-size: 1.5rem;
   margin-bottom: 8px;
-}
-
-.start-page section p {
-  margin-bottom: 0;
 }
 
 .exercise-button {
@@ -35,7 +23,8 @@
 .exercise-button:focus-visible,
 .listen-icon-button:focus-visible,
 .reading-choice:focus-visible,
-.profile-picker-button:focus-visible {
+.profile-picker-button:focus-visible,
+.profile-delete-button:focus-visible {
   outline: 3px solid #20352b;
   outline-offset: 3px;
 }
@@ -135,10 +124,14 @@
   line-height: 1.2;
 }
 
-.home-return-button {
+.home-return-button,
+.pronunciation-navigation {
   position: absolute;
   top: var(--header-top);
-  right: var(--header-side);
+  right: max(var(--header-side), calc((100% - 1440px) / 2 + var(--header-side)));
+}
+
+.home-return-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -155,9 +148,6 @@
 }
 
 .pronunciation-navigation {
-  position: absolute;
-  top: var(--header-top);
-  right: var(--header-side);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -293,7 +283,8 @@
   right: 10px;
 }
 
-.training-page .exercise-button {
+.training-page .exercise-button,
+.reading-choice {
   font-family: Arial, sans-serif;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -355,13 +346,6 @@
   content: '';
 }
 
-.pronunciation-card .sentence-with-audio {
-  padding: 24px 16px;
-  border: 2px solid #b4c58c;
-  border-radius: 8px;
-  background-color: #fffbea;
-}
-
 .pronunciation-card .sentence-with-audio h3 {
   width: 100%;
   font-size: clamp(1.375rem, 3vw, 2rem);
@@ -370,12 +354,14 @@
 
 .training-page .pronunciation-exercise-card,
 .training-page .reading-card,
-.training-page .wordgame-card {
-  width: calc(100% - 6px);
+.training-page .wordgame-card,
+.training-page .exercise-status-card {
   max-width: 720px;
-  margin: 0 auto;
-  padding: var(--pron-exercise-padding);
   text-align: center;
+}
+
+.training-page .pronunciation-exercise-card {
+  padding: var(--pron-exercise-padding);
 }
 
 .pronunciation-exercise-card > p {
@@ -437,6 +423,11 @@
   display: grid;
   gap: 16px;
   max-width: 28rem;
+}
+
+.account-form p,
+.training-settings-form p {
+  margin: 0;
 }
 
 .account-form label {
@@ -570,10 +561,6 @@
   text-align: left;
 }
 
-.parent-page .password-label {
-  justify-content: flex-start;
-}
-
 .parent-page .account-card > .account-mode-button {
   margin-top: 24px;
 }
@@ -591,7 +578,6 @@
 
 .parent-account-actions .exercise-button {
   min-width: 0;
-  margin-top: 0;
 }
 
 .parent-page .child-profile-form {
@@ -605,12 +591,19 @@
 }
 
 .parent-page .child-profile-list {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .parent-page .child-profile-list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
   min-width: 0;
   gap: 20px;
   padding: 20px;
@@ -618,6 +611,7 @@
   border-radius: 10px;
   background-color: #fffbea;
   box-shadow: 4px 4px 0 #123f39;
+  overflow-wrap: anywhere;
 }
 
 .child-profile-expanded {
@@ -630,6 +624,7 @@
   justify-content: center;
   gap: 12px;
   width: 100%;
+  padding: 0 28px;
   font-size: 1.25rem;
 }
 
@@ -639,6 +634,47 @@
 
 .child-profile-heading strong {
   min-width: 0;
+}
+
+.profile-delete-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b12d3a;
+  cursor: pointer;
+}
+
+.profile-delete-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100svh - 32px);
+  padding: 24px;
+  border: 3px solid #123f39;
+  border-radius: 12px;
+  background: #f2f8d7;
+  color: #20352b;
+  box-shadow: 6px 6px 0 #123f39;
+  overflow: auto;
+}
+
+.profile-delete-dialog::backdrop {
+  background: #123f3980;
+}
+
+.profile-delete-confirm {
+  border-color: #7f1c28;
+  background-color: #b12d3a;
+  box-shadow: 4px 4px 0 #7f1c28;
+}
+
+.profile-delete-confirm:hover:not(:disabled) {
+  background-color: #c53746;
 }
 
 .child-profile-actions.child-profile-menu {
@@ -737,7 +773,6 @@
 }
 
 .parent-code-card .account-form {
-  width: 100%;
   max-width: 320px;
   margin: 0 auto;
 }
@@ -778,25 +813,6 @@
 .listen-icon-button:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-.child-profile-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 16px;
-  padding: 0;
-  list-style: none;
-}
-
-.child-profile-form {
-  margin-top: 24px;
-}
-
-.child-progress,
-.training-settings {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid #cbd9ce;
 }
 
 .progress-history li {
@@ -845,8 +861,17 @@
 }
 
 .reading-sentence {
-  font-size: 1.6rem;
+  width: 100%;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
   font-weight: bold;
+  line-height: 1.5;
+}
+
+.reading-finish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
 }
 
 .sentence-with-audio {
@@ -914,10 +939,11 @@
 
 .reading-question {
   min-width: 0;
-  margin: 24px 0 16px;
+  margin: 32px 0 0;
   padding: 16px;
-  border: 1px solid #718a78;
-  border-radius: 12px;
+  border: 2px solid #bdcc8c;
+  border-radius: 8px;
+  background-color: #fffbea;
 }
 
 .reading-question legend {
@@ -930,17 +956,6 @@
 .profile-picker-page .pronunciation-heading,
 .parent-page .pronunciation-heading {
   --pron-heading-gap: 36px;
-}
-
-.training-page .reading-card,
-.training-page .wordgame-card {
-  padding: var(--pron-card-padding);
-}
-
-.reading-card .reading-sentence {
-  width: 100%;
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
-  line-height: 1.5;
 }
 
 .reading-card .sentence-audio-controls {
@@ -957,14 +972,6 @@
 .reading-card .listen-icon-button svg {
   width: 28px;
   height: 28px;
-}
-
-.reading-card .reading-question {
-  margin: 32px 0 0;
-  padding: 16px;
-  border: 2px solid #bdcc8c;
-  border-radius: 8px;
-  background-color: #fffbea;
 }
 
 .reading-card .reading-question legend {
@@ -1013,9 +1020,6 @@
   min-width: 0;
   min-height: 60px;
   padding: 12px 8px;
-  font-family: Arial, sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
 
@@ -1038,8 +1042,9 @@
   padding: 16px;
 }
 
-.reading-choice-selected {
-  background-color: #287e6b;
+.reading-choice.reading-choice-selected,
+.reading-choice.reading-choice-selected:hover {
+  background-color: #328b76;
 }
 
 .reading-choice:disabled {
@@ -1048,10 +1053,6 @@
 
 .progress-kind {
   display: block;
-}
-
-.wordgame-card {
-  text-align: center;
 }
 
 .wordgame-picture {
@@ -1113,17 +1114,6 @@
   color: #ffaba3;
 }
 
-.child-profile-list > li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 16px;
-  border: 1px solid #cbd9ce;
-  border-radius: 12px;
-  overflow-wrap: anywhere;
-}
-
 .profile-avatar {
   display: inline-block;
   flex-shrink: 0;
@@ -1142,7 +1132,8 @@
 
 .profile-picker-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-template-columns: repeat(auto-fit, 160px);
+  justify-content: center;
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -1158,16 +1149,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
-  min-height: 150px;
-  padding: 20px;
+  aspect-ratio: 1;
+  padding: 12px;
   overflow-wrap: anywhere;
 }
 
 .profile-picker-avatar {
-  --avatar-size: 72px;
+  --avatar-size: clamp(48px, 12vw, 72px);
 }
 
 .child-profile-actions {
@@ -1236,222 +1227,9 @@
   margin: 0;
 }
 
-@media (max-width: 600px) {
-  .start-page {
-    padding: 88px 16px 24px;
-  }
-
-  .start-page h1 {
-    font-size: 2rem;
-    overflow-wrap: anywhere;
-  }
-
-  .start-page section {
-    padding: 16px;
-  }
-
-  .home-return-button {
-    width: 52px;
-    height: 52px;
-    padding: 10px;
-  }
-
-  .profile-picker-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
-  }
-
-  .parent-account-card > .parent-account-actions,
-  .parent-page .child-profile-list,
-  .child-profile-actions.child-profile-menu {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .parent-page .child-profile-list > li {
-    padding: 16px;
-  }
-
-  .parent-page .child-progress,
-  .parent-page .training-settings {
-    padding: 16px 0 0;
-    border: 0;
-    border-top: 2px solid #bdcc8c;
-    border-radius: 0;
-    background: transparent;
-  }
-
-  .profile-picker-button {
-    padding: 16px 8px;
-    font-size: 1rem;
-  }
-
-  .pronunciation-navigation {
-    gap: 8px;
-  }
-
-  .pronunciation-navigation .sound-return-button {
-    min-height: 52px;
-    padding: 10px 12px;
-    font-size: 0.875rem;
-  }
-
-  .app-page-training {
-    --pron-card-padding: 16px;
-    --pron-category-height: 72px;
-    --pron-mixed-height: 52px;
-    --pron-grid-gap: 8px;
-    --pron-cell-padding: 6px 4px;
-    --pron-mascot-size: 64px;
-    --pron-header-padding: 12px;
-    --pron-title-size: 1.5rem;
-    --pron-title-padding: 10px 14px;
-  }
-
-  .app-page-training > .training-page {
-    padding-top: 80px;
-    padding-bottom: 16px;
-  }
-
-  .pronunciation-heading {
-    gap: 10px;
-    --pron-title-padding: 10px;
-  }
-
-  .pronunciation-heading .pronunciation-title {
-    gap: 8px;
-  }
-
-  .pronunciation-title svg {
-    width: 26px;
-    height: 26px;
-  }
-
-  .pronunciation-heading-with-category .pronunciation-title {
-    gap: 6px;
-    flex: 1;
-    --pron-title-padding: 8px 6px;
-    font-size: 1.25rem;
-  }
-
-  .pronunciation-heading-with-category {
-    width: calc(100% - 6px);
-    gap: 8px;
-    flex-wrap: nowrap;
-  }
-
-  .pronunciation-heading-with-category .pronunciation-title svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .pronunciation-heading .pronunciation-category-cloud {
-    flex-shrink: 0;
-    padding: 8px 6px;
-    font-size: 0.875rem;
-  }
-
-  .sound-selection-header h2 {
-    padding: 10px 12px;
-    font-size: 1.25rem;
-  }
-}
-
-@media (max-height: 800px) {
-  .app-page-training {
-    --pron-card-padding: 20px;
-    --pron-category-height: 72px;
-    --pron-mixed-height: 52px;
-    --pron-mascot-size: 72px;
-    --pron-header-padding: 12px;
-    --pron-title-size: 1.75rem;
-    --pron-title-padding: 10px 18px;
-    --pron-gap: 12px;
-    --pron-heading-gap: 28px;
-    --pron-selection-heading-gap: 28px;
-    --pron-audio-gap: 20px;
-    --pron-sentence-margin: 20px;
-    --pron-sentence-padding: 20px 16px;
-    --pron-next-gap: 28px;
-    --pron-exercise-padding: 24px;
-    --pron-cell-padding: 6px 4px;
-    --pron-cell-gap: 2px;
-    --pron-symbol-size: 1.625rem;
-    --pron-label-size: 0.875rem;
-  }
-
-  .app-page-training > .training-page {
-    padding-bottom: 16px;
-  }
-}
-
-@media (max-height: 700px) {
-  .app-page-training {
-    --pron-card-padding: 12px;
-    --pron-category-height: 56px;
-    --pron-mixed-height: 44px;
-    --pron-mascot-size: 48px;
-    --pron-header-padding: 6px;
-    --pron-title-size: 1.5rem;
-    --pron-title-padding: 8px 14px;
-    --pron-gap: 8px;
-    --pron-heading-gap: 16px;
-    --pron-selection-heading-gap: 24px;
-    --pron-audio-gap: 16px;
-    --pron-sentence-margin: 12px;
-    --pron-sentence-padding: 12px;
-    --pron-next-gap: 24px;
-    --pron-exercise-padding: 12px;
-    --pron-grid-gap: 8px;
-    --pron-cell-padding: 3px 4px;
-    --pron-symbol-size: 1.375rem;
-  }
-
-  .app-page-training > .training-page {
-    padding-top: calc(var(--header-top) + 64px);
-    padding-bottom: 8px;
-  }
-
-  .pronunciation-card .sentence-with-audio h3 {
-    font-size: 1.25rem;
-  }
-
-  .pronunciation-exercise-card .listen-icon-button {
-    width: 44px;
-    height: 44px;
-  }
-
-  .pronunciation-exercise-card .next-sentence-button {
-    min-height: 44px;
-    padding: 8px 16px;
-  }
-
-  .reading-page .pronunciation-heading,
-  .wordgame-page .pronunciation-heading,
-  .profile-picker-page .pronunciation-heading,
-  .parent-page .pronunciation-heading {
-    --pron-heading-gap: 16px;
-  }
-
-  .reading-card .reading-question {
-    margin-top: 24px;
-    padding: 12px 8px;
-  }
-
-  .reading-card .reading-choice {
-    min-height: 48px;
-    padding: 8px 4px;
-    font-size: 1rem;
-  }
-
-  .reading-card .listen-icon-button {
-    width: 52px;
-    height: 52px;
-  }
-}
-
 .home-page,
 .app-page {
-  --header-top: 32px;
+  --header-top: 24px;
   --header-side: 40px;
   display: flex;
   flex-direction: column;
@@ -1470,7 +1248,6 @@
 }
 
 .home-shell {
-  --home-logo-width: min(400px, 28vw, 40svh);
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -1478,16 +1255,15 @@
   max-width: 1440px;
   min-height: 0;
   margin: 0 auto;
-  padding: 8.5svh 40px clamp(32px, 12.5svh, 120px);
+  padding: var(--header-top) 40px clamp(32px, 12.5svh, 120px);
 }
 
 .home-header {
-  position: absolute;
-  top: var(--header-top);
-  right: var(--header-side);
-  left: var(--header-side);
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  min-height: 60px;
+  margin-bottom: 32px;
 }
 
 .home-header .exercise-button {
@@ -1524,7 +1300,8 @@
 }
 
 .home-logo {
-  width: var(--home-logo-width);
+  flex-shrink: 0;
+  width: min(var(--home-logo-width, 320px), 100%);
   margin: 0 auto;
 }
 
@@ -1539,7 +1316,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-self: center;
-  width: min(1080px, 75vw);
+  width: min(1080px, 100%);
+  gap: 24px;
   margin-top: auto;
   padding-top: clamp(32px, 5svh, 64px);
 }
@@ -1553,23 +1331,24 @@
 }
 
 .home-activity .home-exercise-button {
-  width: min(280px, 19vw);
+  width: 240px;
   margin: 0;
   min-width: 0;
   height: auto;
   min-height: clamp(56px, 8.5svh, 80px);
-  padding: 12px clamp(8px, 1.3vw, 20px);
-  font-size: clamp(0.875rem, 1.7vw, 1.125rem);
+  padding: 12px 16px;
+  font-size: 1.125rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .home-mascot {
   display: block;
+  order: -1;
   width: clamp(80px, 8.5vw, 130px);
   height: clamp(80px, 12svh, 120px);
   max-width: 100%;
-  margin: clamp(32px, 7.2svh, 72px) auto 0;
+  margin: 0 auto 12px;
   filter: drop-shadow(0 3px 3px #29492740);
 }
 
@@ -1641,26 +1420,17 @@
   border: 0;
 }
 
+/* Responsivt: bredder först, sedan gemensamma anpassningar för lägre skärmar. */
+
 @media (max-width: 1100px) {
-  .home-page,
-  .app-page {
-    --header-top: 24px;
-  }
-
   .home-shell {
-    --home-logo-width: clamp(220px, 32vw, 320px);
-    padding-top: 24px;
+    padding-bottom: 24px;
   }
 
-  .home-header {
-    position: static;
-    margin-bottom: 32px;
+  .home-activities {
+    margin-top: 24px;
+    margin-bottom: auto;
   }
-
-  .home-header .parent-retro-button {
-    width: 160px;
-  }
-
 }
 
 @media (max-width: 900px) {
@@ -1673,24 +1443,24 @@
     padding-right: 24px;
     padding-left: 24px;
   }
-
-  .home-activities {
-    width: 100%;
-    gap: 16px;
-  }
-
-  .home-activity .home-exercise-button {
-    width: 100%;
-    font-size: 1rem;
-  }
 }
 
 @media (min-width: 601px) and (max-height: 650px) {
+  .home-page,
+  .app-page {
+    --header-top: 16px;
+  }
+
   .home-shell {
     padding-bottom: 16px;
   }
 
+  .home-header {
+    margin-bottom: 16px;
+  }
+
   .home-activities {
+    margin-top: 16px;
     padding-top: 24px;
   }
 
@@ -1704,92 +1474,345 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 600px), (max-width: 1100px) and (orientation: portrait) {
   .home-page,
   .app-page {
     --header-top: 16px;
+  }
+
+  .home-shell {
+    --home-logo-width: 240px;
+    padding: var(--header-top) 24px 16px;
+  }
+
+  .home-header {
+    flex-shrink: 0;
+    margin-bottom: 16px;
+  }
+
+  .home-logo {
+    margin-top: auto;
+  }
+
+  .home-activities {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(320px, 100%);
+    margin: 16px auto auto;
+    padding: 0;
+    gap: clamp(12px, calc(6svh - 40px), 24px);
+  }
+
+  .home-activity .home-exercise-button {
+    min-height: 56px;
+  }
+
+  .home-mascot {
+    width: 88px;
+    height: clamp(24px, calc(24svh - 160px), 80px);
+    margin: 0 0 8px;
+  }
+
+  .home-page > .home-floor {
+    height: 64px;
+    background-size: 36px 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .start-page {
+    padding: 88px 16px 24px;
+  }
+
+  .start-page h1 {
+    font-size: 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .home-return-button {
+    width: 48px;
+    height: 48px;
+    padding: 10px;
+  }
+
+  .profile-picker-list {
+    grid-template-columns: repeat(2, minmax(0, 160px));
+    gap: 16px 12px;
+  }
+
+  .parent-account-card > .parent-account-actions,
+  .parent-page .child-profile-list,
+  .child-profile-actions.child-profile-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .parent-page .child-profile-list > li {
+    padding: 16px;
+  }
+
+  .parent-page .child-progress,
+  .parent-page .training-settings {
+    padding: 16px 0 0;
+    border: 0;
+    border-top: 2px solid #bdcc8c;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .profile-picker-button {
+    padding: 16px 8px;
+    font-size: 1rem;
+  }
+
+  .pronunciation-navigation {
+    gap: 8px;
+  }
+
+  .pronunciation-navigation .sound-return-button {
+    min-height: 48px;
+    padding: 10px 12px;
+    font-size: 0.875rem;
+  }
+
+  .app-page-training {
+    --pron-card-padding: 16px;
+    --pron-category-height: 72px;
+    --pron-mixed-height: 52px;
+    --pron-grid-gap: 8px;
+    --pron-cell-padding: 6px 4px;
+    --pron-mascot-size: 64px;
+    --pron-header-padding: 12px;
+    --pron-title-size: 1.5rem;
+  }
+
+  .app-page-training > .training-page {
+    padding-top: 80px;
+    padding-bottom: 16px;
+  }
+
+  .pronunciation-heading {
+    gap: 10px;
+    --pron-title-padding: 10px;
+  }
+
+  .pronunciation-heading .pronunciation-title {
+    gap: 8px;
+  }
+
+  .pronunciation-title svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .pronunciation-heading-with-category .pronunciation-title {
+    gap: 6px;
+    flex: 1;
+    --pron-title-padding: 8px 6px;
+    font-size: 1.25rem;
+  }
+
+  .pronunciation-heading-with-category {
+    width: calc(100% - 6px);
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .pronunciation-heading-with-category .pronunciation-title svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pronunciation-heading .pronunciation-category-cloud {
+    flex-shrink: 0;
+    padding: 8px 6px;
+    font-size: 0.875rem;
+  }
+
+  .sound-selection-header h2 {
+    padding: 10px 12px;
+    font-size: 1.25rem;
+  }
+  .home-page,
+  .app-page {
+    --header-top: 8px;
     --header-side: 20px;
   }
 
   .home-shell {
-    --home-logo-width: min(200px, 70vw);
-    padding: 16px 20px 32px;
+    --home-logo-width: 160px;
+    padding: var(--header-top) 20px 8px;
   }
 
   .home-header {
-    margin-bottom: 28px;
+    min-height: 48px;
+    margin-bottom: 8px;
   }
 
   .home-header .exercise-button {
     min-height: 44px;
-    padding: 10px 12px;
+    padding: 8px 10px;
     font-size: 1rem;
+  }
+
+  .home-header .profile-retro-button,
+  .home-header .parent-settings-button {
+    height: 48px;
+  }
+
+  .home-header .parent-settings-button {
+    width: 48px;
+    padding: 8px;
+  }
+
+  .home-header .settings-icon {
+    width: 28px;
+    height: 28px;
   }
 
   .home-header .start-page-actions {
     gap: 8px;
   }
 
-  .home-shell-signed-in .home-logo {
-    order: -1;
-  }
-
-  .home-shell-signed-in .home-header {
-    justify-content: center;
-    margin: 28px 0 0;
-  }
-
-  .home-shell-signed-in .start-page-actions {
-    justify-content: center;
-    margin-left: 0;
-  }
-
   .home-activities {
-    grid-template-columns: minmax(0, 1fr);
-    width: min(300px, 100%);
-    margin-top: 32px;
-    padding-top: 0;
-    gap: 36px;
+    margin-top: 8px;
+    gap: clamp(12px, 2.5svh, 24px);
   }
 
   .home-activity .home-exercise-button {
-    width: min(240px, calc(100% - 4px));
-    min-height: 56px;
-    padding: 12px;
+    min-height: clamp(48px, 7svh, 56px);
+    padding: 8px 12px;
     font-size: 1rem;
   }
 
   .home-mascot {
-    order: -1;
-    width: 88px;
-    height: 80px;
-    margin: 0 0 12px;
+    width: 72px;
+    height: clamp(48px, 8svh, 64px);
+    margin-bottom: 4px;
   }
 
   .home-active-child {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    padding: 4px 10px;
+    gap: 6px;
+    padding: 0 6px;
     font-size: 0.875rem;
     letter-spacing: 0.01em;
   }
 
+  .home-active-child .profile-avatar {
+    --avatar-size: 20px;
+  }
+
+  .home-active-child p {
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .home-active-child strong {
+    display: block;
+  }
+
   .home-active-child .account-mode-button {
     padding: 0;
+    font-size: 0.875rem;
   }
 
-  .home-shell-signed-in .home-activities {
-    margin-top: 52px;
-  }
-
-  .home-floor {
-    height: 64px;
-    background-size: 36px 36px;
+  .home-page > .home-floor {
+    height: clamp(32px, 6svh, 48px);
   }
 }
 
-@media (max-width: 600px) and (max-height: 650px) {
-  .home-floor {
-    height: 48px;
+@media (max-height: 800px) {
+  .app-page-training {
+    --pron-category-height: 72px;
+    --pron-mixed-height: 52px;
+    --pron-header-padding: 12px;
+    --pron-gap: 12px;
+    --pron-heading-gap: 28px;
+    --pron-selection-heading-gap: 28px;
+    --pron-audio-gap: 20px;
+    --pron-sentence-margin: 20px;
+    --pron-sentence-padding: 20px 16px;
+    --pron-next-gap: 28px;
+    --pron-exercise-padding: 24px;
+    --pron-cell-padding: 6px 4px;
+    --pron-cell-gap: 2px;
+    --pron-symbol-size: 1.625rem;
+    --pron-label-size: 0.875rem;
+  }
+
+  .app-page-training > .training-page {
+    padding-bottom: 16px;
+  }
+}
+
+@media (min-width: 601px) and (max-height: 800px) {
+  .app-page-training {
+    --pron-card-padding: 20px;
+    --pron-mascot-size: 72px;
+    --pron-title-size: 1.75rem;
+    --pron-title-padding: 10px 18px;
+  }
+}
+
+@media (max-height: 700px) {
+  .app-page-training {
+    --pron-card-padding: 12px;
+    --pron-category-height: 56px;
+    --pron-mixed-height: 44px;
+    --pron-mascot-size: 48px;
+    --pron-header-padding: 6px;
+    --pron-title-size: 1.5rem;
+    --pron-title-padding: 8px 14px;
+    --pron-gap: 8px;
+    --pron-heading-gap: 16px;
+    --pron-selection-heading-gap: 24px;
+    --pron-audio-gap: 16px;
+    --pron-sentence-margin: 12px;
+    --pron-sentence-padding: 12px;
+    --pron-next-gap: 24px;
+    --pron-exercise-padding: 12px;
+    --pron-grid-gap: 8px;
+    --pron-cell-padding: 3px 4px;
+    --pron-symbol-size: 1.375rem;
+  }
+
+  .app-page-training > .training-page {
+    padding-top: calc(var(--header-top) + 64px);
+    padding-bottom: 8px;
+  }
+
+  .pronunciation-card .sentence-with-audio h3 {
+    font-size: 1.25rem;
+  }
+
+  .pronunciation-exercise-card .listen-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pronunciation-exercise-card .next-sentence-button {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+
+  .reading-page .pronunciation-heading,
+  .wordgame-page .pronunciation-heading,
+  .profile-picker-page .pronunciation-heading,
+  .parent-page .pronunciation-heading {
+    --pron-heading-gap: 16px;
+  }
+
+  .reading-card .reading-question {
+    margin-top: 24px;
+    padding: 12px 8px;
+  }
+
+  .reading-card .reading-choice {
+    min-height: 48px;
+    padding: 8px 4px;
+    font-size: 1rem;
+  }
+
+  .reading-card .listen-icon-button {
+    width: 52px;
+    height: 52px;
   }
 }

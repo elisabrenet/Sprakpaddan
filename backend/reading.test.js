@@ -2,7 +2,7 @@ import { grantForSession } from './test-support/panel-fixture.js'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import test from 'node:test'
 import express from 'express'
 import pg from 'pg'
@@ -210,6 +210,62 @@ test('lästräning genom API och PostgreSQL', async (t) => {
             assert.equal((await request(`/children/${childId}/reading-settings`)).status, 401)
             assert.equal((await request(path)).status, 401)
             assert.equal((await request(`/children/${childId}/completions`, { cookie: otherCookie })).status, 404)
+        })
+        await t.test('nio nya övningar har matchande nivåer, frågor och ljudfiler utan dubbletter', async () => {
+            const seed = await readFile(new URL('./db/seed-reading-pairs.sql', import.meta.url), 'utf8')
+            await pool.query(seed)
+            await pool.query(seed)
+            assert.equal((await pool.query('SELECT count(*)::int AS n FROM reading_questions')).rows[0].n, 30)
+            assert.equal((await pool.query('SELECT count(*)::int AS n FROM reading_choices')).rows[0].n, 90)
+
+            const { rows } = await pool.query(`
+                SELECT e.id, e.text, e.difficulty, e.audio_path, q.question, sc.code,
+                       json_agg(json_build_object('text', c.text, 'correct', c.is_correct)
+                                ORDER BY c.position) AS choices
+                FROM exercises e
+                JOIN reading_questions q ON q.exercise_id = e.id
+                JOIN reading_choices c ON c.exercise_id = e.id
+                JOIN exercise_sound_categories esc ON esc.exercise_id = e.id
+                JOIN sound_categories sc ON sc.id = esc.sound_category_id
+                WHERE e.exercise_type = 'reading' AND e.audio_path LIKE '/audio/lasning-%-niva_.mp3'
+                GROUP BY e.id, q.question, sc.code`)
+            assert.equal(rows.length, 18)
+            const questionAudio = JSON.parse(await readFile(new URL('../frontend/src/data/readingQuestionAudio.json', import.meta.url), 'utf8'))
+            const categories = { roboten: 'r', skidorna: 'sj', middagen: 'tj', bollen: 'ng',
+                ornen: 'rn', frona: 'rd', filmen: 'rt', fotbollen: 'rs', badet: 'rl' }
+            for (const [slug, category] of Object.entries(categories)) {
+                const levels = [1, 2].map((level) => rows.find((row) => row.audio_path === `/audio/lasning-${slug}-niva${level}.mp3`))
+                assert.ok(levels.every(Boolean), slug)
+                assert.deepEqual(levels.map((row) => row.difficulty), [1, 2])
+                assert.ok(levels[1].text.startsWith(levels[0].text + ' '), slug)
+                assert.equal(levels[0].question, levels[1].question)
+                assert.deepEqual(levels[0].choices, levels[1].choices)
+                assert.equal(levels[0].choices.length, 3)
+                assert.equal(levels[0].choices.filter((choice) => choice.correct).length, 1)
+                assert.ok(levels.every((row) => row.code === category))
+                const audio = `/audio/lasning-${slug}-fraga.mp3`
+                assert.equal(questionAudio[levels[0].question], audio)
+                for (const path of [...levels.map((row) => row.audio_path), audio]) {
+                    // Endast filnamn och storlek kontrolleras; inget ljud spelas upp.
+                    assert.ok((await stat(new URL(`../frontend/public${path}`, import.meta.url))).size > 0)
+                }
+            }
+
+            await request(`/children/${childId}/training`, {
+                method: 'PUT', cookie, body: { allCategories: true, categoryCodes: [] },
+            })
+            for (const difficulty of [1, 2]) {
+                await request(`/children/${childId}/reading-settings`, { method: 'PUT', cookie, body: { difficulty } })
+                const exercises = await (await request(`/children/${childId}/reading-exercises`, { cookie })).json()
+                assert.equal(exercises.length, difficulty === 1 ? 18 : 12)
+                assert.ok(exercises.every((exercise) => exercise.difficulty === difficulty))
+                assert.equal(exercises.filter((exercise) => /-niva[12]\.mp3$/.test(exercise.audio)).length, 9)
+                assert.ok(exercises.every((exercise) => exercise.choices.length === 3
+                    && exercise.choices.every((choice) => !Object.hasOwn(choice, 'is_correct'))))
+            }
+            const guest = await (await request('/reading-exercises')).json()
+            assert.equal(guest.length, 18)
+            assert.ok(guest.every((exercise) => exercise.difficulty === 1))
         })
     } finally {
         if (server) await new Promise((resolve) => server.close(resolve))

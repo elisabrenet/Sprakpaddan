@@ -82,7 +82,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
                                 ))}
                             </fieldset>
                             <p>Valet gäller lästräningen. Båda nivåerna har tre svarsalternativ och följer de valda träningsljuden.</p>
-                            <p>Nivå 2 har tre texter med ljudstöd.</p>
+                            <p>Nivå 2 har längre texter med ljudstöd.</p>
                             <div className="child-profile-actions parent-account-actions">
                                 <button type="submit" className="exercise-button" disabled={saving}>
                                     {saving ? 'Sparar…' : 'Spara läsnivå'}

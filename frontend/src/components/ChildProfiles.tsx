@@ -1,3 +1,4 @@
+import type { Avatar, ChildProfile, SelectedChild } from './profileTypes'
 import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -6,9 +7,7 @@ import ChildTrainingSettings from './ChildTrainingSettings'
 import ReadingLevelSettings from './ReadingLevelSettings'
 import ProfileAvatar from './ProfileAvatar'
 
-type ChildProfile = { id: number; nickname: string; avatar: string }
-type Avatar = { code: string; name: string }
-export type SelectedChild = ChildProfile & { avatarName: string }
+type ProfilePanel = { profileId: number; view: 'progress' | 'training' | 'reading' }
 type ChildProfilesProps = {
     onSelectProfile: (profile: SelectedChild) => void
     onChooseProfile: () => void
@@ -17,9 +16,10 @@ type ChildProfilesProps = {
     onLogout: () => void
     loggingOut: boolean
     accountError: string
+    onProfileDeleted: (id: number) => void
 }
 
-function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, parentEmail, onLogout, loggingOut, accountError }: ChildProfilesProps) {
+function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, parentEmail, onLogout, loggingOut, accountError, onProfileDeleted }: ChildProfilesProps) {
     const panelFetch = useParentPanelFetch()
     const [profiles, setProfiles] = useState<ChildProfile[]>([])
     const [avatars, setAvatars] = useState<Avatar[]>([])
@@ -33,15 +33,21 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
-    const [progressProfileId, setProgressProfileId] = useState<number | null>(null)
-    const [trainingProfileId, setTrainingProfileId] = useState<number | null>(null)
+    const [panel, setPanel] = useState<ProfilePanel | null>(null)
     const [savingTraining, setSavingTraining] = useState(false)
-    const [readingProfileId, setReadingProfileId] = useState<number | null>(null)
     const [savingReading, setSavingReading] = useState(false)
-    const busyWithProfile = saving || savingTraining || savingReading
+    const [deleteTarget, setDeleteTarget] = useState<ChildProfile | null>(null)
+    const [deleting, setDeleting] = useState(false)
+    const [deleteError, setDeleteError] = useState('')
+    const busyWithProfile = saving || savingTraining || savingReading || deleting
+    const deleteDialog = useRef<HTMLDialogElement>(null)
     const nicknameInput = useRef<HTMLInputElement>(null)
     const addProfileButton = useRef<HTMLButtonElement>(null)
     const wasFormOpen = useRef(false)
+
+    useEffect(() => {
+        if (deleteTarget) deleteDialog.current?.showModal()
+    }, [deleteTarget])
 
     useEffect(() => {
         if (formOpen) nicknameInput.current?.focus()
@@ -73,6 +79,11 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
         loadProfiles()
         return () => controller.abort()
     }, [onSessionExpired, retry, panelFetch])
+
+    function togglePanel(profileId: number, view: ProfilePanel['view']) {
+        setPanel((current) => current?.profileId === profileId && current.view === view
+            ? null : { profileId, view })
+    }
 
     function resetForm() {
         setFormOpen(false)
@@ -111,6 +122,31 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
             setError('Profilen kunde inte sparas. Försök igen.')
         } finally {
             setSaving(false)
+        }
+    }
+
+    async function deleteProfile() {
+        if (!deleteTarget || deleting) return
+        setDeleting(true)
+        setDeleteError('')
+        try {
+            const response = await panelFetch(`/api/children/${deleteTarget.id}`, { method: 'DELETE' })
+            if (response.status === 401) { onSessionExpired(); return }
+            if (!response.ok) {
+                const data = await response.json()
+                setDeleteError(data.error ?? 'Profilen kunde inte tas bort.')
+                return
+            }
+            setProfiles((current) => current.filter((profile) => profile.id !== deleteTarget.id))
+            if (editing === deleteTarget.id) resetForm()
+            if (panel?.profileId === deleteTarget.id) setPanel(null)
+            onProfileDeleted(deleteTarget.id)
+            setMessage('')
+            deleteDialog.current?.close()
+        } catch {
+            setDeleteError('Profilen kunde inte tas bort. Försök igen.')
+        } finally {
+            setDeleting(false)
         }
     }
 
@@ -193,7 +229,15 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                         {profiles.map((profile) => {
                             const avatar = avatars.find((item) => item.code === profile.avatar)
                             return (
-                                <li key={profile.id} className={progressProfileId === profile.id || trainingProfileId === profile.id || readingProfileId === profile.id ? 'child-profile-expanded' : undefined}>
+                                <li key={profile.id} className={panel?.profileId === profile.id ? 'child-profile-expanded' : undefined}>
+                                    <button type="button" className="profile-delete-button"
+                                        aria-label={`Ta bort profil ${profile.nickname}`} title={`Ta bort profil ${profile.nickname}`}
+                                        disabled={busyWithProfile || loggingOut}
+                                        onClick={() => { setDeleteError(''); setDeleteTarget(profile) }}>
+                                        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" shapeRendering="crispEdges">
+                                            <path d="M2 2h3v2h2v2h2V4h2V2h3v3h-2v2h-2v2h2v2h2v3h-3v-2H9v-2H7v2H5v2H2v-3h2V9h2V7H4V5H2Z" />
+                                        </svg>
+                                    </button>
                                     <div className="child-profile-heading">
                                         <ProfileAvatar code={profile.avatar} label={avatar?.name ?? 'Groda'} />
                                         <strong>{profile.nickname}</strong>
@@ -215,42 +259,30 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                                             }}>Ändra</button>
                                         <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
                                             aria-label={`Visa framsteg för ${profile.nickname}`}
-                                            aria-expanded={progressProfileId === profile.id}
+                                            aria-expanded={panel?.profileId === profile.id && panel.view === 'progress'}
                                             aria-controls={`child-progress-${profile.id}`}
-                                            onClick={() => {
-                                                setProgressProfileId((current) => current === profile.id ? null : profile.id)
-                                                setTrainingProfileId(null)
-                                                setReadingProfileId(null)
-                                            }}>
+                                            onClick={() => togglePanel(profile.id, 'progress')}>
                                             Visa framsteg
                                         </button>
                                         <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
                                             aria-label={`Välj träningsljud för ${profile.nickname}`}
-                                            aria-expanded={trainingProfileId === profile.id}
+                                            aria-expanded={panel?.profileId === profile.id && panel.view === 'training'}
                                             aria-controls={`child-training-${profile.id}`}
-                                            onClick={() => {
-                                                setTrainingProfileId((current) => current === profile.id ? null : profile.id)
-                                                setProgressProfileId(null)
-                                                setReadingProfileId(null)
-                                            }}>Välj träningsljud</button>
+                                            onClick={() => togglePanel(profile.id, 'training')}>Välj träningsljud</button>
                                         <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
                                             aria-label={`Välj läsnivå för ${profile.nickname}`}
-                                            aria-expanded={readingProfileId === profile.id} aria-controls={`reading-level-${profile.id}`}
-                                            onClick={() => {
-                                                setReadingProfileId((current) => current === profile.id ? null : profile.id)
-                                                setTrainingProfileId(null)
-                                                setProgressProfileId(null)
-                                            }}>Välj läsnivå</button>
+                                            aria-expanded={panel?.profileId === profile.id && panel.view === 'reading'} aria-controls={`reading-level-${profile.id}`}
+                                            onClick={() => togglePanel(profile.id, 'reading')}>Välj läsnivå</button>
                                     </div>
-                                    {progressProfileId === profile.id && (
+                                    {panel?.profileId === profile.id && panel.view === 'progress' && (
                                         <ChildProgress childId={profile.id} nickname={profile.nickname}
                                             onSessionExpired={onSessionExpired} />
                                     )}
-                                    {trainingProfileId === profile.id && (
+                                    {panel?.profileId === profile.id && panel.view === 'training' && (
                                         <ChildTrainingSettings childId={profile.id} nickname={profile.nickname}
                                             onSessionExpired={onSessionExpired} onSavingChange={setSavingTraining} />
                                     )}
-                                    {readingProfileId === profile.id && (
+                                    {panel?.profileId === profile.id && panel.view === 'reading' && (
                                         <ReadingLevelSettings childId={profile.id} nickname={profile.nickname}
                                             onSessionExpired={onSessionExpired} onSavingChange={setSavingReading} />
                                     )}
@@ -260,6 +292,24 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                     </ul>
                 </section>
             )}
+            <dialog ref={deleteDialog} className="profile-delete-dialog"
+                aria-labelledby="delete-profile-title" aria-describedby="delete-profile-description"
+                onCancel={(event) => { if (deleting) event.preventDefault() }}
+                onClose={() => {
+                    if (!profiles.some((profile) => profile.id === deleteTarget?.id)) addProfileButton.current?.focus()
+                    setDeleteTarget(null)
+                    setDeleteError('')
+                }}>
+                <h2 id="delete-profile-title">Ta bort profilen {deleteTarget?.nickname}?</h2>
+                <p id="delete-profile-description">Profilens framsteg och inställningar tas också bort. Detta går inte att ångra.</p>
+                {deleteError && <p role="alert">{deleteError}</p>}
+                <div className="child-profile-actions parent-account-actions">
+                    <button type="button" className="exercise-button" disabled={deleting}
+                        onClick={() => deleteDialog.current?.close()}>Avbryt</button>
+                    <button type="button" className="exercise-button profile-delete-confirm" disabled={deleting}
+                        onClick={() => void deleteProfile()}>{deleting ? 'Tar bort…' : 'Ta bort profilen'}</button>
+                </div>
+            </dialog>
         </>
     )
 }

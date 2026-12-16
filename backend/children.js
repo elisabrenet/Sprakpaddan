@@ -1,3 +1,4 @@
+import { parseId, validId, validUuid } from './validation.js'
 import { Router } from 'express'
 import { authenticatedParent, protectAccountRequests } from './auth.js'
 import { listPronunciationExercises, readTraining, saveTraining } from './training.js'
@@ -33,7 +34,7 @@ export function createChildrenRouter(pool) {
 
     router.use((req, res, next) => {
         const path = req.path.replace(/\/+$/, '') || '/'
-        const admin = (req.method === 'POST' && path === '/') || req.method === 'PATCH' || req.method === 'PUT'
+        const admin = (req.method === 'POST' && path === '/') || req.method === 'PATCH' || req.method === 'PUT' || req.method === 'DELETE'
             || (req.method === 'GET' && /\/(completions|reading-settings)$/.test(path))
         return admin ? requireParentPanel(pool, req, res, next) : next()
     })
@@ -61,8 +62,8 @@ export function createChildrenRouter(pool) {
     })
 
     router.patch('/:id', async (req, res) => {
-        const id = Number(req.params.id)
-        if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id) || id > 2147483647) {
+        const id = parseId(req.params.id)
+        if (!validId(id)) {
             return res.status(400).json({ error: 'Ogiltig barnprofil.' })
         }
         const input = profileInput(req.body)
@@ -80,8 +81,8 @@ export function createChildrenRouter(pool) {
     })
 
     async function ownProfile(req, res, next) {
-        const id = Number(req.params.id)
-        if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id) || id > 2147483647) {
+        const id = parseId(req.params.id)
+        if (!validId(id)) {
             return res.status(400).json({ error: 'Ogiltig barnprofil.' })
         }
         const result = await pool.query(
@@ -92,6 +93,15 @@ export function createChildrenRouter(pool) {
         req.childProfileId = id
         next()
     }
+
+    router.delete('/:id', ownProfile, async (req, res) => {
+        const result = await pool.query(
+            'DELETE FROM child_profiles WHERE id = $1 AND parent_account_id = $2 RETURNING id',
+            [req.childProfileId, req.parentAccount.id]
+        )
+        if (!result.rows[0]) return res.status(404).json({ error: 'Barnprofilen kunde inte hittas.' })
+        res.sendStatus(204)
+    })
 
     router.get('/:id/training', ownProfile, async (req, res) => {
         res.json(await readTraining(pool, req.childProfileId))
@@ -133,7 +143,7 @@ export function createChildrenRouter(pool) {
     })
 
     router.post('/:id/reading-exercises/:exerciseId/answers', ownProfile, async (req, res) => {
-        const id = /^[1-9]\d*$/.test(req.params.exerciseId) ? Number(req.params.exerciseId) : NaN
+        const id = parseId(req.params.exerciseId)
         const response = await answerReading(pool, id, req.body, req.childProfileId, req.parentAccount.id)
         res.status(response.status).json(response.error ? { error: response.error } : response.result)
     })
@@ -143,16 +153,14 @@ export function createChildrenRouter(pool) {
     })
 
     router.post('/:id/wordgame-exercises/:exerciseId/answers', ownProfile, async (req, res) => {
-        const id = /^[1-9]\d*$/.test(req.params.exerciseId) ? Number(req.params.exerciseId) : NaN
+        const id = parseId(req.params.exerciseId)
         const response = await answerWordgame(pool, id, req.body, req.childProfileId, req.parentAccount.id)
         res.status(response.status).json(response.error ? { error: response.error } : response.result)
     })
 
     router.post('/:id/completions', ownProfile, async (req, res) => {
         const { exerciseId, requestId } = req.body ?? {}
-        if (!Number.isInteger(exerciseId) || exerciseId < 1 || exerciseId > 2147483647
-            || typeof requestId !== 'string'
-            || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) {
+        if (!validId(exerciseId) || !validUuid(requestId)) {
             return res.status(400).json({ error: 'Övningen kunde inte sparas. Försök igen.' })
         }
         const result = await pool.query(

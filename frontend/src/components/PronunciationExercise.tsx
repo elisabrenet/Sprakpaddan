@@ -4,6 +4,7 @@ import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
 import wordAudio from '../data/wordAudio.json'
 import { findWordAudio, splitSentence } from '../utils/sentenceWords'
+import { shuffle } from '../utils/shuffle'
 
 type Exercise = {
     id: number
@@ -16,17 +17,6 @@ type SoundCategory = {
     id: number
     code: string
     name: string
-}
-
-function shuffleExercises(exercises: Exercise[]) {
-    const shuffled = [...exercises]
-
-    for (let index = shuffled.length - 1; index > 0; index--) {
-        const randomIndex = Math.floor(Math.random() * (index + 1))
-        ;[shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]]
-    }
-
-    return shuffled
 }
 
 type PronunciationExerciseProps = {
@@ -128,7 +118,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                 const data: Exercise[] = await response.json()
 
                 if (!controller.signal.aborted) {
-                    setExercises(category.code === null ? shuffleExercises(data) : data)
+                    setExercises(shuffle(data))
                 }
             } catch {
                 if (!controller.signal.aborted) {
@@ -219,6 +209,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         playback.current = null
         audioRef.current?.pause()
         setError('')
+        if ((exerciseIndex + 1) % exercises.length === 0) setExercises(shuffle(exercises))
         setExerciseIndex((index) => index + 1)
     }
 

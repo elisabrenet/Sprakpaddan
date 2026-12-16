@@ -1,3 +1,4 @@
+import { parseId, validId, validUuid } from './validation.js'
 import { Router } from 'express'
 import { protectAccountRequests } from './auth.js'
 import { listExercises } from './training.js'
@@ -11,10 +12,6 @@ function config(kind) {
     if (!Object.hasOwn(kinds, kind)) throw new Error('Okänd övningstyp')
     return kinds[kind]
 }
-
-const validId = (value) => Number.isInteger(value) && value > 0 && value <= 2147483647
-const validUuid = (value) => typeof value === 'string'
-    && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value)
 
 export async function choiceExercises(db, kind, childId = null) {
     const { table } = config(kind)
@@ -125,7 +122,7 @@ export function createChoiceRouter(pool, kind) {
     router.use(protectAccountRequests())
     router.get('/', async (req, res) => res.json(await choiceExercises(pool, kind)))
     router.post('/:exerciseId/answers', async (req, res) => {
-        const id = /^[1-9]\d*$/.test(req.params.exerciseId) ? Number(req.params.exerciseId) : NaN
+        const id = parseId(req.params.exerciseId)
         const response = await answerChoice(pool, kind, id, req.body)
         res.status(response.status).json(response.error ? { error: response.error } : response.result)
     })

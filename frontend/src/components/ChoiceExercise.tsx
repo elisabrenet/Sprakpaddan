@@ -3,7 +3,7 @@ import ListenButton from './ListenButton'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
 import readingQuestionAudio from '../data/readingQuestionAudio.json'
-
+import { shuffle } from '../utils/shuffle'
 
 const modes = {
     reading: {
@@ -49,6 +49,8 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
     const audioRef = useRef<HTMLAudioElement>(null)
+    const feedbackRef = useRef<HTMLAudioElement>(null)
+    const [choices] = useState(() => shuffle(exercise.choices))
     const nextButton = useRef<HTMLButtonElement>(null)
     const runId = useRef<string | null>(null)
     const pendingAnswer = useRef<{ choiceId: number; requestId: string } | null>(null)
@@ -61,7 +63,8 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
 
     useEffect(() => {
         const audio = audioRef.current
-        return () => { audio?.pause() }
+        const feedback = feedbackRef.current
+        return () => { audio?.pause(); feedback?.pause() }
     }, [])
 
     useEffect(() => {
@@ -72,6 +75,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
         const audio = audioRef.current
         if (!audio) return
         setAudioError('')
+        feedbackRef.current?.pause()
         audio.pause()
         audio.src = source
         audio.currentTime = 0
@@ -84,10 +88,23 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
     }
 
     function stopPlayback() {
+        feedbackRef.current?.pause()
         const audio = audioRef.current
         if (!audio) return
         audio.pause()
         audio.currentTime = 0
+    }
+
+    function playFeedback(isCorrect: boolean) {
+        audioRef.current?.pause()
+        const feedback = feedbackRef.current
+        if (!feedback) return
+        feedback.pause()
+        feedback.volume = 0.3
+        feedback.src = isCorrect ? '/audio/ratt.mp3' : '/audio/fel.mp3'
+        feedback.currentTime = 0
+        // Visuell återkoppling fungerar även om ljudet inte kan spelas.
+        void feedback.play().catch(() => {})
     }
 
     async function answer(choiceId: number) {
@@ -119,6 +136,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
             setSelectedChoice(data.choiceId)
             setCorrect(data.correct)
             setAnswerResults((results) => ({ ...results, [data.choiceId]: data.correct }))
+            playFeedback(data.correct)
             if (!data.correct) pendingAnswer.current = null
         } catch {
             setError('Svaret kunde inte kontrolleras. Klicka på svaret för att försöka igen.')
@@ -130,6 +148,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
 
     return (
         <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}`}>
+            <audio ref={feedbackRef} preload="none" />
             {mode === 'wordgame' ? (
                 <>
                     <h2>Vad är detta?</h2>
@@ -166,7 +185,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                     </button>
                 ) : exercise.question}</legend>}
                 <div className="reading-choices">
-                    {exercise.choices.map((choice) => (
+                    {choices.map((choice) => (
                         <button key={choice.id} type="button"
                             className={`reading-choice${selectedChoice === choice.id ? ' reading-choice-selected' : ''}`}
                             aria-pressed={selectedChoice === choice.id} onClick={() => answer(choice.id)}>
@@ -191,6 +210,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
             {correct && (
                 <button ref={nextButton} type="button" className="exercise-button choice-next-button" onClick={() => {
                     audioRef.current?.pause()
+                    feedbackRef.current?.pause()
                     onNext()
                 }}>{labels.next}</button>
             )}
@@ -206,15 +226,20 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     const [retry, setRetry] = useState(0)
     const [index, setIndex] = useState(0)
     const [busy, setBusy] = useState(false)
-    const exercise = exercises[index % exercises.length]
+    const [roundSize, setRoundSize] = useState<number | null>(null)
+    const round = mode === 'reading' ? exercises.slice(0, roundSize ?? 0) : exercises
+    const finished = mode === 'reading' && round.length > 0 && index >= round.length
+    const exercise = round[mode === 'reading' ? index : index % round.length]
+    const finishHeading = useRef<HTMLHeadingElement>(null)
 
     useEffect(() => {
         window.scrollTo(0, 0)
-    }, [mode, index])
+        if (finished) finishHeading.current?.focus()
+    }, [mode, index, finished])
 
     useEffect(() => {
         const controller = new AbortController()
-        async function loadReading() {
+        async function loadExercises() {
             try {
                 const url = childId === null ? `/api/${labels.api}` : `/api/children/${childId}/${labels.api}`
                 const response = await fetch(url, { signal: controller.signal, cache: 'no-store' })
@@ -224,23 +249,36 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                 }
                 if (!response.ok) throw new Error()
                 const data: ChoiceItem[] = await response.json()
-                if (!controller.signal.aborted) setExercises(data)
+                if (!controller.signal.aborted) setExercises(shuffle(data))
             } catch {
                 if (!controller.signal.aborted) setError(labels.loadError)
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
         }
-        loadReading()
+        loadExercises()
         return () => controller.abort()
     }, [childId, onProfileUnavailable, retry, labels.api, labels.loadError])
+
+    function startRound(count: number) {
+        setExercises(shuffle(exercises))
+        setRoundSize(count)
+        setIndex(0)
+    }
+
+    function nextExercise() {
+        if (mode === 'wordgame' && (index + 1) % exercises.length === 0) {
+            setExercises(shuffle(exercises))
+        }
+        setIndex((current) => current + 1)
+    }
 
     return (
         <>
             <HomeReturnButton onClick={onReturnToStart} disabled={busy} />
             <ExerciseHeading title={mode === 'reading' ? 'Lästräning' : 'Ordspel'} />
             {loading ? <p role="status">{labels.loading}</p> : error ? (
-                <section>
+                <section className="pronunciation-card exercise-status-card">
                     <p role="alert">{error}</p>
                     <button type="button" className="exercise-button" onClick={() => {
                         setError('')
@@ -248,11 +286,34 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                         setRetry((value) => value + 1)
                     }}>Försök igen</button>
                 </section>
+            ) : mode === 'reading' && exercises.length > 0 && roundSize === null ? (
+                <section className="pronunciation-card exercise-status-card" aria-labelledby="reading-count-title">
+                    <h2 id="reading-count-title">Hur många meningar vill du läsa i dag?</h2>
+                    <div className="reading-finish-actions">
+                        {[5, 15, 30].filter((count) => count < exercises.length).map((count) => (
+                            <button key={count} type="button" className="exercise-button"
+                                onClick={() => startRound(count)}>{count} meningar</button>
+                        ))}
+                        <button type="button" className="exercise-button"
+                            onClick={() => startRound(exercises.length)}>Alla meningar ({exercises.length})</button>
+                    </div>
+                </section>
+            ) : finished ? (
+                <section className="pronunciation-card exercise-status-card" aria-labelledby="reading-finished-title">
+                    <h2 ref={finishHeading} id="reading-finished-title" tabIndex={-1}>Snyggt jobbat!</h2>
+                    <div className="reading-finish-actions">
+                        <button type="button" className="exercise-button" onClick={() => {
+                            setRoundSize(null)
+                            setIndex(0)
+                        }}>Spela igen!</button>
+                        <button type="button" className="exercise-button" onClick={onReturnToStart}>Tillbaka till hemsidan!</button>
+                    </div>
+                </section>
             ) : exercise ? (
                 <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} childId={childId}
-                    onNext={() => setIndex((current) => current + 1)} onBusyChange={setBusy}
+                    onNext={nextExercise} onBusyChange={setBusy}
                     onProfileUnavailable={onProfileUnavailable} />
-            ) : <section><p role="status">{labels.empty}</p></section>}
+            ) : <section className="pronunciation-card exercise-status-card"><p role="status">{labels.empty}</p></section>}
         </>
     )
 }

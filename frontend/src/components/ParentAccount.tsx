@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import ChildProfiles from './ChildProfiles'
 import ParentPanelGate from './ParentPanelGate'
-import type { SelectedChild } from './ChildProfiles'
+import type { SelectedChild } from './profileTypes'
 
 type ParentUser = { id: number; email: string }
 type AuthResponse = { user: ParentUser | null; error?: string }
@@ -12,9 +12,10 @@ type ParentAccountProps = {
     onSessionEnded: () => void
     onChooseProfile: () => void
     onAuthenticated: () => void
+    onProfileDeleted: (id: number) => void
 }
 
-function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAuthenticated }: ParentAccountProps) {
+function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAuthenticated, onProfileDeleted }: ParentAccountProps) {
     const [user, setUser] = useState<ParentUser | null>(null)
     const [loading, setLoading] = useState(true)
     const [retry, setRetry] = useState(0)
@@ -108,7 +109,7 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAut
         return (
             <ParentPanelGate key={user.id} onSessionExpired={sessionEnded}
                 onLogout={logout} loggingOut={busy} accountError={error}>
-            <ChildProfiles onSelectProfile={onSelectProfile} onSessionExpired={sessionEnded}
+            <ChildProfiles onSelectProfile={onSelectProfile} onSessionExpired={sessionEnded} onProfileDeleted={onProfileDeleted}
                 onChooseProfile={onChooseProfile}
                 parentEmail={user.email} onLogout={logout} loggingOut={busy} accountError={error} />
             </ParentPanelGate>

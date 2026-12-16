@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { SelectedChild } from './ChildProfiles'
+import type { Avatar, ChildProfile, SelectedChild } from './profileTypes'
 import ParentSettingsButton from './ParentSettingsButton'
 import ProfileAvatar from './ProfileAvatar'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
 
-type Profile = { id: number; nickname: string; avatar: string }
-type Avatar = { code: string; name: string }
 type Props = {
     onSelectProfile: (profile: SelectedChild) => void
     onParentPanel: () => void
@@ -15,7 +13,7 @@ type Props = {
 }
 
 function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, onSessionExpired }: Props) {
-    const [profiles, setProfiles] = useState<Profile[]>([])
+    const [profiles, setProfiles] = useState<ChildProfile[]>([])
     const [avatars, setAvatars] = useState<Avatar[]>([])
     const [loading, setLoading] = useState(true)
     const [signedOut, setSignedOut] = useState(false)
@@ -32,7 +30,7 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
                     return
                 }
                 if (!response.ok) throw new Error()
-                const data: { profiles: Profile[]; avatars: Avatar[] } = await response.json()
+                const data: { profiles: ChildProfile[]; avatars: Avatar[] } = await response.json()
                 if (!controller.signal.aborted) {
                     setProfiles(data.profiles)
                     setAvatars(data.avatars)

@@ -9,12 +9,19 @@ import ParentSettingsButton from './components/ParentSettingsButton'
 import ProfileAvatar from './components/ProfileAvatar'
 import HomeReturnButton from './components/HomeReturnButton'
 import ExerciseHeading from './components/ExerciseHeading'
-import type { SelectedChild } from './components/ChildProfiles'
+import type { SelectedChild } from './components/profileTypes'
 import './App.css'
 
+const pageClasses = {
+  Uttalsträning: '',
+  Lästräning: 'reading-page',
+  Ordspel: 'wordgame-page',
+  'Välj profil': 'profile-picker-page',
+  Förälder: 'parent-page',
+}
+
 function App() {
-  const [selectedExercise, setSelectedExercise] = //setSelectedExercise uppdaterar valet och får react att uppdatera det som visas
-    useState<string | null>(null) //Valet får vara text eller null.
+  const [selectedExercise, setSelectedExercise] = useState<keyof typeof pageClasses | null>(null)
   const [selectedChild, setSelectedChild] = useState<SelectedChild | null>(null)
   const [signedIn, setSignedIn] = useState(false)
   const clearSelectedChild = useCallback(() => setSelectedChild(null), [])
@@ -43,57 +50,53 @@ function App() {
     return () => controller.abort()
   }, [selectedExercise])
 
-  if (selectedExercise !== null) { //Kontrollerar om övning har valts.
-    const isTraining = ['Uttalsträning', 'Lästräning', 'Ordspel'].includes(selectedExercise)
-    const hasRetroHeading = isTraining || selectedExercise === 'Välj profil' || selectedExercise === 'Förälder'
-    return ( //Om övning vald, returnera övningsvyn. Annars, fortsätt funktion till startsidan.
-      <div className={`app-page${hasRetroHeading ? ' app-page-training' : ''}`}>
-      <main className={`start-page${hasRetroHeading ? ' training-page' : ''}${selectedExercise === 'Lästräning' ? ' reading-page' : ''}${selectedExercise === 'Ordspel' ? ' wordgame-page' : ''}${selectedExercise === 'Välj profil' ? ' profile-picker-page' : ''}${selectedExercise === 'Förälder' ? ' parent-page' : ''}`}>
-        {selectedExercise !== 'Uttalsträning' && selectedExercise !== 'Lästräning' && selectedExercise !== 'Ordspel' && selectedExercise !== 'Välj profil' && (
-          <HomeReturnButton onClick={() => setSelectedExercise(null)} />
-        )}
+  if (selectedExercise !== null) {
+    return (
+      <div className="app-page app-page-training">
+        <main className={`start-page training-page ${pageClasses[selectedExercise]}`}>
+          {selectedExercise === 'Förälder' && (
+            <HomeReturnButton onClick={() => setSelectedExercise(null)} />
+          )}
 
-        {!hasRetroHeading && (
-          <h1>{selectedExercise}</h1>
-        )}
-        {selectedExercise === 'Förälder' && <ExerciseHeading title="Inställningar" />}
+          {selectedExercise === 'Förälder' && <ExerciseHeading title="Inställningar" />}
 
-        {selectedExercise === 'Välj profil' && (
-          <ChildProfilePicker onReturnToStart={() => setSelectedExercise(null)}
-            onParentPanel={() => setSelectedExercise('Förälder')} onSessionExpired={sessionEnded}
-            onSelectProfile={(profile) => { setSelectedChild(profile); setSelectedExercise(null) }} />
-        )}
+          {selectedExercise === 'Välj profil' && (
+            <ChildProfilePicker onReturnToStart={() => setSelectedExercise(null)}
+              onParentPanel={() => setSelectedExercise('Förälder')} onSessionExpired={sessionEnded}
+              onSelectProfile={(profile) => { setSelectedChild(profile); setSelectedExercise(null) }} />
+          )}
 
-        {selectedExercise === 'Uttalsträning' && (
-          <PronunciationExercise key={selectedChild?.id ?? 'guest'} onReturnToStart={() => setSelectedExercise(null)}
-            childId={selectedChild?.id ?? null} onProfileUnavailable={clearSelectedChild} />
-        )}
-        {selectedExercise === 'Lästräning' && (
-          <ReadingExercise key={selectedChild?.id ?? 'guest'} childId={selectedChild?.id ?? null}
-            onReturnToStart={() => setSelectedExercise(null)} onProfileUnavailable={clearSelectedChild} />
-        )}
-        {selectedExercise === 'Ordspel' && (
-          <WordGame key={selectedChild?.id ?? 'guest'} childId={selectedChild?.id ?? null}
-            onReturnToStart={() => setSelectedExercise(null)} onProfileUnavailable={clearSelectedChild} />
-        )}
-        {selectedExercise === 'Förälder' && (
-          <ParentAccount onSessionEnded={sessionEnded}
-            onChooseProfile={() => setSelectedExercise('Välj profil')}
-            onAuthenticated={() => { setSignedIn(true); setSelectedChild(null); setSelectedExercise('Välj profil') }}
-            onSelectProfile={(profile) => {
-            setSelectedChild(profile)
-            setSelectedExercise(null)
-          }} />
-        )}
-      </main>
-      <div className="home-floor" aria-hidden="true" />
+          {selectedExercise === 'Uttalsträning' && (
+            <PronunciationExercise key={selectedChild?.id ?? 'guest'} onReturnToStart={() => setSelectedExercise(null)}
+              childId={selectedChild?.id ?? null} onProfileUnavailable={clearSelectedChild} />
+          )}
+          {selectedExercise === 'Lästräning' && (
+            <ReadingExercise key={selectedChild?.id ?? 'guest'} childId={selectedChild?.id ?? null}
+              onReturnToStart={() => setSelectedExercise(null)} onProfileUnavailable={clearSelectedChild} />
+          )}
+          {selectedExercise === 'Ordspel' && (
+            <WordGame key={selectedChild?.id ?? 'guest'} childId={selectedChild?.id ?? null}
+              onReturnToStart={() => setSelectedExercise(null)} onProfileUnavailable={clearSelectedChild} />
+          )}
+          {selectedExercise === 'Förälder' && (
+            <ParentAccount onSessionEnded={sessionEnded}
+              onProfileDeleted={(id) => setSelectedChild((current) => current?.id === id ? null : current)}
+              onChooseProfile={() => setSelectedExercise('Välj profil')}
+              onAuthenticated={() => { setSignedIn(true); setSelectedChild(null); setSelectedExercise('Välj profil') }}
+              onSelectProfile={(profile) => {
+                setSelectedChild(profile)
+                setSelectedExercise(null)
+              }} />
+          )}
+        </main>
+        <div className="home-floor" aria-hidden="true" />
       </div>
     )
   }
 
   return (
     <main className="home-page">
-      <div className={`home-shell${signedIn ? ' home-shell-signed-in' : ''}`}>
+      <div className="home-shell">
         <header className="home-header">
           <div className="start-page-actions">
             {signedIn && selectedChild && (

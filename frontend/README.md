@@ -1,75 +1,21 @@
-# React + TypeScript + Vite
+# Språkpaddan – frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React och TypeScript med Vite. Utseendet finns i `src/App.css` och grundreglerna i `src/index.css`.
 
-Currently, two official plugins are available:
+Kör kommandona i frontend-mappen:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Backend behöver också köras. Vite skickar `/api` vidare enligt `vite.config.ts`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- `npm run lint` kontrollerar koden med ESLint.
+- `npm test` kör tester för slumpning och ordljud.
+- `npm run build` typkontrollerar och bygger appen till `dist`.
+- `npm run audio:words` kopplar filnamnen i `public/audio/words` till `src/data/wordAudio.json`. Körs även automatiskt före start, test och bygge.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Övningskomponenterna ligger i `src/components`. Lästräning och ordspel använder samma `ChoiceExercise`. Gemensamma profiltyper finns i `profileTypes.ts` och text-/slumpningsfunktioner i `src/utils`.
 
-```
+Bilder ligger i `public/img` och `public/wordgame`. Ljud ligger i `public/audio`. Frågornas ljudkopplingar finns i `src/data/readingQuestionAudio.json`.
