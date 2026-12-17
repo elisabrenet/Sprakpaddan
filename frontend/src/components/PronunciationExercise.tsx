@@ -301,7 +301,9 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                     </p>
                 ) : (
                     <>
-                        <p>Lyssna på meningen. Prova sedan att säga den själv.</p>
+                        <p className="pronunciation-instruction">
+                            Lyssna på meningen. Prova sedan att säga den själv.
+                        </p>
                         <div className="sentence-with-audio">
                         <h3>{splitSentence(exercise.text).map((part, index) => {
                             const path = findWordAudio(part, wordAudio)

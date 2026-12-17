@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import ListenButton from './ListenButton'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
@@ -17,6 +17,24 @@ const modes = {
         loading: 'Hämtar ordspelet…', loadError: 'Ordspelet kunde inte hämtas.',
         empty: 'Det finns inga bildord för det här ljudurvalet ännu. Välj fler träningsljud i föräldravyn eller prova utan profil.',
     },
+}
+
+const maxLives = 4
+const initialRoundProgress = { score: 0, lives: maxLives }
+type RoundProgress = typeof initialRoundProgress
+
+function RoundStatus({ score, lives }: RoundProgress) {
+    return (
+        <div className="reading-finish-actions exercise-game-status" role="status">
+            <strong>Poäng: {score}</strong>
+            <span role="img" aria-label={`${lives} av ${maxLives} liv kvar`}>
+                {Array.from({ length: maxLives }, (_, index) => (
+                    <img key={index} width={36} height={36} alt=""
+                        src={publicAsset(index < lives ? '/img/fire-red.png' : '/img/dead.png')} />
+                ))}
+            </span>
+        </div>
+    )
 }
 
 type ChoiceItem = {
@@ -38,19 +56,25 @@ type ChoiceQuestionProps = {
     mode: 'reading' | 'wordgame'
     exercise: ChoiceItem
     childId: number | null
+    feedbackRef: RefObject<HTMLAudioElement | null>
+    isLastReadingQuestion: boolean
+    roundProgress: RoundProgress
+    onAnswer: (correct: boolean) => void
     onNext: () => void
     onBusyChange: (busy: boolean) => void
     onProfileUnavailable: () => void
 }
 
-function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfileUnavailable }: ChoiceQuestionProps) {
+function ChoiceQuestion({
+    mode, exercise, childId, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
+    onNext, onBusyChange, onProfileUnavailable,
+}: ChoiceQuestionProps) {
     const labels = modes[mode]
     const questionAudio = mode === 'reading'
         ? (readingQuestionAudio as Record<string, string>)[exercise.question] : undefined
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
     const audioRef = useRef<HTMLAudioElement>(null)
-    const feedbackRef = useRef<HTMLAudioElement>(null)
     const [choices] = useState(() => shuffle(exercise.choices))
     const nextButton = useRef<HTMLButtonElement>(null)
     const runId = useRef<string | null>(null)
@@ -64,8 +88,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
 
     useEffect(() => {
         const audio = audioRef.current
-        const feedback = feedbackRef.current
-        return () => { audio?.pause(); feedback?.pause() }
+        return () => audio?.pause()
     }, [])
 
     useEffect(() => {
@@ -134,10 +157,15 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                 setError(data.error ?? 'Svaret kunde inte kontrolleras. Försök igen.')
                 return
             }
+            playFeedback(data.correct)
+            onAnswer(data.correct)
+            if (data.correct && isLastReadingQuestion) {
+                onNext()
+                return
+            }
             setSelectedChoice(data.choiceId)
             setCorrect(data.correct)
             setAnswerResults((results) => ({ ...results, [data.choiceId]: data.correct }))
-            playFeedback(data.correct)
             if (!data.correct) pendingAnswer.current = null
         } catch {
             setError('Svaret kunde inte kontrolleras. Klicka på svaret för att försöka igen.')
@@ -149,7 +177,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
 
     return (
         <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}`}>
-            <audio ref={feedbackRef} preload="none" />
+            <RoundStatus {...roundProgress} />
             {mode === 'wordgame' ? (
                 <>
                     <h2>Vad är detta?</h2>
@@ -196,10 +224,8 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
                                     strokeLinecap="round" strokeLinejoin="round" role="img"
                                     aria-label={answerResults[choice.id] ? 'Rätt svar' : 'Fel svar'}>
-                                    {answerResults[choice.id] ? mode === 'reading' ? (
+                                    {answerResults[choice.id] ? (
                                         <path d="m5 12 4 4L19 6" />
-                                    ) : (
-                                        <path d="M7 10v11H3V10h4Zm0 0 5-7a2 2 0 0 1 3 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7" />
                                     ) : <path d="m6 6 12 12M18 6 6 18" />}
                                 </svg>
                             )}
@@ -228,15 +254,23 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     const [index, setIndex] = useState(0)
     const [busy, setBusy] = useState(false)
     const [roundSize, setRoundSize] = useState<number | null>(null)
+    const [roundProgress, setRoundProgress] = useState(initialRoundProgress)
+    const gameOver = roundProgress.lives === 0
     const round = mode === 'reading' ? exercises.slice(0, roundSize ?? 0) : exercises
     const finished = mode === 'reading' && round.length > 0 && index >= round.length
     const exercise = round[mode === 'reading' ? index : index % round.length]
     const finishHeading = useRef<HTMLHeadingElement>(null)
+    const feedbackRef = useRef<HTMLAudioElement>(null)
+
+    useEffect(() => {
+        const feedback = feedbackRef.current
+        return () => feedback?.pause()
+    }, [])
 
     useEffect(() => {
         window.scrollTo(0, 0)
-        if (finished) finishHeading.current?.focus()
-    }, [mode, index, finished])
+        if (finished || gameOver) finishHeading.current?.focus()
+    }, [mode, index, finished, gameOver])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -262,8 +296,20 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     }, [childId, onProfileUnavailable, retry, labels.api, labels.loadError])
 
     function startRound(count: number) {
-        setExercises(shuffle(exercises))
         setRoundSize(count)
+        restartRound()
+    }
+
+    function recordAnswer(correct: boolean) {
+        setRoundProgress(({ score, lives }) => correct
+            ? { score: score + 1, lives }
+            : { score, lives: Math.max(0, lives - 1) })
+    }
+
+    function restartRound() {
+        feedbackRef.current?.pause()
+        setRoundProgress(initialRoundProgress)
+        setExercises(shuffle(exercises))
         setIndex(0)
     }
 
@@ -276,6 +322,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
 
     return (
         <>
+            <audio ref={feedbackRef} preload="none" />
             <HomeReturnButton onClick={onReturnToStart} disabled={busy} />
             <ExerciseHeading title={mode === 'reading' ? 'Lästräning' : 'Ordspel'} />
             {loading ? <p role="status">{labels.loading}</p> : error ? (
@@ -289,21 +336,29 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                 </section>
             ) : mode === 'reading' && exercises.length > 0 && roundSize === null ? (
                 <section className="pronunciation-card exercise-status-card" aria-labelledby="reading-count-title">
-                    <h2 id="reading-count-title">Hur många meningar vill du läsa i dag?</h2>
+                    <h2 id="reading-count-title">Hur många övningar ska vi göra?</h2>
                     <div className="reading-finish-actions">
-                        {[5, 15, 30].filter((count) => count < exercises.length).map((count) => (
+                        {[5, 10, 30].filter((count) => count < exercises.length).map((count) => (
                             <button key={count} type="button" className="exercise-button"
-                                onClick={() => startRound(count)}>{count} meningar</button>
+                                onClick={() => startRound(count)}>{count}</button>
                         ))}
                         <button type="button" className="exercise-button"
-                            onClick={() => startRound(exercises.length)}>Alla meningar ({exercises.length})</button>
+                            onClick={() => startRound(exercises.length)}>Alla övningar</button>
                     </div>
+                </section>
+            ) : gameOver ? (
+                <section className="pronunciation-card exercise-status-card" aria-labelledby="game-over-title">
+                    <RoundStatus {...roundProgress} />
+                    <h2 ref={finishHeading} id="game-over-title" tabIndex={-1}>Du dog...</h2>
+                    <button type="button" className="exercise-button" onClick={restartRound}>Försök igen!</button>
                 </section>
             ) : finished ? (
                 <section className="pronunciation-card exercise-status-card" aria-labelledby="reading-finished-title">
                     <h2 ref={finishHeading} id="reading-finished-title" tabIndex={-1}>Snyggt jobbat!</h2>
+                    <RoundStatus {...roundProgress} />
                     <div className="reading-finish-actions">
                         <button type="button" className="exercise-button" onClick={() => {
+                            feedbackRef.current?.pause()
                             setRoundSize(null)
                             setIndex(0)
                         }}>Spela igen!</button>
@@ -312,6 +367,8 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                 </section>
             ) : exercise ? (
                 <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} childId={childId}
+                    feedbackRef={feedbackRef} isLastReadingQuestion={mode === 'reading' && index === round.length - 1}
+                    roundProgress={roundProgress} onAnswer={recordAnswer}
                     onNext={nextExercise} onBusyChange={setBusy}
                     onProfileUnavailable={onProfileUnavailable} />
             ) : <section className="pronunciation-card exercise-status-card"><p role="status">{labels.empty}</p></section>}
