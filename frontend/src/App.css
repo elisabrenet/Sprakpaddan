@@ -198,6 +198,10 @@
 
 .pronunciation-heading-with-category {
   --pron-title-min: 1.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
 }
 
 .pronunciation-heading .pronunciation-title {
@@ -255,6 +259,7 @@
 }
 
 .pronunciation-heading-with-category .pronunciation-category-cloud {
+  justify-self: end;
   padding-inline: 5px;
 }
 
@@ -387,7 +392,7 @@
   border-radius: 8px;
 }
 
-.pronunciation-exercise-layout {
+.exercise-card-layout {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1110,10 +1115,10 @@
 }
 
 .choice-next-button {
-  margin-top: calc(var(--pron-next-gap) + 16px);
+  margin-top: 0;
 }
 
-.wordgame-card .choice-next-button {
+.wordgame-card+.choice-next-button {
   min-width: min(160px, 100% - 4px);
 }
 
@@ -1272,7 +1277,8 @@
 .home-header {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 12px;
   flex-shrink: 0;
   min-height: var(--header-button-size);
   margin-bottom: clamp(8px, calc(8svh - 32px), 32px);
@@ -1289,6 +1295,54 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
+}
+
+.language-picker {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.app-page>.language-picker {
+  position: absolute;
+  top: var(--header-top);
+  left: max(var(--header-side), calc((100% - 1440px) / 2 + var(--header-side)));
+}
+
+.language-picker>.language-picker-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.language-picker-button:focus-visible {
+  outline: 3px solid #20352b;
+  outline-offset: 2px;
+}
+
+.language-picker>summary {
+  list-style: none;
+}
+
+.language-picker>summary::-webkit-details-marker {
+  display: none;
+}
+
+.language-picker img {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.language-picker-option {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
 }
 
 .parent-settings-button {
@@ -1445,7 +1499,12 @@
 }
 
 @media (min-width: 640px) {
+  .pronunciation-heading-with-category {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
   .pronunciation-heading-with-category .pronunciation-title {
+    grid-column: 2;
     gap: clamp(8px, 2vw, 16px);
     padding-inline: clamp(8px, 2.5vw, 28px);
   }
@@ -1455,6 +1514,8 @@
   }
 
   .pronunciation-heading-with-category .pronunciation-category-cloud {
+    grid-column: 3;
+    justify-self: start;
     padding-inline: clamp(8px, 2vw, 18px);
   }
 

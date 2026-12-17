@@ -185,7 +185,7 @@ function ChoiceQuestion({
         }
     }
 
-    return (
+    const card = (
         <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}`}>
             <RoundStatus {...roundProgress} />
             {mode === 'wordgame' ? (
@@ -252,6 +252,12 @@ function ChoiceQuestion({
                 </div>
             </fieldset>
             {error && <p role="alert">{error}</p>}
+        </section>
+    )
+
+    return (
+        <div className="exercise-card-layout">
+            {card}
             {correct && (
                 <button ref={nextButton} type="button" className="exercise-button choice-next-button" onClick={() => {
                     audioRef.current?.pause()
@@ -259,7 +265,7 @@ function ChoiceQuestion({
                     onNext()
                 }}>{labels.next}</button>
             )}
-        </section>
+        </div>
     )
 }
 

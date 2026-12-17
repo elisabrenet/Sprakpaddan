@@ -1,0 +1,28 @@
+{
+    "sv": {
+        "languagePicker": {
+            "changeLanguage": "Byt språk",
+            "sv": "Svenska",
+            "en": "Engelska"
+        },
+        "home": {
+            "chooseExercise": "Välj övning",
+            "pronunciation": "Uttalsträning",
+            "reading": "Lästräning",
+            "wordGame": "Ordspel"
+        }
+    },
+    "en": {
+        "languagePicker": {
+            "changeLanguage": "Change language",
+            "sv": "Swedish",
+            "en": "English"
+        },
+        "home": {
+            "chooseExercise": "Choose an exercise",
+            "pronunciation": "Pronunciation practice",
+            "reading": "Reading practice",
+            "wordGame": "Word game"
+        }
+    }
+}

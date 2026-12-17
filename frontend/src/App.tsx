@@ -9,6 +9,8 @@ import ParentSettingsButton from './components/ParentSettingsButton'
 import ProfileAvatar from './components/ProfileAvatar'
 import HomeReturnButton from './components/HomeReturnButton'
 import ExerciseHeading from './components/ExerciseHeading'
+import LanguagePicker from './components/LanguagePicker'
+import { messages, type Language } from './i18n'
 import type { SelectedChild } from './components/profileTypes'
 import { isDemo, publicAsset } from './demo'
 import './App.css'
@@ -22,6 +24,8 @@ const pageClasses = {
 }
 
 function App() {
+  const [language, setLanguage] = useState<Language>('sv')
+  const t = messages[language]
   const [selectedExercise, setSelectedExercise] = useState<keyof typeof pageClasses | null>(null)
   const [selectedChild, setSelectedChild] = useState<SelectedChild | null>(null)
   const [signedIn, setSignedIn] = useState(false)
@@ -54,6 +58,7 @@ function App() {
   if (selectedExercise !== null) {
     return (
       <div className="app-page app-page-training">
+        <LanguagePicker language={language} onChange={setLanguage} />
         <main className={`start-page training-page ${pageClasses[selectedExercise]}`}>
           {selectedExercise === 'Förälder' && (
             <HomeReturnButton onClick={() => setSelectedExercise(null)} />
@@ -98,6 +103,7 @@ function App() {
     <main className="home-page">
       <div className="home-shell">
         <header className="home-header">
+          <LanguagePicker language={language} onChange={setLanguage} />
           <div className="start-page-actions">
             {signedIn && selectedChild && (
               <div className="active-child home-active-child">
@@ -125,12 +131,12 @@ function App() {
             <image href={publicAsset('/img/logotitel.png')} width="1024" height="1024" />
           </svg>
         </h1>
-        <nav className="home-activities" aria-label="Välj övning">
-          <ExerciseCard title="Uttalsträning" image={publicAsset('/img/frogspeech1.png')} imageViewBox="45 113 917 851"
+        <nav className="home-activities" aria-label={t.home.chooseExercise}>
+          <ExerciseCard title={t.home.pronunciation} image={publicAsset('/img/frogspeech1.png')} imageViewBox="45 113 917 851"
             imageLabel="En padda som pratar" onSelect={() => setSelectedExercise('Uttalsträning')} />
-          <ExerciseCard title="Lästräning" image={publicAsset('/img/morepastel2.png')} imageViewBox="89 65 898 899"
+          <ExerciseCard title={t.home.reading} image={publicAsset('/img/morepastel2.png')} imageViewBox="89 65 898 899"
             imageLabel="En groda som läser en bok" onSelect={() => setSelectedExercise('Lästräning')} />
-          <ExerciseCard title="Ordspel" image={publicAsset('/img/pastelfrog3.png')} imageViewBox="56 68 837 911"
+          <ExerciseCard title={t.home.wordGame} image={publicAsset('/img/pastelfrog3.png')} imageViewBox="56 68 837 911"
             imageLabel="En groda som visar ett bildkort" onSelect={() => setSelectedExercise('Ordspel')} />
         </nav>
       </div>
