@@ -82,7 +82,6 @@ function App() {
           {selectedExercise === 'Förälder' && (
             <ParentAccount onSessionEnded={sessionEnded}
               onProfileDeleted={(id) => setSelectedChild((current) => current?.id === id ? null : current)}
-              onChooseProfile={() => setSelectedExercise('Välj profil')}
               onAuthenticated={() => { setSignedIn(true); setSelectedChild(null); setSelectedExercise('Välj profil') }}
               onSelectProfile={(profile) => {
                 setSelectedChild(profile)

@@ -178,7 +178,7 @@
 .app-page-training>.training-page {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   padding-block: calc(var(--header-top) + var(--header-button-size) + 16px) var(--pron-gap);
 }
 
@@ -194,7 +194,7 @@
   justify-content: center;
   gap: 12px clamp(8px, 2vw, 20px);
   max-width: calc(100% - 6px);
-  margin: 0 auto 50px;
+  margin: 0 auto clamp(16px, calc(10svh - 50px), 36px);
 }
 
 .pronunciation-heading-with-category {
@@ -291,7 +291,7 @@
   flex-shrink: 0;
   width: calc(100% - 6px);
   margin: 0 auto;
-  padding: 50px var(--pron-card-padding);
+  padding: var(--pron-card-padding);
   border: 3px solid #123f39;
   border-radius: 12px;
   background-color: #f2f8d7;
@@ -353,7 +353,7 @@
 .training-page .reading-card,
 .training-page .wordgame-card,
 .training-page .exercise-status-card {
-  max-width: 520px;
+  max-width: 720px;
   text-align: center;
 }
 

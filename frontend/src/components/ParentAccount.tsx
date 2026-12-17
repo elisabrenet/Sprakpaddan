@@ -10,12 +10,11 @@ type AuthResponse = { user: ParentUser | null; error?: string }
 type ParentAccountProps = {
     onSelectProfile: (profile: SelectedChild) => void
     onSessionEnded: () => void
-    onChooseProfile: () => void
     onAuthenticated: () => void
     onProfileDeleted: (id: number) => void
 }
 
-function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAuthenticated, onProfileDeleted }: ParentAccountProps) {
+function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onProfileDeleted }: ParentAccountProps) {
     const [user, setUser] = useState<ParentUser | null>(null)
     const [loading, setLoading] = useState(true)
     const [retry, setRetry] = useState(0)
@@ -110,7 +109,6 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onChooseProfile, onAut
             <ParentPanelGate key={user.id} onSessionExpired={sessionEnded}
                 onLogout={logout} loggingOut={busy} accountError={error}>
             <ChildProfiles onSelectProfile={onSelectProfile} onSessionExpired={sessionEnded} onProfileDeleted={onProfileDeleted}
-                onChooseProfile={onChooseProfile}
                 parentEmail={user.email} onLogout={logout} loggingOut={busy} accountError={error} />
             </ParentPanelGate>
         )

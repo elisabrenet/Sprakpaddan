@@ -302,7 +302,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
 
     function recordAnswer(correct: boolean) {
         setRoundProgress(({ score, lives }) => correct
-            ? { score: score + 1, lives }
+            ? { score: score + 100, lives }
             : { score, lives: Math.max(0, lives - 1) })
     }
 

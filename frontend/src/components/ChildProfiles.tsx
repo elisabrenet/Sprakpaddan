@@ -10,7 +10,6 @@ import ProfileAvatar from './ProfileAvatar'
 type ProfilePanel = { profileId: number; view: 'progress' | 'training' | 'reading' }
 type ChildProfilesProps = {
     onSelectProfile: (profile: SelectedChild) => void
-    onChooseProfile: () => void
     onSessionExpired: () => void
     parentEmail: string
     onLogout: () => void
@@ -19,7 +18,7 @@ type ChildProfilesProps = {
     onProfileDeleted: (id: number) => void
 }
 
-function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, parentEmail, onLogout, loggingOut, accountError, onProfileDeleted }: ChildProfilesProps) {
+function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogout, loggingOut, accountError, onProfileDeleted }: ChildProfilesProps) {
     const panelFetch = useParentPanelFetch()
     const [profiles, setProfiles] = useState<ChildProfile[]>([])
     const [avatars, setAvatars] = useState<Avatar[]>([])
@@ -171,8 +170,6 @@ function ChildProfiles({ onSelectProfile, onChooseProfile, onSessionExpired, par
                             setMessage('')
                             setFormOpen(true)
                         }}>Lägg till barnprofil</button>
-                    <button type="button" className="exercise-button" onClick={onChooseProfile}
-                        disabled={busyWithProfile || loggingOut}>Till barnets profilval</button>
                 </div>
                 {accountError && <p role="alert">{accountError}</p>}
                 {message && <p role="status">{message}</p>}
