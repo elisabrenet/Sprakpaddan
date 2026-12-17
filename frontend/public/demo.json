@@ -1,0 +1,1109 @@
+{
+  "routes": {
+    "/api/sound-categories": [
+      {
+        "id": 1,
+        "code": "r",
+        "name": "R-ljud"
+      },
+      {
+        "id": 2,
+        "code": "sj",
+        "name": "SJ-ljud"
+      },
+      {
+        "id": 3,
+        "code": "tj",
+        "name": "TJ-ljud"
+      },
+      {
+        "id": 4,
+        "code": "ng",
+        "name": "NG-ljud"
+      },
+      {
+        "id": 5,
+        "code": "rn",
+        "name": "RN-ljud"
+      },
+      {
+        "id": 16,
+        "code": "rd",
+        "name": "RD-ljud"
+      },
+      {
+        "id": 17,
+        "code": "rt",
+        "name": "RT-ljud"
+      },
+      {
+        "id": 18,
+        "code": "rs",
+        "name": "RS-ljud"
+      },
+      {
+        "id": 19,
+        "code": "rl",
+        "name": "RL-ljud"
+      }
+    ],
+    "/api/exercises": [
+      {
+        "id": 1,
+        "text": "Vi såg en räv.",
+        "difficulty": 1,
+        "audio": "/audio/visågenräv2.mp3"
+      },
+      {
+        "id": 2,
+        "text": "Vi såg en hare.",
+        "difficulty": 1,
+        "audio": "/audio/visågenhare.mp3"
+      },
+      {
+        "id": 3,
+        "text": "Musen satt i en bur.",
+        "difficulty": 1,
+        "audio": "/audio/musensattienbur.mp3"
+      },
+      {
+        "id": 4,
+        "text": "Den röda bilen står på gatan.",
+        "difficulty": 1,
+        "audio": "/audio/rödabilenstårpågatan.mp3"
+      },
+      {
+        "id": 5,
+        "text": "Vi badar i sjön.",
+        "difficulty": 1,
+        "audio": "/audio/Vibadarisjön.mp3"
+      },
+      {
+        "id": 6,
+        "text": "Jag har sju pennor.",
+        "difficulty": 1,
+        "audio": "/audio/jagharsjupennor.mp3"
+      },
+      {
+        "id": 7,
+        "text": "Min skjorta är blå.",
+        "difficulty": 1,
+        "audio": "/audio/minskjortaärblå.mp3"
+      },
+      {
+        "id": 8,
+        "text": "En stjärna lyser på himlen.",
+        "difficulty": 1,
+        "audio": "/audio/stjärnalyserhimlen.mp3"
+      },
+      {
+        "id": 9,
+        "text": "Min kjol är gul.",
+        "difficulty": 1,
+        "audio": "/audio/minkjolärgul.mp3"
+      },
+      {
+        "id": 10,
+        "text": "Jag vill köpa en bok.",
+        "difficulty": 1,
+        "audio": "/audio/jagvillköpaenbok.mp3"
+      },
+      {
+        "id": 11,
+        "text": "Vi äter köttbullar till middag.",
+        "difficulty": 1,
+        "audio": "/audio/viäterköttbullartillmiddag.mp3"
+      },
+      {
+        "id": 12,
+        "text": "Det finns tjugo böcker i lådan.",
+        "difficulty": 1,
+        "audio": "/audio/Detfinnstjugoböckerilådan.mp3"
+      },
+      {
+        "id": 13,
+        "text": "Min säng är mjuk.",
+        "difficulty": 1,
+        "audio": "/audio/minsängärmjuk.mp3"
+      },
+      {
+        "id": 14,
+        "text": "Vi sjunger en sång.",
+        "difficulty": 1,
+        "audio": "/audio/visjungerensång.mp3"
+      },
+      {
+        "id": 15,
+        "text": "En ring ligger i lådan.",
+        "difficulty": 1,
+        "audio": "/audio/enringliggerilådan.mp3"
+      },
+      {
+        "id": 16,
+        "text": "Vägen är lång.",
+        "difficulty": 1,
+        "audio": "/audio/vägenärlång.mp3"
+      },
+      {
+        "id": 17,
+        "text": "Vi gungar på en gunga.",
+        "difficulty": 1,
+        "audio": "/audio/vigungarpåengunga.mp3"
+      },
+      {
+        "id": 18,
+        "text": "Ett barn leker ute.",
+        "difficulty": 1,
+        "audio": "/audio/ettbarnlekerute.mp3"
+      },
+      {
+        "id": 19,
+        "text": "Vi såg en örn på himlen.",
+        "difficulty": 1,
+        "audio": "/audio/örnpåhimlen.mp3"
+      },
+      {
+        "id": 20,
+        "text": "Cykeln står i hörnet.",
+        "difficulty": 1,
+        "audio": "/audio/cykelnstårihörnet.mp3"
+      },
+      {
+        "id": 21,
+        "text": "Vi byggde ett torn av klossar.",
+        "difficulty": 1,
+        "audio": "/audio/vibyggdeetttornmedklossar.mp3"
+      },
+      {
+        "id": 22,
+        "text": "En björn sover i skogen.",
+        "difficulty": 1,
+        "audio": "/audio/enbjörnsoveriskogen.mp3"
+      },
+      {
+        "id": 23,
+        "text": "Glaset står på bordet.",
+        "difficulty": 1,
+        "audio": "/audio/glasetstårpåbordet .mp3"
+      },
+      {
+        "id": 24,
+        "text": "Vi lägger jord i krukan.",
+        "difficulty": 1,
+        "audio": "/audio/viläggerjordikrukan.mp3"
+      },
+      {
+        "id": 25,
+        "text": "Vi leker på gården.",
+        "difficulty": 1,
+        "audio": "/audio/vilekerpågården.mp3"
+      },
+      {
+        "id": 26,
+        "text": "Kan du läsa detta ord?",
+        "difficulty": 1,
+        "audio": "/audio/kanduläsadettaord.mp3"
+      },
+      {
+        "id": 27,
+        "text": "Jag tog en selfie med mobilen.",
+        "difficulty": 1,
+        "audio": "/audio/jagtogenselfiemedmobilen.mp3"
+      },
+      {
+        "id": 28,
+        "text": "Katten är svart.",
+        "difficulty": 1,
+        "audio": "/audio/kattenärsvart.mp3"
+      },
+      {
+        "id": 29,
+        "text": "Vi äter tårta i dag.",
+        "difficulty": 1,
+        "audio": "/audio/viätertårtaidag.mp3"
+      },
+      {
+        "id": 30,
+        "text": "Vi gick bort till lekplatsen.",
+        "difficulty": 1,
+        "audio": "/audio/vigickborttilllekplatsen.mp3"
+      },
+      {
+        "id": 31,
+        "text": "Vi ska starta spelet.",
+        "difficulty": 1,
+        "audio": "/audio/viskastartaspelet.mp3"
+      },
+      {
+        "id": 32,
+        "text": "Jag har ärtor på tallriken.",
+        "difficulty": 1,
+        "audio": "/audio/jagharärtorpåtallriken.mp3"
+      },
+      {
+        "id": 33,
+        "text": "Min borste ligger i badrummet.",
+        "difficulty": 1,
+        "audio": "/audio/minborsteliggeribadrum.mp3"
+      },
+      {
+        "id": 34,
+        "text": "Vi målar ett kors på kartan.",
+        "difficulty": 1,
+        "audio": "/audio/vimålarettkors.mp3"
+      },
+      {
+        "id": 35,
+        "text": "Vattnet rinner i en fors.",
+        "difficulty": 1,
+        "audio": "/audio/vattnetrinnerienfors.mp3"
+      },
+      {
+        "id": 36,
+        "text": "Vi åker hem i mars.",
+        "difficulty": 1,
+        "audio": "/audio/viåkerhemimars.mp3"
+      },
+      {
+        "id": 37,
+        "text": "Jag hittade en pärla.",
+        "difficulty": 1,
+        "audio": "/audio/jaghittadeenpärla.mp3"
+      },
+      {
+        "id": 38,
+        "text": "Det är farligt att gå på tunn is.",
+        "difficulty": 1,
+        "audio": "/audio/detärfarligtattgå.mp3"
+      },
+      {
+        "id": 39,
+        "text": "Min vän är ärlig.",
+        "difficulty": 1,
+        "audio": "/audio/minvänärärlig.mp3"
+      },
+      {
+        "id": 40,
+        "text": "Vi hade en härlig dag.",
+        "difficulty": 1,
+        "audio": "/audio/vihadeenhärligdag.mp3"
+      }
+    ],
+    "/api/reading-exercises": [
+      {
+        "id": 41,
+        "text": "Vi såg en räv.",
+        "difficulty": 1,
+        "audio": "/audio/visågenräv2.mp3",
+        "question": "Vilket djur såg vi?",
+        "choices": [
+          {
+            "id": 1,
+            "text": "Räv"
+          },
+          {
+            "id": 10,
+            "text": "Hare"
+          },
+          {
+            "id": 19,
+            "text": "Katt"
+          }
+        ]
+      },
+      {
+        "id": 42,
+        "text": "Vi badar i sjön.",
+        "difficulty": 1,
+        "audio": "/audio/Vibadarisjön.mp3",
+        "question": "Var badar vi?",
+        "choices": [
+          {
+            "id": 2,
+            "text": "I badkaret"
+          },
+          {
+            "id": 11,
+            "text": "I sjön"
+          },
+          {
+            "id": 20,
+            "text": "I havet"
+          }
+        ]
+      },
+      {
+        "id": 43,
+        "text": "Min kjol är gul.",
+        "difficulty": 1,
+        "audio": "/audio/minkjolärgul.mp3",
+        "question": "Vilken färg har kjolen?",
+        "choices": [
+          {
+            "id": 3,
+            "text": "Blå"
+          },
+          {
+            "id": 12,
+            "text": "Grön"
+          },
+          {
+            "id": 21,
+            "text": "Gul"
+          }
+        ]
+      },
+      {
+        "id": 44,
+        "text": "Min säng är mjuk.",
+        "difficulty": 1,
+        "audio": "/audio/minsängärmjuk.mp3",
+        "question": "Hur känns sängen?",
+        "choices": [
+          {
+            "id": 4,
+            "text": "Hård"
+          },
+          {
+            "id": 13,
+            "text": "Mjuk"
+          },
+          {
+            "id": 22,
+            "text": "Kall"
+          }
+        ]
+      },
+      {
+        "id": 45,
+        "text": "Ett barn leker ute.",
+        "difficulty": 1,
+        "audio": "/audio/ettbarnlekerute.mp3",
+        "question": "Var leker barnet?",
+        "choices": [
+          {
+            "id": 5,
+            "text": "Ute"
+          },
+          {
+            "id": 14,
+            "text": "Inne"
+          },
+          {
+            "id": 23,
+            "text": "I bilen"
+          }
+        ]
+      },
+      {
+        "id": 46,
+        "text": "Glaset står på bordet.",
+        "difficulty": 1,
+        "audio": "/audio/glasetstårpåbordet .mp3",
+        "question": "Vad står på bordet?",
+        "choices": [
+          {
+            "id": 6,
+            "text": "En bok"
+          },
+          {
+            "id": 15,
+            "text": "En lampa"
+          },
+          {
+            "id": 24,
+            "text": "Ett glas"
+          }
+        ]
+      },
+      {
+        "id": 47,
+        "text": "Katten är svart.",
+        "difficulty": 1,
+        "audio": "/audio/kattenärsvart.mp3",
+        "question": "Vilken färg har katten?",
+        "choices": [
+          {
+            "id": 7,
+            "text": "Vit"
+          },
+          {
+            "id": 16,
+            "text": "Svart"
+          },
+          {
+            "id": 25,
+            "text": "Grå"
+          }
+        ]
+      },
+      {
+        "id": 48,
+        "text": "Min borste ligger i badrummet.",
+        "difficulty": 1,
+        "audio": "/audio/minborsteliggeribadrum.mp3",
+        "question": "Var ligger borsten?",
+        "choices": [
+          {
+            "id": 8,
+            "text": "I badrummet"
+          },
+          {
+            "id": 17,
+            "text": "I köket"
+          },
+          {
+            "id": 26,
+            "text": "I sovrummet"
+          }
+        ]
+      },
+      {
+        "id": 49,
+        "text": "Jag hittade en pärla.",
+        "difficulty": 1,
+        "audio": "/audio/jaghittadeenpärla.mp3",
+        "question": "Vad hittade jag?",
+        "choices": [
+          {
+            "id": 9,
+            "text": "En nyckel"
+          },
+          {
+            "id": 18,
+            "text": "En sten"
+          },
+          {
+            "id": 27,
+            "text": "En pärla"
+          }
+        ]
+      },
+      {
+        "id": 59,
+        "text": "Rami ritar en robot.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-roboten-niva1.mp3",
+        "question": "Vad ritar Rami?",
+        "choices": [
+          {
+            "id": 55,
+            "text": "En raket"
+          },
+          {
+            "id": 56,
+            "text": "En robot"
+          },
+          {
+            "id": 57,
+            "text": "En räv"
+          }
+        ]
+      },
+      {
+        "id": 61,
+        "text": "Vi åker skidor i backen.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-skidorna-niva1.mp3",
+        "question": "Vad åker vi?",
+        "choices": [
+          {
+            "id": 61,
+            "text": "Skidor"
+          },
+          {
+            "id": 62,
+            "text": "Pulka"
+          },
+          {
+            "id": 63,
+            "text": "Skridskor"
+          }
+        ]
+      },
+      {
+        "id": 63,
+        "text": "Vi äter köttbullar till middag.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-middagen-niva1.mp3",
+        "question": "Vad äter vi till middag?",
+        "choices": [
+          {
+            "id": 67,
+            "text": "Pannkakor"
+          },
+          {
+            "id": 68,
+            "text": "Soppa"
+          },
+          {
+            "id": 69,
+            "text": "Köttbullar"
+          }
+        ]
+      },
+      {
+        "id": 65,
+        "text": "Hunden fångar en boll.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-bollen-niva1.mp3",
+        "question": "Vad fångar hunden?",
+        "choices": [
+          {
+            "id": 73,
+            "text": "En pinne"
+          },
+          {
+            "id": 74,
+            "text": "En boll"
+          },
+          {
+            "id": 75,
+            "text": "En vante"
+          }
+        ]
+      },
+      {
+        "id": 67,
+        "text": "Barnet ser en örn.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-ornen-niva1.mp3",
+        "question": "Vilken fågel ser barnet?",
+        "choices": [
+          {
+            "id": 79,
+            "text": "En anka"
+          },
+          {
+            "id": 80,
+            "text": "En uggla"
+          },
+          {
+            "id": 81,
+            "text": "En örn"
+          }
+        ]
+      },
+      {
+        "id": 69,
+        "text": "Maja planterar frön i jorden.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-frona-niva1.mp3",
+        "question": "Var planterar Maja fröna?",
+        "choices": [
+          {
+            "id": 85,
+            "text": "I jorden"
+          },
+          {
+            "id": 86,
+            "text": "I sanden"
+          },
+          {
+            "id": 87,
+            "text": "I vattnet"
+          }
+        ]
+      },
+      {
+        "id": 71,
+        "text": "Filmen börjar om en kvart.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-filmen-niva1.mp3",
+        "question": "När börjar filmen?",
+        "choices": [
+          {
+            "id": 91,
+            "text": "Om en timme"
+          },
+          {
+            "id": 92,
+            "text": "Om en minut"
+          },
+          {
+            "id": 93,
+            "text": "Om en kvart"
+          }
+        ]
+      },
+      {
+        "id": 73,
+        "text": "På torsdag spelar vi fotboll.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-fotbollen-niva1.mp3",
+        "question": "Vilken dag spelar vi fotboll?",
+        "choices": [
+          {
+            "id": 97,
+            "text": "Måndag"
+          },
+          {
+            "id": 98,
+            "text": "Torsdag"
+          },
+          {
+            "id": 99,
+            "text": "Lördag"
+          }
+        ]
+      },
+      {
+        "id": 75,
+        "text": "Det är härligt att bada.",
+        "difficulty": 1,
+        "audio": "/audio/lasning-badet-niva1.mp3",
+        "question": "Vad tycker vi är härligt?",
+        "choices": [
+          {
+            "id": 103,
+            "text": "Att bada"
+          },
+          {
+            "id": 104,
+            "text": "Att cykla"
+          },
+          {
+            "id": 105,
+            "text": "Att läsa"
+          }
+        ]
+      }
+    ],
+    "/api/wordgame-exercises": [
+      {
+        "id": 50,
+        "difficulty": 1,
+        "image": "/wordgame/ring.svg",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 1,
+            "text": "Ring"
+          },
+          {
+            "id": 2,
+            "text": "Bok"
+          },
+          {
+            "id": 3,
+            "text": "Sol"
+          }
+        ]
+      },
+      {
+        "id": 51,
+        "difficulty": 1,
+        "image": "/wordgame/fox.svg",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 4,
+            "text": "Katt"
+          },
+          {
+            "id": 5,
+            "text": "Räv"
+          },
+          {
+            "id": 6,
+            "text": "Hund"
+          }
+        ]
+      },
+      {
+        "id": 52,
+        "difficulty": 1,
+        "image": "/wordgame/bed.svg",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 7,
+            "text": "Stol"
+          },
+          {
+            "id": 8,
+            "text": "Bord"
+          },
+          {
+            "id": 9,
+            "text": "Säng"
+          }
+        ]
+      },
+      {
+        "id": 53,
+        "difficulty": 1,
+        "image": "/wordgame/star.svg",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 10,
+            "text": "Stjärna"
+          },
+          {
+            "id": 11,
+            "text": "Måne"
+          },
+          {
+            "id": 12,
+            "text": "Sol"
+          }
+        ]
+      },
+      {
+        "id": 54,
+        "difficulty": 1,
+        "image": "/wordgame/chicken.svg",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 13,
+            "text": "Anka"
+          },
+          {
+            "id": 14,
+            "text": "Kyckling"
+          },
+          {
+            "id": 15,
+            "text": "Katt"
+          }
+        ]
+      },
+      {
+        "id": 55,
+        "difficulty": 1,
+        "image": "/wordgame/heart.svg",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 16,
+            "text": "Stjärna"
+          },
+          {
+            "id": 17,
+            "text": "Ring"
+          },
+          {
+            "id": 18,
+            "text": "Hjärta"
+          }
+        ]
+      }
+    ],
+    "/api/exercises?category=r": [
+      {
+        "id": 1,
+        "text": "Vi såg en räv.",
+        "difficulty": 1,
+        "audio": "/audio/visågenräv2.mp3"
+      },
+      {
+        "id": 2,
+        "text": "Vi såg en hare.",
+        "difficulty": 1,
+        "audio": "/audio/visågenhare.mp3"
+      },
+      {
+        "id": 3,
+        "text": "Musen satt i en bur.",
+        "difficulty": 1,
+        "audio": "/audio/musensattienbur.mp3"
+      },
+      {
+        "id": 4,
+        "text": "Den röda bilen står på gatan.",
+        "difficulty": 1,
+        "audio": "/audio/rödabilenstårpågatan.mp3"
+      },
+      {
+        "id": 15,
+        "text": "En ring ligger i lådan.",
+        "difficulty": 1,
+        "audio": "/audio/enringliggerilådan.mp3"
+      }
+    ],
+    "/api/exercises?category=sj": [
+      {
+        "id": 5,
+        "text": "Vi badar i sjön.",
+        "difficulty": 1,
+        "audio": "/audio/Vibadarisjön.mp3"
+      },
+      {
+        "id": 6,
+        "text": "Jag har sju pennor.",
+        "difficulty": 1,
+        "audio": "/audio/jagharsjupennor.mp3"
+      },
+      {
+        "id": 7,
+        "text": "Min skjorta är blå.",
+        "difficulty": 1,
+        "audio": "/audio/minskjortaärblå.mp3"
+      },
+      {
+        "id": 8,
+        "text": "En stjärna lyser på himlen.",
+        "difficulty": 1,
+        "audio": "/audio/stjärnalyserhimlen.mp3"
+      },
+      {
+        "id": 14,
+        "text": "Vi sjunger en sång.",
+        "difficulty": 1,
+        "audio": "/audio/visjungerensång.mp3"
+      }
+    ],
+    "/api/exercises?category=tj": [
+      {
+        "id": 9,
+        "text": "Min kjol är gul.",
+        "difficulty": 1,
+        "audio": "/audio/minkjolärgul.mp3"
+      },
+      {
+        "id": 10,
+        "text": "Jag vill köpa en bok.",
+        "difficulty": 1,
+        "audio": "/audio/jagvillköpaenbok.mp3"
+      },
+      {
+        "id": 11,
+        "text": "Vi äter köttbullar till middag.",
+        "difficulty": 1,
+        "audio": "/audio/viäterköttbullartillmiddag.mp3"
+      },
+      {
+        "id": 12,
+        "text": "Det finns tjugo böcker i lådan.",
+        "difficulty": 1,
+        "audio": "/audio/Detfinnstjugoböckerilådan.mp3"
+      }
+    ],
+    "/api/exercises?category=ng": [
+      {
+        "id": 13,
+        "text": "Min säng är mjuk.",
+        "difficulty": 1,
+        "audio": "/audio/minsängärmjuk.mp3"
+      },
+      {
+        "id": 14,
+        "text": "Vi sjunger en sång.",
+        "difficulty": 1,
+        "audio": "/audio/visjungerensång.mp3"
+      },
+      {
+        "id": 15,
+        "text": "En ring ligger i lådan.",
+        "difficulty": 1,
+        "audio": "/audio/enringliggerilådan.mp3"
+      },
+      {
+        "id": 16,
+        "text": "Vägen är lång.",
+        "difficulty": 1,
+        "audio": "/audio/vägenärlång.mp3"
+      },
+      {
+        "id": 17,
+        "text": "Vi gungar på en gunga.",
+        "difficulty": 1,
+        "audio": "/audio/vigungarpåengunga.mp3"
+      }
+    ],
+    "/api/exercises?category=rn": [
+      {
+        "id": 8,
+        "text": "En stjärna lyser på himlen.",
+        "difficulty": 1,
+        "audio": "/audio/stjärnalyserhimlen.mp3"
+      },
+      {
+        "id": 18,
+        "text": "Ett barn leker ute.",
+        "difficulty": 1,
+        "audio": "/audio/ettbarnlekerute.mp3"
+      },
+      {
+        "id": 19,
+        "text": "Vi såg en örn på himlen.",
+        "difficulty": 1,
+        "audio": "/audio/örnpåhimlen.mp3"
+      },
+      {
+        "id": 20,
+        "text": "Cykeln står i hörnet.",
+        "difficulty": 1,
+        "audio": "/audio/cykelnstårihörnet.mp3"
+      },
+      {
+        "id": 21,
+        "text": "Vi byggde ett torn av klossar.",
+        "difficulty": 1,
+        "audio": "/audio/vibyggdeetttornmedklossar.mp3"
+      },
+      {
+        "id": 22,
+        "text": "En björn sover i skogen.",
+        "difficulty": 1,
+        "audio": "/audio/enbjörnsoveriskogen.mp3"
+      }
+    ],
+    "/api/exercises?category=rd": [
+      {
+        "id": 23,
+        "text": "Glaset står på bordet.",
+        "difficulty": 1,
+        "audio": "/audio/glasetstårpåbordet .mp3"
+      },
+      {
+        "id": 24,
+        "text": "Vi lägger jord i krukan.",
+        "difficulty": 1,
+        "audio": "/audio/viläggerjordikrukan.mp3"
+      },
+      {
+        "id": 25,
+        "text": "Vi leker på gården.",
+        "difficulty": 1,
+        "audio": "/audio/vilekerpågården.mp3"
+      },
+      {
+        "id": 26,
+        "text": "Kan du läsa detta ord?",
+        "difficulty": 1,
+        "audio": "/audio/kanduläsadettaord.mp3"
+      }
+    ],
+    "/api/exercises?category=rt": [
+      {
+        "id": 7,
+        "text": "Min skjorta är blå.",
+        "difficulty": 1,
+        "audio": "/audio/minskjortaärblå.mp3"
+      },
+      {
+        "id": 28,
+        "text": "Katten är svart.",
+        "difficulty": 1,
+        "audio": "/audio/kattenärsvart.mp3"
+      },
+      {
+        "id": 29,
+        "text": "Vi äter tårta i dag.",
+        "difficulty": 1,
+        "audio": "/audio/viätertårtaidag.mp3"
+      },
+      {
+        "id": 30,
+        "text": "Vi gick bort till lekplatsen.",
+        "difficulty": 1,
+        "audio": "/audio/vigickborttilllekplatsen.mp3"
+      },
+      {
+        "id": 31,
+        "text": "Vi ska starta spelet.",
+        "difficulty": 1,
+        "audio": "/audio/viskastartaspelet.mp3"
+      },
+      {
+        "id": 32,
+        "text": "Jag har ärtor på tallriken.",
+        "difficulty": 1,
+        "audio": "/audio/jagharärtorpåtallriken.mp3"
+      }
+    ],
+    "/api/exercises?category=rs": [
+      {
+        "id": 33,
+        "text": "Min borste ligger i badrummet.",
+        "difficulty": 1,
+        "audio": "/audio/minborsteliggeribadrum.mp3"
+      },
+      {
+        "id": 34,
+        "text": "Vi målar ett kors på kartan.",
+        "difficulty": 1,
+        "audio": "/audio/vimålarettkors.mp3"
+      },
+      {
+        "id": 35,
+        "text": "Vattnet rinner i en fors.",
+        "difficulty": 1,
+        "audio": "/audio/vattnetrinnerienfors.mp3"
+      },
+      {
+        "id": 36,
+        "text": "Vi åker hem i mars.",
+        "difficulty": 1,
+        "audio": "/audio/viåkerhemimars.mp3"
+      }
+    ],
+    "/api/exercises?category=rl": [
+      {
+        "id": 37,
+        "text": "Jag hittade en pärla.",
+        "difficulty": 1,
+        "audio": "/audio/jaghittadeenpärla.mp3"
+      },
+      {
+        "id": 38,
+        "text": "Det är farligt att gå på tunn is.",
+        "difficulty": 1,
+        "audio": "/audio/detärfarligtattgå.mp3"
+      },
+      {
+        "id": 39,
+        "text": "Min vän är ärlig.",
+        "difficulty": 1,
+        "audio": "/audio/minvänärärlig.mp3"
+      },
+      {
+        "id": 40,
+        "text": "Vi hade en härlig dag.",
+        "difficulty": 1,
+        "audio": "/audio/vihadeenhärligdag.mp3"
+      }
+    ]
+  },
+  "answers": {
+    "41": 1,
+    "42": 11,
+    "43": 21,
+    "44": 13,
+    "45": 5,
+    "46": 24,
+    "47": 16,
+    "48": 8,
+    "49": 27,
+    "50": 1,
+    "51": 5,
+    "52": 9,
+    "53": 10,
+    "54": 14,
+    "55": 18,
+    "56": 31,
+    "57": 35,
+    "58": 30,
+    "59": 56,
+    "60": 59,
+    "61": 61,
+    "62": 64,
+    "63": 69,
+    "64": 72,
+    "65": 74,
+    "66": 77,
+    "67": 81,
+    "68": 84,
+    "69": 85,
+    "70": 88,
+    "71": 93,
+    "72": 96,
+    "73": 98,
+    "74": 101,
+    "75": 103,
+    "76": 106
+  }
+}

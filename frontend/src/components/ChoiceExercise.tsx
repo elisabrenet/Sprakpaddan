@@ -3,6 +3,7 @@ import ListenButton from './ListenButton'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
 import readingQuestionAudio from '../data/readingQuestionAudio.json'
+import { fetchExercise, publicAsset } from '../demo'
 import { shuffle } from '../utils/shuffle'
 
 const modes = {
@@ -77,7 +78,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
         setAudioError('')
         feedbackRef.current?.pause()
         audio.pause()
-        audio.src = source
+        audio.src = publicAsset(source)
         audio.currentTime = 0
         try {
             await audio.play()
@@ -101,7 +102,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
         if (!feedback) return
         feedback.pause()
         feedback.volume = 0.3
-        feedback.src = isCorrect ? '/audio/ratt.mp3' : '/audio/fel.mp3'
+        feedback.src = publicAsset(isCorrect ? '/audio/ratt.mp3' : '/audio/fel.mp3')
         feedback.currentTime = 0
         // Visuell återkoppling fungerar även om ljudet inte kan spelas.
         void feedback.play().catch(() => {})
@@ -119,7 +120,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                 pendingAnswer.current = { choiceId, requestId: crypto.randomUUID() }
             }
             const base = childId === null ? `/api/${labels.api}` : `/api/children/${childId}/${labels.api}`
-            const response = await fetch(`${base}/${exercise.id}/answers`, {
+            const response = await fetchExercise(`${base}/${exercise.id}/answers`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...pendingAnswer.current, runId: runId.current }),
                 signal: AbortSignal.timeout(15000),
@@ -153,7 +154,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                 <>
                     <h2>Vad är detta?</h2>
                     <div className="wordgame-picture">
-                        <img src={exercise.image} alt="Bilden som du ska para ihop med ett ord"
+                        <img src={exercise.image ? publicAsset(exercise.image) : undefined} alt="Bilden som du ska para ihop med ett ord"
                             onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
                     </div>
                     {imageError && <p role="alert">Bilden kunde inte laddas. Gå tillbaka och öppna ordspelet igen.</p>}
@@ -165,7 +166,7 @@ function ChoiceQuestion({ mode, exercise, childId, onNext, onBusyChange, onProfi
                 </div>
             )}
             {mode === 'reading' && <>
-            <audio ref={audioRef} src={exercise.audio ?? undefined} preload="none"
+            <audio ref={audioRef} src={exercise.audio ? publicAsset(exercise.audio) : undefined} preload="none"
                 onError={() => setAudioError('Ljudfilen kunde inte laddas.')} />
             {audioError && <p role="alert">{audioError}</p>}
             </>}
@@ -242,7 +243,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
         async function loadExercises() {
             try {
                 const url = childId === null ? `/api/${labels.api}` : `/api/children/${childId}/${labels.api}`
-                const response = await fetch(url, { signal: controller.signal, cache: 'no-store' })
+                const response = await fetchExercise(url, { signal: controller.signal, cache: 'no-store' })
                 if (response.status === 401 || response.status === 404) {
                     if (!controller.signal.aborted) onProfileUnavailable()
                     return

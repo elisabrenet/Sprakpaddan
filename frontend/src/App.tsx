@@ -10,6 +10,7 @@ import ProfileAvatar from './components/ProfileAvatar'
 import HomeReturnButton from './components/HomeReturnButton'
 import ExerciseHeading from './components/ExerciseHeading'
 import type { SelectedChild } from './components/profileTypes'
+import { isDemo, publicAsset } from './demo'
 import './App.css'
 
 const pageClasses = {
@@ -31,7 +32,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (selectedExercise !== null) return
+    if (isDemo || selectedExercise !== null) return
     const controller = new AbortController()
     async function checkSession() {
       try {
@@ -111,26 +112,26 @@ function App() {
               <button type="button" className="exercise-button profile-retro-button"
                 onClick={() => setSelectedExercise('Välj profil')}>Välj profil</button>
             )}
-            {signedIn ? (
+            {!isDemo && (signedIn ? (
               <ParentSettingsButton onClick={() => setSelectedExercise('Förälder')} />
             ) : (
               <button type="button" className="exercise-button parent-retro-button"
                 onClick={() => setSelectedExercise('Förälder')}>Logga in</button>
-            )}
+            ))}
           </div>
         </header>
         <h1 className="home-logo">
           <span className="visually-hidden">Språkpaddan</span>
           <svg viewBox="175 341 694 536" aria-hidden="true" focusable="false">
-            <image href="/img/logotitel.png" width="1024" height="1024" />
+            <image href={publicAsset('/img/logotitel.png')} width="1024" height="1024" />
           </svg>
         </h1>
         <nav className="home-activities" aria-label="Välj övning">
-          <ExerciseCard title="Uttalsträning" image="/img/frogspeech1.png" imageViewBox="45 113 917 851"
+          <ExerciseCard title="Uttalsträning" image={publicAsset('/img/frogspeech1.png')} imageViewBox="45 113 917 851"
             imageLabel="En padda som pratar" onSelect={() => setSelectedExercise('Uttalsträning')} />
-          <ExerciseCard title="Lästräning" image="/img/morepastel2.png" imageViewBox="89 65 898 899"
+          <ExerciseCard title="Lästräning" image={publicAsset('/img/morepastel2.png')} imageViewBox="89 65 898 899"
             imageLabel="En groda som läser en bok" onSelect={() => setSelectedExercise('Lästräning')} />
-          <ExerciseCard title="Ordspel" image="/img/pastelfrog3.png" imageViewBox="56 68 837 911"
+          <ExerciseCard title="Ordspel" image={publicAsset('/img/pastelfrog3.png')} imageViewBox="56 68 837 911"
             imageLabel="En groda som visar ett bildkort" onSelect={() => setSelectedExercise('Ordspel')} />
         </nav>
       </div>

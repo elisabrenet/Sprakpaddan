@@ -3,6 +3,7 @@ import ListenButton from './ListenButton'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
 import wordAudio from '../data/wordAudio.json'
+import { fetchExercise, publicAsset } from '../demo'
 import { findWordAudio, splitSentence } from '../utils/sentenceWords'
 import { shuffle } from '../utils/shuffle'
 
@@ -54,7 +55,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         async function loadCategories() {
             try {
                 const url = childId === null ? '/api/sound-categories' : `/api/children/${childId}/training`
-                const response = await fetch(url, {
+                const response = await fetchExercise(url, {
                     signal: controller.signal,
                     cache: 'no-store',
                 })
@@ -101,7 +102,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                 const base = childId === null ? '/api/exercises' : `/api/children/${childId}/exercises`
                 const url = category.code === null ? base : `${base}?category=${encodeURIComponent(category.code)}`
 
-                const response = await fetch(url, {
+                const response = await fetchExercise(url, {
                     signal: controller.signal,
                     cache: 'no-store',
                 })
@@ -151,7 +152,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         setError('')
         audio.pause()
         playback.current = { key: exerciseKey, sentence }
-        audio.src = path
+        audio.src = publicAsset(path)
         audio.currentTime = 0
 
         try {
@@ -243,7 +244,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                     <div className="sound-selection-header">
                         <svg className="sound-selection-mascot" viewBox="45 113 917 851"
                             aria-hidden="true" focusable="false">
-                            <image href="/img/frogspeech1.png" width="1024" height="1024" />
+                            <image href={publicAsset('/img/frogspeech1.png')} width="1024" height="1024" />
                         </svg>
                         <h2>Välj ljud</h2>
                     </div>
@@ -316,7 +317,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
 
                         <audio
                             ref={audioRef}
-                            src={exercise.audio ?? undefined}
+                            src={exercise.audio ? publicAsset(exercise.audio) : undefined}
                             preload="none"
                             onEnded={() => void saveAfterPlayback()}
                             onError={() => setError('Ljudfilen kunde inte laddas.')}
