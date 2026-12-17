@@ -44,31 +44,34 @@ test('ordspel genom API och PostgreSQL', async (t) => {
             })
         }
         const questions = await (await request('/wordgame-exercises')).json()
-        const question = questions.find((item) => item.image === '/wordgame/fox.svg')
+        const sprite = '/img/ordspel1.png'
+        const words = ["Kyckling","Stjärna","Säng","Räv","Ring","Hjärta","Cykel","Björn","Böcker","Skog","Katt","Mus","Bord","Hare","Kjol","Kruka","Tårta"]
+        const question = questions.find((item) => item.image === sprite + '#4')
         const right = question.choices.find((choice) => choice.text === 'Räv')
         const wrong = question.choices.find((choice) => choice.text === 'Katt')
         const runId = randomUUID()
         let cookie
         let childId
 
-        await t.test('sex bildfrågor och tre alternativ visas utan facit', async () => {
-            assert.equal(questions.length, 6)
+        await t.test('17 bildfrågor och tre alternativ visas utan facit', async () => {
+            assert.equal(questions.length, words.length)
             for (const question of questions) {
                 assert.equal(question.choices.length, 3)
-                assert.ok(question.image.startsWith('/wordgame/'))
+                assert.ok(question.image.startsWith(sprite + '#'))
                 assert.equal(question.text, undefined)
                 assert.deepEqual(Object.keys(question.choices[0]).sort(), ['id', 'text'])
             }
-            assert.equal((await pool.query('SELECT count(*)::int AS n FROM wordgame_questions')).rows[0].n, 6)
-            assert.equal((await pool.query('SELECT count(*)::int AS n FROM wordgame_choices')).rows[0].n, 18)
+            assert.equal((await pool.query('SELECT count(*)::int AS n FROM wordgame_questions')).rows[0].n, words.length)
+            assert.equal((await pool.query('SELECT count(*)::int AS n FROM wordgame_choices')).rows[0].n, 3 * words.length)
         })
 
-        await t.test('alla sex bilder har rätt svenskt ord och svarskontroll', async () => {
-            const words = { ring: 'Ring', fox: 'Räv', bed: 'Säng', star: 'Stjärna', chicken: 'Kyckling', heart: 'Hjärta' }
-            for (const [file, word] of Object.entries(words)) {
-                const item = questions.find((item) => item.image === `/wordgame/${file}.svg`)
+        await t.test('alla 17 bildutsnitt har rätt svenskt ord och svarskontroll', async () => {
+            const image = await readFile(new URL('../frontend/public' + sprite, import.meta.url))
+            assert.equal(image.readUInt32BE(16), 1344)
+            assert.equal(image.readUInt32BE(20), 756)
+            for (const [index, word] of words.entries()) {
+                const item = questions.find((question) => question.image === sprite + '#' + (index + 1))
                 assert.ok(item)
-                assert.ok((await readFile(new URL(`../frontend/public${item.image}`, import.meta.url), 'utf8')).startsWith('<svg'))
                 for (const choice of item.choices) {
                     const response = await request(`/wordgame-exercises/${item.id}/answers`, {
                         method: 'POST', body: { choiceId: choice.id },
@@ -117,7 +120,7 @@ test('ordspel genom API och PostgreSQL', async (t) => {
             })
             assert.equal(save.status, 200)
             const list = await request(`/children/${childId}/wordgame-exercises`, { cookie })
-            assert.deepEqual((await list.json()).map((item) => item.image).sort(), ['/wordgame/fox.svg', '/wordgame/ring.svg'])
+            assert.deepEqual((await list.json()).map((item) => item.image).sort(), [sprite + '#4', sprite + '#5', sprite + '#9', sprite + '#14', sprite + '#16'].sort())
         })
 
         await t.test('fel svar sparas som försök, omskick räknas inte dubbelt', async () => {
@@ -191,7 +194,7 @@ test('ordspel genom API och PostgreSQL', async (t) => {
                 method: 'PUT', cookie, body: { allCategories: false, categoryCodes: ['rl'] },
             })
             assert.deepEqual(await (await request(`/children/${childId}/wordgame-exercises`, { cookie })).json(), [])
-            assert.equal((await (await request('/wordgame-exercises')).json()).length, 6)
+            assert.equal((await (await request('/wordgame-exercises')).json()).length, words.length)
         })
     } finally {
         if (server) await new Promise((resolve) => server.close(resolve))

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import ListenButton from './ListenButton'
+import SentenceWords from './SentenceWords'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
 import readingQuestionAudio from '../data/readingQuestionAudio.json'
@@ -19,6 +20,13 @@ const modes = {
     },
 }
 
+const wordgameImage = '/img/ordspel1.png'
+const wordgameImageBounds = [
+    '40 61 176 176', '258 61 176 176', '475 61 176 176', '694 61 176 176', '911 61 176 176', '1129 61 176 176',
+    '40 290 176 176', '258 290 176 176', '475 290 176 176', '694 290 176 176', '911 290 176 176', '1129 290 176 176',
+    '146 518 176 176', '365 518 176 176', '583 518 176 176', '802 518 176 176', '1021 518 176 176',
+]
+
 const maxLives = 4
 const initialRoundProgress = { score: 0, lives: maxLives }
 type RoundProgress = typeof initialRoundProgress
@@ -29,7 +37,7 @@ function RoundStatus({ score, lives }: RoundProgress) {
             <strong>Poäng: {score}</strong>
             <span role="img" aria-label={`${lives} av ${maxLives} liv kvar`}>
                 {Array.from({ length: maxLives }, (_, index) => (
-                    <img key={index} width={36} height={36} alt=""
+                    <img key={index} width={25} height={25} alt=""
                         src={publicAsset(index < lives ? '/img/fire-red.png' : '/img/dead.png')} />
                 ))}
             </span>
@@ -72,6 +80,8 @@ function ChoiceQuestion({
     const labels = modes[mode]
     const questionAudio = mode === 'reading'
         ? (readingQuestionAudio as Record<string, string>)[exercise.question] : undefined
+    const imageSlot = exercise.image?.startsWith(wordgameImage + '#') ? Number(exercise.image.split('#')[1]) : 0
+    const imageBounds = wordgameImageBounds[imageSlot - 1]
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
     const audioRef = useRef<HTMLAudioElement>(null)
@@ -182,14 +192,22 @@ function ChoiceQuestion({
                 <>
                     <h2>Vad är detta?</h2>
                     <div className="wordgame-picture">
-                        <img src={exercise.image ? publicAsset(exercise.image) : undefined} alt="Bilden som du ska para ihop med ett ord"
-                            onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                        {imageBounds ? (
+                            <svg viewBox={imageBounds} role="img" aria-label="Bilden som du ska para ihop med ett ord">
+                                <image href={publicAsset(wordgameImage)} width="1344" height="756"
+                                    onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                            </svg>
+                        ) : (
+                            <img src={exercise.image ? publicAsset(exercise.image) : undefined} alt="Bilden som du ska para ihop med ett ord"
+                                onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                        )}
                     </div>
                     {imageError && <p role="alert">Bilden kunde inte laddas. Gå tillbaka och öppna ordspelet igen.</p>}
                 </>
             ) : (
                 <div className="sentence-with-audio">
-                    <p className="reading-sentence">{exercise.text}</p>
+                    <p className="reading-sentence"><SentenceWords text={exercise.text ?? ''}
+                        onPlay={(path) => void playAudio(path)} /></p>
                     {exercise.audio && <ListenButton onClick={() => void playAudio(exercise.audio!)} onStop={stopPlayback} />}
                 </div>
             )}

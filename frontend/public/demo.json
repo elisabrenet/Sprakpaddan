@@ -673,7 +673,7 @@
       {
         "id": 50,
         "difficulty": 1,
-        "image": "/wordgame/ring.svg",
+        "image": "/img/ordspel1.png#5",
         "question": "Vilket ord passar till bilden?",
         "choices": [
           {
@@ -693,7 +693,7 @@
       {
         "id": 51,
         "difficulty": 1,
-        "image": "/wordgame/fox.svg",
+        "image": "/img/ordspel1.png#4",
         "question": "Vilket ord passar till bilden?",
         "choices": [
           {
@@ -713,7 +713,7 @@
       {
         "id": 52,
         "difficulty": 1,
-        "image": "/wordgame/bed.svg",
+        "image": "/img/ordspel1.png#3",
         "question": "Vilket ord passar till bilden?",
         "choices": [
           {
@@ -733,7 +733,7 @@
       {
         "id": 53,
         "difficulty": 1,
-        "image": "/wordgame/star.svg",
+        "image": "/img/ordspel1.png#2",
         "question": "Vilket ord passar till bilden?",
         "choices": [
           {
@@ -753,7 +753,7 @@
       {
         "id": 54,
         "difficulty": 1,
-        "image": "/wordgame/chicken.svg",
+        "image": "/img/ordspel1.png#1",
         "question": "Vilket ord passar till bilden?",
         "choices": [
           {
@@ -773,7 +773,7 @@
       {
         "id": 55,
         "difficulty": 1,
-        "image": "/wordgame/heart.svg",
+        "image": "/img/ordspel1.png#6",
         "question": "Vilket ord passar till bilden?",
         "choices": [
           {
@@ -787,6 +787,226 @@
           {
             "id": 18,
             "text": "Hjärta"
+          }
+        ]
+      },
+      {
+        "id": 77,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#7",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 37,
+            "text": "Bil"
+          },
+          {
+            "id": 38,
+            "text": "Cykel"
+          },
+          {
+            "id": 39,
+            "text": "Buss"
+          }
+        ]
+      },
+      {
+        "id": 78,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#8",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 40,
+            "text": "Björn"
+          },
+          {
+            "id": 41,
+            "text": "Räv"
+          },
+          {
+            "id": 42,
+            "text": "Hare"
+          }
+        ]
+      },
+      {
+        "id": 79,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#9",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 43,
+            "text": "Pennor"
+          },
+          {
+            "id": 44,
+            "text": "Bord"
+          },
+          {
+            "id": 45,
+            "text": "Böcker"
+          }
+        ]
+      },
+      {
+        "id": 80,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#10",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 46,
+            "text": "Sjö"
+          },
+          {
+            "id": 47,
+            "text": "Skog"
+          },
+          {
+            "id": 48,
+            "text": "Berg"
+          }
+        ]
+      },
+      {
+        "id": 81,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#11",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 49,
+            "text": "Katt"
+          },
+          {
+            "id": 50,
+            "text": "Hund"
+          },
+          {
+            "id": 51,
+            "text": "Räv"
+          }
+        ]
+      },
+      {
+        "id": 82,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#12",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 52,
+            "text": "Hare"
+          },
+          {
+            "id": 53,
+            "text": "Katt"
+          },
+          {
+            "id": 54,
+            "text": "Mus"
+          }
+        ]
+      },
+      {
+        "id": 83,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#13",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 55,
+            "text": "Bord"
+          },
+          {
+            "id": 56,
+            "text": "Säng"
+          },
+          {
+            "id": 57,
+            "text": "Stol"
+          }
+        ]
+      },
+      {
+        "id": 84,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#14",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 58,
+            "text": "Mus"
+          },
+          {
+            "id": 59,
+            "text": "Hare"
+          },
+          {
+            "id": 60,
+            "text": "Räv"
+          }
+        ]
+      },
+      {
+        "id": 85,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#15",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 61,
+            "text": "Tröja"
+          },
+          {
+            "id": 62,
+            "text": "Byxor"
+          },
+          {
+            "id": 63,
+            "text": "Kjol"
+          }
+        ]
+      },
+      {
+        "id": 86,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#16",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 64,
+            "text": "Kruka"
+          },
+          {
+            "id": 65,
+            "text": "Glas"
+          },
+          {
+            "id": 66,
+            "text": "Skål"
+          }
+        ]
+      },
+      {
+        "id": 87,
+        "difficulty": 1,
+        "image": "/img/ordspel1.png#17",
+        "question": "Vilket ord passar till bilden?",
+        "choices": [
+          {
+            "id": 67,
+            "text": "Bulle"
+          },
+          {
+            "id": 68,
+            "text": "Tårta"
+          },
+          {
+            "id": 69,
+            "text": "Glass"
           }
         ]
       }
@@ -1104,6 +1324,17 @@
     "73": 98,
     "74": 101,
     "75": 103,
-    "76": 106
+    "76": 106,
+    "77": 38,
+    "78": 40,
+    "79": 45,
+    "80": 47,
+    "81": 49,
+    "82": 54,
+    "83": 55,
+    "84": 59,
+    "85": 63,
+    "86": 64,
+    "87": 68
   }
 }

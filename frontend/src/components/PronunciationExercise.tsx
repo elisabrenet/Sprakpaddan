@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import ListenButton from './ListenButton'
+import LocalRecording from './LocalRecording'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
-import wordAudio from '../data/wordAudio.json'
+import SentenceWords from './SentenceWords'
 import { fetchExercise, publicAsset } from '../demo'
-import { findWordAudio, splitSentence } from '../utils/sentenceWords'
 import { shuffle } from '../utils/shuffle'
 
 type Exercise = {
@@ -31,6 +31,9 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     const [savingCompletion, setSavingCompletion] = useState(false)
     const [error, setError] = useState('')
     const audioRef = useRef<HTMLAudioElement>(null)
+    const recordingAudioRef = useRef<HTMLAudioElement>(null)
+    const [recordingActive, setRecordingActive] = useState(false)
+    const [hasRecording, setHasRecording] = useState(false)
     const playback = useRef<{ key: string; sentence: boolean } | null>(null)
     const completion = useRef<{ key: string; requestId: string; saved: boolean } | null>(null)
     const savingRef = useRef(false)
@@ -147,8 +150,9 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
 
     async function playAudio(path: string, sentence = false) {
         const audio = audioRef.current
-        if (!audio) return
+        if (!audio || recordingActive) return
 
+        recordingAudioRef.current?.pause()
         setError('')
         audio.pause()
         playback.current = { key: exerciseKey, sentence }
@@ -211,6 +215,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         audioRef.current?.pause()
         setError('')
         if ((exerciseIndex + 1) % exercises.length === 0) setExercises(shuffle(exercises))
+        setHasRecording(false)
         setExerciseIndex((index) => index + 1)
     }
 
@@ -219,6 +224,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         completion.current = null
         audioRef.current?.pause()
         setExerciseIndex(0)
+        setHasRecording(false)
         setExercises([])
         setError('')
         setLoading(true)
@@ -231,6 +237,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         setSelectedCategory(null)
         setExercises([])
         setExerciseIndex(0)
+        setHasRecording(false)
         setError('')
         setLoading(false)
     }
@@ -244,7 +251,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                     <div className="sound-selection-header">
                         <svg className="sound-selection-mascot" viewBox="45 113 917 851"
                             aria-hidden="true" focusable="false">
-                            <image href={publicAsset('/img/frogspeech1.png')} width="1024" height="1024" />
+                            <image href={publicAsset('/img/speechnobubble.png')} width="1024" height="1024" />
                         </svg>
                         <h2>Välj ljud</h2>
                     </div>
@@ -285,57 +292,59 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     return (
         <>
             <nav className="pronunciation-navigation" aria-label="Övningsnavigation">
-                <button type="button" className="exercise-button sound-return-button"
+                <button type="button" className="exercise-button home-return-button"
+                    aria-label="Tillbaka till ljudval" title="Tillbaka till ljudval"
                     onClick={returnToCategories} disabled={savingCompletion}>
-                    Tillbaka till ljudval
+                    <span className="sound-return-icon" aria-hidden="true" />
                 </button>
                 <HomeReturnButton onClick={onReturnToStart} disabled={savingCompletion} />
             </nav>
             <ExerciseHeading title="Uttalsträning" categoryName={selectedCategory.name} />
-            <section className="pronunciation-card pronunciation-exercise-card" aria-label={`Övning: ${selectedCategory.name}`}>
-                {loading ? (
-                    <p role="status">Hämtar övningar…</p>
-                ) : !exercise ? (
-                    <p role="status">
-                        {error || 'Det finns inga övningar i den här kategorin ännu.'}
-                    </p>
-                ) : (
-                    <>
-                        <p className="pronunciation-instruction">
-                            Lyssna på meningen. Prova sedan att säga den själv.
+            <div className="pronunciation-exercise-layout">
+                <section className="pronunciation-card pronunciation-exercise-card" aria-label={`Övning: ${selectedCategory.name}`}>
+                    {loading ? (
+                        <p role="status">Hämtar övningar…</p>
+                    ) : !exercise ? (
+                        <p role="status">
+                            {error || 'Det finns inga övningar i den här kategorin ännu.'}
                         </p>
-                        <div className="sentence-with-audio">
-                        <h3>{splitSentence(exercise.text).map((part, index) => {
-                            const path = findWordAudio(part, wordAudio)
-                            return path ? (
-                                <button key={index} type="button" className="pronunciation-word"
-                                    aria-label={`Lyssna på ordet ${part}`} title={`Lyssna på ${part}`}
-                                    onClick={() => void playAudio(path)}>{part}</button>
-                            ) : <span key={index}>{part}</span>
-                        })}</h3>
-                        <ListenButton onClick={playSentence} onStop={stopPlayback} disabled={!exercise.audio} />
-                        </div>
-                        {!exercise.audio && <p>Den här meningen saknar ljud just nu.</p>}
+                    ) : (
+                        <>
+                            <p className="pronunciation-instruction">
+                                Lyssna på meningen och spela in dig själv!
+                            </p>
+                            <div className="sentence-with-audio">
+                            <h3><SentenceWords text={exercise.text} disabled={recordingActive}
+                                    onPlay={(path) => void playAudio(path)} /></h3>
+                            <ListenButton onClick={playSentence} onStop={stopPlayback} disabled={!exercise.audio || recordingActive} />
+                            </div>
+                            {!exercise.audio && <p>Den här meningen saknar ljud just nu.</p>}
 
-                        <audio
-                            ref={audioRef}
-                            src={exercise.audio ? publicAsset(exercise.audio) : undefined}
-                            preload="none"
-                            onEnded={() => void saveAfterPlayback()}
-                            onError={() => setError('Ljudfilen kunde inte laddas.')}
-                        />
+                            <audio
+                                ref={audioRef}
+                                src={exercise.audio ? publicAsset(exercise.audio) : undefined}
+                                preload="none"
+                                onEnded={() => void saveAfterPlayback()}
+                                onError={() => setError('Ljudfilen kunde inte laddas.')}
+                            />
 
-                        <button type="button" className="exercise-button next-sentence-button"
-                            onClick={nextSentence} disabled={savingCompletion}>
-                            Nästa mening
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path fill="currentColor" d="M13 3h3v3h3v3h3v6h-3v3h-3v3h-3v-6H2V9h11V3Z" />
-                            </svg>
-                        </button>
-                        {error && <p role="status">{error}</p>}
-                    </>
+                            <LocalRecording key={exerciseKey} audioRef={recordingAudioRef}
+                                onStopExample={stopPlayback} onRecordingChange={setRecordingActive}
+                                onClipChange={setHasRecording} />
+                            {error && <p role="status">{error}</p>}
+                        </>
+                    )}
+                </section>
+                {!loading && exercise && hasRecording && (
+                    <button type="button" className="exercise-button next-sentence-button"
+                        onClick={nextSentence} disabled={savingCompletion || recordingActive}>
+                        Nästa mening
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M13 3h3v3h3v3h3v6h-3v3h-3v3h-3v-6H2V9h11V3Z" />
+                        </svg>
+                    </button>
                 )}
-            </section>
+            </div>
         </>
     )
 }

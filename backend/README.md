@@ -25,7 +25,7 @@ och sessioner.
 vuxenkontot. `db/progress.sql` innehåller registrerade övningstillfällen.
 `db/training.sql` innehåller ljudurval per profil. `db/reading.sql` och
 `db/seed-reading.sql` lägger till läsfrågor, svar och försök. `db/wordgame.sql` och
-`db/seed-wordgame.sql` lägger till sex bildfrågor och deras svar. Alla sex kommandon kan köras
+`db/seed-wordgame.sql` lägger till 17 bildfrågor och deras svar. Installationskommandona kan köras
 igen utan att befintliga data tas bort.
 
 ## Start och test
