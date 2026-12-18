@@ -16,7 +16,7 @@ I demon kan du prova alla tre övningstyper utan konto. Barnprofiler, inställni
 
 ## Funktioner
 
-- **Uttalsträning.** Välj ett ljud eller läget Blandat. Lyssna på hela meningar eller på ord med eget ljud. Du kan spela in dig själv och lyssna på klippet i webbläsaren.
+- **Uttalsträning.** Välj ett ljud eller läget Blandat. Lyssna på hela meningar eller på individuella ord. Du kan spela in dig själv och lyssna på klippet i webbläsaren.
 - **Lästräning.** Välj längd på omgången, läs eller lyssna på en text och svara på en fråga. Lästräningen har två nivåer.
 - **Ordspel.** Välj ordet som passar bilden. Ett rätt svar ger 100 poäng och varje fel kostar ett av fyra liv. Samma poäng- och livsystem används i lästräningen.
 - **Föräldravyn.** Skapa profiler, välj träningsljud och läsnivå och se de senaste registrerade övningarna.
@@ -52,13 +52,13 @@ Lösenord skyddas med scrypt och ett eget salt. Sessionscookien använder `HttpO
 
 ![Startsidan med tre grodor och val för uttalsträning, lästräning och ordspel](docs/screenshots/startsida.png)
 
-### Uttalsträning på mobil
+### Uttalsträning på dator
 
-![Uttalsträning på mobil med text, ljudknappar och mikrofon](docs/screenshots/uttalstraning-mobil.png)
+![Uttalsträning på dator med ljudkategori, mening och mikrofon](docs/screenshots/uttalstraning-desktop.png)
 
-### Ordspel
+### Ordspel på mobil
 
-![Ordspelet med en stjärna, tre svarsalternativ och fyra hjärtan](docs/screenshots/ordspel.png)
+![Ordspelet på mobil med en stjärna, tre svarsalternativ och fyra hjärtan](docs/screenshots/ordspel-mobil.png)
 
 ### Övningslogg i föräldravyn
 
@@ -156,4 +156,4 @@ Backendtesterna behöver PostgreSQL och en användare med rätt att skapa tillf�
 
 ## Författare
 
-[Elisa Brenet Donoso](https://github.com/elisabrenet) – examensarbete i frontendutveckling, FEU25VT
+[Elisa Brenet](https://github.com/elisabrenet) – examensarbete i frontendutveckling, FEU25VT
