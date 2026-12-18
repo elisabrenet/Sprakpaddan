@@ -1,3 +1,5 @@
+import { messages } from './i18n'
+
 export const isDemo = import.meta.env.MODE === 'demo' || import.meta.env.VITE_DEMO === 'true'
 
 export function publicAsset(path: string) {
@@ -15,7 +17,7 @@ export async function fetchExercise(path: string, init?: RequestInit) {
     if (!isDemo) return fetch(path, init)
 
     demoData ??= fetch(publicAsset('demo.json')).then(response => {
-        if (!response.ok) throw new Error('Demoövningarna kunde inte laddas.')
+        if (!response.ok) throw new Error('Failed to load demo exercises')
         return response.json()
     })
 
@@ -32,5 +34,5 @@ export async function fetchExercise(path: string, init?: RequestInit) {
     }
 
     if (Object.hasOwn(routes, path)) return Response.json(routes[path])
-    return Response.json({ error: 'Övningen hittades inte.' }, { status: 404 })
+    return Response.json({ error: messages.sv.feedback.exerciseNotFound }, { status: 404 })
 }

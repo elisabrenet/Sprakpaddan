@@ -2,19 +2,21 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import ChildProfiles from './ChildProfiles'
 import ParentPanelGate from './ParentPanelGate'
-import type { SelectedChild } from './profileTypes'
+import type { ChildProfile } from './profileTypes'
+import { useTranslations, apiFeedback, type FeedbackState } from '../i18n'
 
 type ParentUser = { id: number; email: string }
 type AuthResponse = { user: ParentUser | null; error?: string }
 
 type ParentAccountProps = {
-    onSelectProfile: (profile: SelectedChild) => void
+    onSelectProfile: (profile: ChildProfile) => void
     onSessionEnded: () => void
     onAuthenticated: () => void
     onProfileDeleted: (id: number) => void
 }
 
 function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onProfileDeleted }: ParentAccountProps) {
+    const { buttons, account, feedback } = useTranslations()
     const [user, setUser] = useState<ParentUser | null>(null)
     const [loading, setLoading] = useState(true)
     const [retry, setRetry] = useState(0)
@@ -23,7 +25,7 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
     const [password, setPassword] = useState('')
     const [confirmation, setConfirmation] = useState('')
     const [busy, setBusy] = useState(false)
-    const [error, setError] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
 
     const sessionEnded = useCallback(() => {
         setUser(null)
@@ -47,7 +49,7 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
                 }
             } catch {
                 if (!controller.signal.aborted) {
-                    setError('Kontotjänsten kunde inte nås. Försök igen.')
+                    setError('accountUnavailable')
                 }
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
@@ -62,7 +64,7 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
         event.preventDefault()
         setError('')
         if (registering && password !== confirmation) {
-            setError('Lösenorden stämmer inte överens.')
+            setError('passwordMismatch')
             return
         }
         setBusy(true)
@@ -74,13 +76,13 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
             })
             const data: AuthResponse = await response.json()
             if (!response.ok) {
-                setError(data.error ?? 'Inloggningen misslyckades.')
+                setError(apiFeedback(data.error, registering ? 'registerFailed' : 'loginFailed'))
                 return
             }
             setUser(data.user)
             if (!registering && data.user) onAuthenticated()
         } catch {
-            setError('Kontotjänsten kunde inte nås. Försök igen.')
+            setError('accountUnavailable')
         } finally {
             setPassword('')
             setConfirmation('')
@@ -96,13 +98,13 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
             if (!response.ok) throw new Error()
             sessionEnded()
         } catch {
-            setError('Du kunde inte loggas ut. Försök igen.')
+            setError('logoutFailed')
         } finally {
             setBusy(false)
         }
     }
 
-    if (loading) return <p role="status">Hämtar konto…</p>
+    if (loading) return <p role="status">{account.loading}</p>
 
     if (user) {
         return (
@@ -116,22 +118,22 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
 
     return (
         <section className="account-card">
-            <h2>{registering ? 'Skapa vuxenkonto' : 'Logga in'}</h2>
+            <h2>{registering ? account.createParent : buttons.signIn}</h2>
             <form className="account-form" onSubmit={submit}>
                 <label>
-                    E-postadress
+                    {account.email}
                     <input type="email" name="email" autoComplete="username" required
                         maxLength={254} value={email} disabled={busy}
                         onChange={(event) => setEmail(event.target.value)} />
                 </label>
                 <div className="password-field">
                     <div className="password-label">
-                        <label htmlFor="account-password">Lösenord</label>
+                        <label htmlFor="account-password">{account.password}</label>
                         <span className="password-help">
                             <button type="button" className="password-help-icon"
-                                aria-label="Information om lösenord" aria-describedby="password-hint">!</button>
+                                aria-label={buttons.passwordInfo} aria-describedby="password-hint">!</button>
                             <span id="password-hint" className="password-tooltip" role="tooltip">
-                                Använd minst åtta tecken.
+                                {account.passwordHint}
                             </span>
                         </span>
                     </div>
@@ -142,14 +144,14 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
                 </div>
                 {registering && (
                     <label>
-                        Upprepa lösenordet
+                        {account.repeatPassword}
                         <input type="password" name="confirmation" autoComplete="new-password" required
                             minLength={8} maxLength={128} value={confirmation} disabled={busy}
                             onChange={(event) => setConfirmation(event.target.value)} />
                     </label>
                 )}
                 <button type="submit" className="exercise-button" disabled={busy}>
-                    {busy ? 'Vänta…' : registering ? 'Skapa konto' : 'Logga in'}
+                    {busy ? buttons.wait : registering ? buttons.createAccount : buttons.signIn}
                 </button>
             </form>
             <button type="button" className="account-mode-button" disabled={busy} onClick={() => {
@@ -158,16 +160,16 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
                 setConfirmation('')
                 setError('')
             }}>
-                {registering ? 'Har du redan ett konto? Logga in' : 'Har du inget konto? Skapa konto'}
+                {registering ? buttons.switchToSignIn : buttons.switchToRegistration}
             </button>
             {error && (
                 <div>
-                    <p role="alert">{error}</p>
+                    <p role="alert">{feedback[error]}</p>
                     <button type="button" className="account-mode-button" disabled={busy} onClick={() => {
                         setError('')
                         setLoading(true)
                         setRetry((value) => value + 1)
-                    }}>Försök igen</button>
+                    }}>{buttons.retry}</button>
                 </div>
             )}
         </section>

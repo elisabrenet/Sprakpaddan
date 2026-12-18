@@ -1,5 +1,6 @@
 import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useState } from 'react'
+import { useTranslations, type FeedbackState } from '../i18n'
 
 type Props = {
     childId: number
@@ -9,12 +10,13 @@ type Props = {
 }
 
 function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingChange }: Props) {
+    const { buttons, feedback, readingLevel } = useTranslations()
     const panelFetch = useParentPanelFetch()
     const [difficulty, setDifficulty] = useState(1)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
-    const [error, setError] = useState('')
-    const [message, setMessage] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
+    const [message, setMessage] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
 
     useEffect(() => {
@@ -27,7 +29,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
                 const data: { difficulty: number } = await response.json()
                 if (!controller.signal.aborted) setDifficulty(data.difficulty)
             } catch {
-                if (!controller.signal.aborted) setError('Läsnivån kunde inte hämtas.')
+                if (!controller.signal.aborted) setError('readingLevelLoad')
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
@@ -48,9 +50,9 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
             })
             if (response.status === 401) { onSessionExpired(); return }
             if (!response.ok) throw new Error()
-            setMessage('Läsnivån har sparats.')
+            setMessage('readingLevelSaved')
         } catch {
-            setError('Läsnivån kunde inte sparas. Försök igen.')
+            setError('readingLevelSave')
         } finally {
             setSaving(false)
             onSavingChange(false)
@@ -59,36 +61,36 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
 
     return (
         <div className="training-settings" id={`reading-level-${childId}`}>
-            <h3>Läsnivå för {nickname}</h3>
-            {loading ? <p role="status">Hämtar läsnivå…</p> : (
+            <h3>{readingLevel.title.replace('{name}', () => nickname)}</h3>
+            {loading ? <p role="status">{readingLevel.loading}</p> : (
                 <>
-                    {error && !message && <p role="alert">{error}</p>}
-                    {error.startsWith('Läsnivån kunde inte hämtas') ? (
+                    {error && !message && <p role="alert">{feedback[error]}</p>}
+                    {error === 'readingLevelLoad' ? (
                         <button className="exercise-button" type="button" onClick={() => {
                             setError(''); setLoading(true); setRetry((value) => value + 1)
-                        }}>Försök igen</button>
+                        }}>{buttons.retry}</button>
                     ) : (
                         <form className="training-settings-form" onSubmit={(event) => { event.preventDefault(); save() }}>
                             <fieldset disabled={saving}>
-                                <legend>Välj svårighetsgrad för lästräningen</legend>
+                                <legend>{readingLevel.choose}</legend>
                                 {[1, 2].map((level) => (
                                     <label key={level} className="training-option">
                                         <input type="radio" name={`reading-level-${childId}`} value={level}
                                             checked={difficulty === level} onChange={() => {
                                                 setDifficulty(level); setError(''); setMessage('')
                                             }} />
-                                        {level === 1 ? 'Nivå 1 – en kort mening' : 'Nivå 2 – två–tre meningar'}
+                                        {level === 1 ? readingLevel.levelOne : readingLevel.levelTwo}
                                     </label>
                                 ))}
                             </fieldset>
-                            <p>Valet gäller lästräningen. Båda nivåerna har tre svarsalternativ och följer de valda träningsljuden.</p>
-                            <p>Nivå 2 har längre texter med ljudstöd.</p>
+                            <p>{readingLevel.info}</p>
+                            <p>{readingLevel.audio}</p>
                             <div className="child-profile-actions parent-account-actions">
                                 <button type="submit" className="exercise-button" disabled={saving}>
-                                    {saving ? 'Sparar…' : 'Spara läsnivå'}
+                                    {saving ? buttons.saving : buttons.saveReadingLevel}
                                 </button>
                                 {message && (
-                                    <span role="status" aria-label={message}>
+                                    <span role="status" aria-label={feedback[message]}>
                                         <svg className="answer-icon answer-icon-correct" viewBox="0 0 24 24"
                                             fill="none" stroke="currentColor" strokeWidth="3"
                                             strokeLinecap="round" aria-hidden="true">

@@ -1,6 +1,7 @@
 import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useTranslations, apiFeedback, soundSymbol, type FeedbackState } from '../i18n'
 
 type Category = { id: number; code: string; name: string }
 type TrainingSettings = { allCategories: boolean; categoryCodes: string[]; categories: Category[] }
@@ -12,16 +13,17 @@ type ChildTrainingSettingsProps = {
 }
 
 function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingChange }: ChildTrainingSettingsProps) {
+    const { buttons, feedback, pronunciationCategories, training } = useTranslations()
     const panelFetch = useParentPanelFetch()
     const [categories, setCategories] = useState<Category[]>([])
     const [allCategories, setAllCategories] = useState(true)
     const [selected, setSelected] = useState<string[]>([])
     const [loading, setLoading] = useState(true)
-    const [loadError, setLoadError] = useState('')
+    const [loadError, setLoadError] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
     const [saving, setSaving] = useState(false)
-    const [error, setError] = useState('')
-    const [message, setMessage] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
+    const [message, setMessage] = useState<FeedbackState>('')
 
     useEffect(() => {
         const controller = new AbortController()
@@ -42,7 +44,7 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
                     setSelected(data.categoryCodes)
                 }
             } catch {
-                if (!controller.signal.aborted) setLoadError('Träningsvalen kunde inte hämtas.')
+                if (!controller.signal.aborted) setLoadError('trainingLoad')
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
@@ -73,14 +75,14 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
             }
             const data: TrainingSettings & { error?: string } = await response.json()
             if (!response.ok) {
-                setError(data.error ?? 'Träningsvalen kunde inte sparas.')
+                setError(apiFeedback(data.error, 'trainingSave'))
                 return
             }
             setAllCategories(data.allCategories)
             setSelected(data.categoryCodes)
-            setMessage('Träningsvalen har sparats.')
+            setMessage('trainingSaved')
         } catch {
-            setError('Träningsvalen kunde inte sparas. Försök igen.')
+            setError('trainingSaveRetry')
         } finally {
             setSaving(false)
             onSavingChange(false)
@@ -89,35 +91,35 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
 
     return (
         <div className="training-settings" id={`child-training-${childId}`}>
-            <h3>Träningsljud för {nickname}</h3>
-            {loading ? <p role="status">Hämtar träningsval…</p> : loadError ? (
+            <h3>{training.title.replace('{name}', () => nickname)}</h3>
+            {loading ? <p role="status">{training.loading}</p> : loadError ? (
                 <>
-                    <p role="alert">{loadError}</p>
+                    <p role="alert">{feedback[loadError]}</p>
                     <button type="button" className="exercise-button" onClick={() => {
                         setLoadError('')
                         setLoading(true)
                         setRetry((value) => value + 1)
-                    }}>Försök igen</button>
+                    }}>{buttons.retry}</button>
                 </>
             ) : (
                 <form className="training-settings-form" onSubmit={saveSettings}>
-                    <p>I Blandat ingår meningar från de valda kategorierna.</p>
+                    <p>{training.mixedInfo}</p>
                     <fieldset disabled={saving}>
-                        <legend>Välj vilka ljud barnet ska träna</legend>
+                        <legend>{training.choose}</legend>
                         <label className="training-option">
                             <input type="radio" name="training-scope" checked={allCategories}
                                 onChange={() => { setAllCategories(true); clearFeedback() }} />
-                            Alla ljud
+                            {training.all}
                         </label>
                         <label className="training-option">
                             <input type="radio" name="training-scope" checked={!allCategories}
                                 onChange={() => { setAllCategories(false); clearFeedback() }} />
-                            Välj ljudkategorier
+                            {training.select}
                         </label>
                     </fieldset>
                     {!allCategories && (
                         <fieldset disabled={saving}>
-                            <legend>Ljudkategorier</legend>
+                            <legend>{training.categories}</legend>
                             <div className="training-checkboxes">
                                 {categories.map((category) => (
                                     <label key={category.id} className="training-option">
@@ -129,26 +131,26 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
                                                     : current.filter((code) => code !== category.code))
                                                 clearFeedback()
                                             }} />
-                                        {category.name}
+                                        {pronunciationCategories.soundName.replace('{symbol}', () => soundSymbol(category.name))}
                                     </label>
                                 ))}
                             </div>
                             <div className="child-profile-actions">
                                 <button type="button" className="account-mode-button"
                                     onClick={() => { setSelected(categories.map((category) => category.code)); clearFeedback() }}>
-                                    Markera alla
+                                    {buttons.selectAll}
                                 </button>
                                 <button type="button" className="account-mode-button"
-                                    onClick={() => { setSelected([]); clearFeedback() }}>Rensa val</button>
+                                    onClick={() => { setSelected([]); clearFeedback() }}>{buttons.clearSelection}</button>
                             </div>
                         </fieldset>
                     )}
-                    {!allCategories && selected.length === 0 && <p>Välj minst ett ljud.</p>}
+                    {!allCategories && selected.length === 0 && <p>{training.atLeastOne}</p>}
                     <button type="submit" className="exercise-button" disabled={saving || (!allCategories && selected.length === 0)}>
-                        {saving ? 'Sparar…' : 'Spara träningsval'}
+                        {saving ? buttons.saving : buttons.savePracticeSounds}
                     </button>
-                    {error && <p role="alert">{error}</p>}
-                    {message && <p role="status">{message}</p>}
+                    {error && <p role="alert">{feedback[error]}</p>}
+                    {message && <p role="status">{feedback[message]}</p>}
                 </form>
             )}
         </div>

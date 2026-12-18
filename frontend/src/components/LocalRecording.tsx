@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useTranslations, type FeedbackState } from '../i18n'
 
 type Props = {
     audioRef: RefObject<HTMLAudioElement | null>
@@ -21,12 +22,13 @@ function releaseCapture(capture: Capture) {
 }
 
 function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChange }: Props) {
+    const { buttons, feedback, recording: status } = useTranslations()
     const captureRef = useRef<Capture | null>(null)
     const clipRef = useRef('')
     const [phase, setPhase] = useState<'idle' | 'requesting' | 'recording' | 'finishing'>('idle')
     const [clipUrl, setClipUrl] = useState('')
     const [playing, setPlaying] = useState(false)
-    const [error, setError] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
 
     useEffect(() => {
         const audio = audioRef.current
@@ -62,7 +64,7 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
         if (captureRef.current) return
         setError('')
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            setError('Webbläsaren kan inte spela in ljud här.')
+            setError('recordingUnsupported')
             return
         }
 
@@ -87,12 +89,12 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
                 if (data.size > 0) chunks.push(data)
             }
             recorder.onerror = () => {
-                if (finishCapture(capture)) setError('Inspelningen avbröts. Försök igen.')
+                if (finishCapture(capture)) setError('recordingInterrupted')
             }
             recorder.onstop = () => {
                 if (!finishCapture(capture)) return
                 if (chunks.length === 0) {
-                    setError('Inget ljud spelades in. Försök igen.')
+                    setError('recordingEmpty')
                     return
                 }
                 const url = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || chunks[0].type }))
@@ -111,8 +113,8 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
         } catch (reason) {
             if (!finishCapture(capture)) return
             setError(reason instanceof DOMException && reason.name === 'NotAllowedError'
-                ? 'Tillåt mikrofonen i webbläsaren för att spela in.'
-                : 'Mikrofonen kunde inte startas. Kontrollera att den är ansluten och försök igen.')
+                ? 'microphonePermission'
+                : 'microphoneUnavailable')
         }
     }
 
@@ -130,14 +132,14 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
             await audio.play()
         } catch (reason) {
             if (!(reason instanceof DOMException && reason.name === 'AbortError')) {
-                setError('Inspelningen kunde inte spelas upp. Försök igen.')
+                setError('recordingPlayback')
             }
         }
     }
 
     const recording = phase === 'recording'
-    const recordLabel = recording ? 'Stoppa inspelning' : clipUrl ? 'Spela in igen' : 'Spela in mitt försök'
-    const playLabel = playing ? 'Stoppa mitt ljud' : 'Lyssna på mig själv'
+    const recordLabel = recording ? buttons.stopRecording : clipUrl ? buttons.recordAgain : buttons.recordAttempt
+    const playLabel = playing ? buttons.stopMyRecording : buttons.playMyRecording
 
     return (
         <div>
@@ -173,9 +175,9 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
                     </button>
                 )}
             </div>
-            <p role="status" className={phase === 'idle' ? 'visually-hidden' : 'recording-status'}>{phase === 'requesting' ? 'Väntar på mikrofonen…'
-                : phase === 'recording' ? 'Spelar in…' : phase === 'finishing' ? 'Förbereder inspelningen…' : ''}</p>
-            {error && <p role="alert">{error}</p>}
+            <p role="status" className={phase === 'idle' ? 'visually-hidden' : 'recording-status'}>{phase === 'requesting' ? status.requesting
+                : phase === 'recording' ? status.recording : phase === 'finishing' ? status.finishing : ''}</p>
+            {error && <p role="alert">{feedback[error]}</p>}
             <audio ref={audioRef} src={clipUrl || undefined} preload="none"
                 onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
         </div>

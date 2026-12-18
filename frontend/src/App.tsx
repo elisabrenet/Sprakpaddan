@@ -10,8 +10,8 @@ import ProfileAvatar from './components/ProfileAvatar'
 import HomeReturnButton from './components/HomeReturnButton'
 import ExerciseHeading from './components/ExerciseHeading'
 import LanguagePicker from './components/LanguagePicker'
-import { messages, type Language } from './i18n'
-import type { SelectedChild } from './components/profileTypes'
+import { messages, TranslationContext, type Language } from './i18n'
+import type { ChildProfile } from './components/profileTypes'
 import { isDemo, publicAsset } from './demo'
 import './App.css'
 
@@ -25,15 +25,30 @@ const pageClasses = {
 
 function App() {
   const [language, setLanguage] = useState<Language>('sv')
+  return (
+    <TranslationContext.Provider value={messages[language]}>
+      <AppContent language={language} setLanguage={setLanguage} />
+    </TranslationContext.Provider>
+  )
+}
+
+function AppContent({ language, setLanguage }: {
+  language: Language
+  setLanguage: (language: Language) => void
+}) {
   const t = messages[language]
   const [selectedExercise, setSelectedExercise] = useState<keyof typeof pageClasses | null>(null)
-  const [selectedChild, setSelectedChild] = useState<SelectedChild | null>(null)
+  const [selectedChild, setSelectedChild] = useState<ChildProfile | null>(null)
   const [signedIn, setSignedIn] = useState(false)
   const clearSelectedChild = useCallback(() => setSelectedChild(null), [])
   const sessionEnded = useCallback(() => {
     setSignedIn(false)
     setSelectedChild(null)
   }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
 
   useEffect(() => {
     if (isDemo || selectedExercise !== null) return
@@ -64,7 +79,7 @@ function App() {
             <HomeReturnButton onClick={() => setSelectedExercise(null)} />
           )}
 
-          {selectedExercise === 'Förälder' && <ExerciseHeading title="Inställningar" />}
+          {selectedExercise === 'Förälder' && <ExerciseHeading title={t.home.settings} />}
 
           {selectedExercise === 'Välj profil' && (
             <ChildProfilePicker onReturnToStart={() => setSelectedExercise(null)}
@@ -107,21 +122,21 @@ function App() {
           <div className="start-page-actions">
             {signedIn && selectedChild && (
               <div className="active-child home-active-child">
-                <p><ProfileAvatar code={selectedChild.avatar} label={selectedChild.avatarName} />{' '}
-                  Tränar som <strong>{selectedChild.nickname}</strong></p>
+                <p><ProfileAvatar code={selectedChild.avatar} label={t.avatars[selectedChild.avatar as keyof typeof t.avatars] ?? t.avatars.frog} />{' '}
+                  {t.home.trainingAs} <strong>{selectedChild.nickname}</strong></p>
                 <button type="button" className="account-mode-button"
-                  onClick={() => setSelectedExercise('Välj profil')}>Byt profil</button>
+                  onClick={() => setSelectedExercise('Välj profil')}>{t.buttons.switchProfile}</button>
               </div>
             )}
             {signedIn && !selectedChild && (
               <button type="button" className="exercise-button profile-retro-button"
-                onClick={() => setSelectedExercise('Välj profil')}>Välj profil</button>
+                onClick={() => setSelectedExercise('Välj profil')}>{t.buttons.chooseProfile}</button>
             )}
             {!isDemo && (signedIn ? (
               <ParentSettingsButton onClick={() => setSelectedExercise('Förälder')} />
             ) : (
               <button type="button" className="exercise-button parent-retro-button"
-                onClick={() => setSelectedExercise('Förälder')}>Logga in</button>
+                onClick={() => setSelectedExercise('Förälder')}>{t.buttons.signIn}</button>
             ))}
           </div>
         </header>
@@ -133,11 +148,11 @@ function App() {
         </h1>
         <nav className="home-activities" aria-label={t.home.chooseExercise}>
           <ExerciseCard title={t.home.pronunciation} image={publicAsset('/img/frogspeech1.png')} imageViewBox="45 113 917 851"
-            imageLabel="En padda som pratar" onSelect={() => setSelectedExercise('Uttalsträning')} />
+            imageLabel={t.home.speakingFrog} onSelect={() => setSelectedExercise('Uttalsträning')} />
           <ExerciseCard title={t.home.reading} image={publicAsset('/img/morepastel2.png')} imageViewBox="89 65 898 899"
-            imageLabel="En groda som läser en bok" onSelect={() => setSelectedExercise('Lästräning')} />
+            imageLabel={t.home.readingFrog} onSelect={() => setSelectedExercise('Lästräning')} />
           <ExerciseCard title={t.home.wordGame} image={publicAsset('/img/pastelfrog3.png')} imageViewBox="56 68 837 911"
-            imageLabel="En groda som visar ett bildkort" onSelect={() => setSelectedExercise('Ordspel')} />
+            imageLabel={t.home.cardFrog} onSelect={() => setSelectedExercise('Ordspel')} />
         </nav>
       </div>
       <div className="home-floor" aria-hidden="true" />

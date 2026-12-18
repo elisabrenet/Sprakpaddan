@@ -1,5 +1,6 @@
 import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useState } from 'react'
+import { useTranslations, type FeedbackState } from '../i18n'
 
 type Progress = {
     total: number
@@ -13,13 +14,13 @@ type ChildProgressProps = {
     onSessionExpired: () => void
 }
 
-const dateFormat = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
-
 function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressProps) {
+    const { buttons, feedback, locale, progress: ui } = useTranslations()
+    const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' })
     const panelFetch = useParentPanelFetch()
     const [progress, setProgress] = useState<Progress | null>(null)
     const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
 
     useEffect(() => {
@@ -37,7 +38,7 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
                 const data: Progress = await response.json()
                 if (!controller.signal.aborted) setProgress(data)
             } catch {
-                if (!controller.signal.aborted) setError('Framstegen kunde inte hämtas.')
+                if (!controller.signal.aborted) setError('progressLoad')
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
@@ -48,36 +49,36 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
 
     return (
         <div className="child-progress" id={`child-progress-${childId}`}>
-            <h3>Framsteg för {nickname}</h3>
-            {loading ? <p role="status">Hämtar framsteg…</p> : error ? (
+            <h3>{ui.title.replace('{name}', () => nickname)}</h3>
+            {loading ? <p role="status">{ui.loading}</p> : error ? (
                 <>
-                    <p role="alert">{error}</p>
+                    <p role="alert">{feedback[error]}</p>
                     <button type="button" className="exercise-button" onClick={() => {
                         setError('')
                         setLoading(true)
                         setRetry((value) => value + 1)
-                    }}>Försök igen</button>
+                    }}>{buttons.retry}</button>
                 </>
             ) : progress && (
                 <>
-                    <p>Här visas övade uttalsmeningar samt läsövningar och bildord som barnet har besvarat rätt.</p>
+                    <p>{ui.info}</p>
                     <dl className="progress-summary">
-                        <div><dt>Övningstillfällen</dt><dd>{progress.total}</dd></div>
-                        <div><dt>Olika övningar</dt><dd>{progress.uniqueExercises}</dd></div>
+                        <div><dt>{ui.total}</dt><dd>{progress.total}</dd></div>
+                        <div><dt>{ui.unique}</dt><dd>{progress.uniqueExercises}</dd></div>
                     </dl>
-                    {progress.total === 0 ? <p>Inga sparade övningar ännu.</p> : (
+                    {progress.total === 0 ? <p>{ui.empty}</p> : (
                         <>
-                            <h4>Senaste övningarna</h4>
+                            <h4>{ui.recent}</h4>
                             <ol className="progress-history">
                                 {progress.recent.map((completion) => (
                                     <li key={completion.id}>
-                                        <span>{completion.text}</span>{' '}
+                                        <span lang="sv">{completion.text}</span>{' '}
                                         <span className="progress-kind">
                                             {completion.exerciseType === 'reading'
-                                                ? `Lästräning – rätt efter ${completion.readingAttempts} försök`
+                                                ? (completion.readingAttempts === 1 ? ui.readingOne : ui.readingAttempts.replace('{count}', String(completion.readingAttempts)))
                                                 : completion.exerciseType === 'word_game'
-                                                ? `Ordspel – rätt efter ${completion.wordgameAttempts} försök`
-                                                : 'Uttalsträning – registrerad övning'}
+                                                ? (completion.wordgameAttempts === 1 ? ui.wordGameOne : ui.wordGameAttempts.replace('{count}', String(completion.wordgameAttempts)))
+                                                : ui.pronunciation}
                                         </span>
                                         <time dateTime={completion.completedAt}>
                                             {dateFormat.format(new Date(completion.completedAt))}

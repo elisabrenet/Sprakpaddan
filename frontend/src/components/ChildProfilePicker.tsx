@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react'
-import type { Avatar, ChildProfile, SelectedChild } from './profileTypes'
+import type { ChildProfile } from './profileTypes'
 import ParentSettingsButton from './ParentSettingsButton'
 import ProfileAvatar from './ProfileAvatar'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
+import { useTranslations, type FeedbackState } from '../i18n'
 
 type Props = {
-    onSelectProfile: (profile: SelectedChild) => void
+    onSelectProfile: (profile: ChildProfile) => void
     onParentPanel: () => void
     onReturnToStart: () => void
     onSessionExpired: () => void
 }
 
 function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, onSessionExpired }: Props) {
+    const { buttons, feedback, profiles: ui } = useTranslations()
     const [profiles, setProfiles] = useState<ChildProfile[]>([])
-    const [avatars, setAvatars] = useState<Avatar[]>([])
     const [loading, setLoading] = useState(true)
     const [signedOut, setSignedOut] = useState(false)
-    const [error, setError] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
 
     useEffect(() => {
@@ -30,13 +31,12 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
                     return
                 }
                 if (!response.ok) throw new Error()
-                const data: { profiles: ChildProfile[]; avatars: Avatar[] } = await response.json()
+                const data: { profiles: ChildProfile[] } = await response.json()
                 if (!controller.signal.aborted) {
                     setProfiles(data.profiles)
-                    setAvatars(data.avatars)
                 }
             } catch {
-                if (!controller.signal.aborted) setError('Profilerna kunde inte hämtas. Försök igen.')
+                if (!controller.signal.aborted) setError('pickerLoad')
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
@@ -48,42 +48,38 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
     return (
         <>
             <HomeReturnButton onClick={onReturnToStart} />
-            <ExerciseHeading title="Vem vill träna?" />
+            <ExerciseHeading title={ui.pick} />
             <div className="profile-picker-content">
-                {loading ? <p role="status">Hämtar profiler…</p> : error ? (
+                {loading ? <p role="status">{ui.pickerLoading}</p> : error ? (
                     <>
-                        <p role="alert">{error}</p>
+                        <p role="alert">{feedback[error]}</p>
                         <button type="button" className="exercise-button" onClick={() => {
                             setError(''); setLoading(true); setRetry((value) => value + 1)
-                        }}>Försök igen</button>
+                        }}>{buttons.retry}</button>
                     </>
                 ) : signedOut ? (
                     <>
-                        <p>Be en vuxen att logga in så kan du välja din profil.</p>
-                        <button type="button" className="exercise-button" onClick={onParentPanel}>Logga in</button>
+                        <p>{ui.askSignIn}</p>
+                        <button type="button" className="exercise-button" onClick={onParentPanel}>{buttons.signIn}</button>
                     </>
                 ) : profiles.length === 0 ? (
                     <>
-                        <p>Det finns inga barnprofiler ännu. Be en vuxen att lägga till en profil.</p>
+                        <p>{ui.askAdd}</p>
                         <ParentSettingsButton onClick={onParentPanel} />
                     </>
                 ) : (
                     <>
                         <ul className="profile-picker-list">
-                            {profiles.map((profile) => {
-                                const avatar = avatars.find((item) => item.code === profile.avatar)
-                                return (
-                                    <li key={profile.id}>
-                                        <button type="button" className="profile-picker-button"
-                                            aria-label={`Välj profil ${profile.nickname}`}
-                                            onClick={() => onSelectProfile({ ...profile,
-                                                avatarName: avatar?.name ?? 'Groda' })}>
-                                            <ProfileAvatar code={profile.avatar} className="profile-picker-avatar" />
-                                            <span>{profile.nickname}</span>
-                                        </button>
-                                    </li>
-                                )
-                            })}
+                            {profiles.map((profile) => (
+                                <li key={profile.id}>
+                                    <button type="button" className="profile-picker-button"
+                                        aria-label={buttons.selectNamedProfile.replace('{name}', () => profile.nickname)}
+                                        onClick={() => onSelectProfile(profile)}>
+                                        <ProfileAvatar code={profile.avatar} className="profile-picker-avatar" />
+                                        <span>{profile.nickname}</span>
+                                    </button>
+                                </li>
+                            ))}
                         </ul>
                     </>
                 )}

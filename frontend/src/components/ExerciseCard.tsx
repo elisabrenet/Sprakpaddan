@@ -9,8 +9,7 @@ type ExerciseCardProps = {
 function ExerciseCard({ title, image, imageViewBox, imageLabel, onSelect }: ExerciseCardProps) {
   return (
     <div className="home-activity">
-      <button type="button" className="exercise-button home-exercise-button"
-        aria-label={`Välj ${title.toLowerCase()}`} onClick={onSelect}>
+      <button type="button" className="exercise-button home-exercise-button" onClick={onSelect}>
         {title}
       </button>
       <svg className="home-mascot" viewBox={imageViewBox} role="img" aria-label={imageLabel} focusable="false">

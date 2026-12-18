@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ParentPanelContext } from './parentPanelContext'
+import { useTranslations, apiFeedback, type FeedbackState } from '../i18n'
 
 type Props = {
     children: ReactNode
     onSessionExpired: () => void
     onLogout: () => Promise<void>
     loggingOut: boolean
-    accountError: string
+    accountError: FeedbackState
 }
 
 function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, accountError }: Props) {
+    const { buttons, feedback, parentCode } = useTranslations()
     const [configured, setConfigured] = useState<boolean | null>(null)
     const [reset, setReset] = useState(false)
     const [token, setToken] = useState<string | null>(null)
@@ -18,7 +20,7 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
     const [confirmation, setConfirmation] = useState('')
     const [password, setPassword] = useState('')
     const [busy, setBusy] = useState(false)
-    const [error, setError] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
     const setup = configured === false || reset
 
@@ -32,7 +34,7 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
                 const data: { configured: boolean } = await response.json()
                 if (!controller.signal.aborted) setConfigured(data.configured)
             } catch {
-                if (!controller.signal.aborted) setError('Föräldrakoden kunde inte hämtas.')
+                if (!controller.signal.aborted) setError('parentCodeLoad')
             }
         }
         load()
@@ -55,7 +57,7 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
             const data = await response.clone().json().catch(() => null)
             if (data?.code === 'PARENT_LOCKED') {
                 setToken(null)
-                setError('Ange föräldrakoden igen för att fortsätta.')
+                setError('enterCodeAgain')
             }
         }
         return response
@@ -63,7 +65,7 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
 
     async function unlock() {
         setError('')
-        if (setup && code !== confirmation) { setError('Koderna stämmer inte överens.'); return }
+        if (setup && code !== confirmation) { setError('codeMismatch'); return }
         setBusy(true)
         try {
             const response = await fetch('/api/parent-panel/unlock', {
@@ -72,11 +74,11 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
             })
             if (response.status === 401) { onSessionExpired(); return }
             const data: { token: string; error?: string } = await response.json()
-            if (!response.ok) { setError(data.error ?? 'Föräldrakoden kunde inte kontrolleras.'); return }
+            if (!response.ok) { setError(apiFeedback(data.error, 'codeCheck')); return }
             setConfigured(true)
             setReset(false)
             setToken(data.token)
-        } catch { setError('Föräldrakoden kunde inte kontrolleras. Försök igen.') }
+        } catch { setError('codeCheckRetry') }
         finally { setCode(''); setConfirmation(''); setPassword(''); setBusy(false) }
     }
 
@@ -85,47 +87,47 @@ function ParentPanelGate({ children, onSessionExpired, onLogout, loggingOut, acc
         <section className="parent-code-card">
             {configured === null ? error ? (
                 <>
-                    <p role="alert">{error}</p>
-                    <button className="exercise-button" type="button" onClick={() => { setError(''); setRetry((value) => value + 1) }}>Försök igen</button>
+                    <p role="alert">{feedback[error]}</p>
+                    <button className="exercise-button" type="button" onClick={() => { setError(''); setRetry((value) => value + 1) }}>{buttons.retry}</button>
                 </>
-            ) : <p role="status">Hämtar föräldrainställningar…</p> : (
+            ) : <p role="status">{parentCode.loading}</p> : (
                 <>
-                    <h2 id="parent-code-title">{setup ? 'Välj föräldrakod' : 'Ange föräldrakod'}</h2>
+                    <h2 id="parent-code-title">{setup ? parentCode.choose : parentCode.enter}</h2>
                     <p id="parent-code-help" className="parent-code-help">
-                        {setup ? 'Välj minst fyra tecken, till exempel fyra siffror eller ett enkelt ord.' : 'Ange koden för att öppna inställningarna.'}
+                        {setup ? parentCode.chooseHelp : parentCode.enterHelp}
                     </p>
                     <form className="account-form" onSubmit={(event) => { event.preventDefault(); void unlock() }}>
                         <input type="password" aria-labelledby="parent-code-title" aria-describedby="parent-code-help"
                             autoComplete={setup ? 'new-password' : 'off'} required minLength={4} maxLength={64}
                             value={code} disabled={busy} onChange={(event) => setCode(event.target.value)} />
                         {setup && <>
-                            <label>Upprepa föräldrakoden
+                            <label>{parentCode.repeat}
                                 <input type="password" autoComplete="new-password" required minLength={4} maxLength={64}
                                     value={confirmation} disabled={busy} onChange={(event) => setConfirmation(event.target.value)} />
                             </label>
-                            {reset && <label>Vuxenkontots lösenord
+                            {reset && <label>{parentCode.password}
                                 <input type="password" autoComplete="current-password" required maxLength={128}
                                     value={password} disabled={busy} onChange={(event) => setPassword(event.target.value)} />
                             </label>}
                         </>}
                         <button className="exercise-button" type="submit" disabled={busy}>
-                            {busy ? 'Vänta…' : setup ? 'Spara föräldrakod' : 'Öppna inställningar'}
+                            {busy ? buttons.wait : setup ? buttons.saveParentCode : buttons.openSettings}
                         </button>
                     </form>
-                    {error && <p role="alert">{error}</p>}
+                    {error && <p role="alert">{feedback[error]}</p>}
                 </>
             )}
             <div className="parent-code-actions">
                 {configured && <button className="account-mode-button" type="button" disabled={busy}
                     onClick={() => { setReset(!reset); setCode(''); setConfirmation(''); setPassword(''); setError('') }}>
-                    {reset ? 'Tillbaka till kodinmatning' : 'Glömt föräldrakoden?'}
+                    {reset ? buttons.backToCodeEntry : buttons.forgotParentCode}
                 </button>}
                 <button type="button" className="account-mode-button" disabled={busy || loggingOut}
                     onClick={() => void onLogout()}>
-                    {loggingOut ? 'Loggar ut…' : 'Logga ut'}
+                    {loggingOut ? buttons.signingOut : buttons.signOut}
                 </button>
             </div>
-            {accountError && <p role="alert">{accountError}</p>}
+            {accountError && <p role="alert">{feedback[accountError]}</p>}
         </section>
     )
 }

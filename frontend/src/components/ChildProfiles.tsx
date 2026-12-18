@@ -1,4 +1,4 @@
-import type { Avatar, ChildProfile, SelectedChild } from './profileTypes'
+import type { Avatar, ChildProfile } from './profileTypes'
 import { useParentPanelFetch } from './parentPanelContext'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -6,38 +6,40 @@ import ChildProgress from './ChildProgress'
 import ChildTrainingSettings from './ChildTrainingSettings'
 import ReadingLevelSettings from './ReadingLevelSettings'
 import ProfileAvatar from './ProfileAvatar'
+import { useTranslations, apiFeedback, type FeedbackState } from '../i18n'
 
 type ProfilePanel = { profileId: number; view: 'progress' | 'training' | 'reading' }
 type ChildProfilesProps = {
-    onSelectProfile: (profile: SelectedChild) => void
+    onSelectProfile: (profile: ChildProfile) => void
     onSessionExpired: () => void
     parentEmail: string
     onLogout: () => void
     loggingOut: boolean
-    accountError: string
+    accountError: FeedbackState
     onProfileDeleted: (id: number) => void
 }
 
 function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogout, loggingOut, accountError, onProfileDeleted }: ChildProfilesProps) {
+    const { buttons, avatars: avatarNames, feedback, profiles: ui } = useTranslations()
     const panelFetch = useParentPanelFetch()
     const [profiles, setProfiles] = useState<ChildProfile[]>([])
     const [avatars, setAvatars] = useState<Avatar[]>([])
     const [loading, setLoading] = useState(true)
-    const [loadError, setLoadError] = useState('')
+    const [loadError, setLoadError] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
     const [editing, setEditing] = useState<number | null>(null)
     const [formOpen, setFormOpen] = useState(false)
     const [nickname, setNickname] = useState('')
     const [avatarCode, setAvatarCode] = useState('frog')
     const [saving, setSaving] = useState(false)
-    const [error, setError] = useState('')
-    const [message, setMessage] = useState('')
+    const [error, setError] = useState<FeedbackState>('')
+    const [message, setMessage] = useState<FeedbackState>('')
     const [panel, setPanel] = useState<ProfilePanel | null>(null)
     const [savingTraining, setSavingTraining] = useState(false)
     const [savingReading, setSavingReading] = useState(false)
     const [deleteTarget, setDeleteTarget] = useState<ChildProfile | null>(null)
     const [deleting, setDeleting] = useState(false)
-    const [deleteError, setDeleteError] = useState('')
+    const [deleteError, setDeleteError] = useState<FeedbackState>('')
     const busyWithProfile = saving || savingTraining || savingReading || deleting
     const deleteDialog = useRef<HTMLDialogElement>(null)
     const nicknameInput = useRef<HTMLInputElement>(null)
@@ -70,7 +72,7 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
                     setAvatars(data.avatars)
                 }
             } catch {
-                if (!controller.signal.aborted) setLoadError('Barnprofilerna kunde inte hämtas.')
+                if (!controller.signal.aborted) setLoadError('childProfilesLoad')
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
@@ -109,16 +111,16 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
             }
             const data: { profile: ChildProfile; error?: string } = await response.json()
             if (!response.ok) {
-                setError(data.error ?? 'Profilen kunde inte sparas.')
+                setError(apiFeedback(data.error, 'profileSave'))
                 return
             }
             setProfiles((current) => editing === null
                 ? [...current, data.profile]
                 : current.map((profile) => profile.id === editing ? data.profile : profile))
-            setMessage(editing === null ? 'Barnprofilen har skapats.' : 'Barnprofilen har uppdaterats.')
+            setMessage(editing === null ? 'profileCreated' : 'profileUpdated')
             resetForm()
         } catch {
-            setError('Profilen kunde inte sparas. Försök igen.')
+            setError('profileSaveRetry')
         } finally {
             setSaving(false)
         }
@@ -133,7 +135,7 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
             if (response.status === 401) { onSessionExpired(); return }
             if (!response.ok) {
                 const data = await response.json()
-                setDeleteError(data.error ?? 'Profilen kunde inte tas bort.')
+                setDeleteError(apiFeedback(data.error, 'profileDelete'))
                 return
             }
             setProfiles((current) => current.filter((profile) => profile.id !== deleteTarget.id))
@@ -143,7 +145,7 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
             setMessage('')
             deleteDialog.current?.close()
         } catch {
-            setDeleteError('Profilen kunde inte tas bort. Försök igen.')
+            setDeleteError('profileDeleteRetry')
         } finally {
             setDeleting(false)
         }
@@ -152,11 +154,11 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
     return (
         <>
             <section className="parent-account-card">
-                <h2>Ditt vuxenkonto</h2>
-                <p className="parent-account-email">Inloggad som {parentEmail}</p>
+                <h2>{ui.parentAccount}</h2>
+                <p className="parent-account-email">{ui.signedIn.replace('{email}', () => parentEmail)}</p>
                 <div className="child-profile-actions parent-account-actions">
                     <button type="button" className="exercise-button" onClick={onLogout} disabled={loggingOut || busyWithProfile}>
-                        {loggingOut ? 'Loggar ut…' : 'Logga ut'}
+                        {loggingOut ? buttons.signingOut : buttons.signOut}
                     </button>
                     <button ref={addProfileButton} type="button" className="exercise-button"
                         disabled={busyWithProfile || loggingOut || loading || Boolean(loadError)}
@@ -169,23 +171,23 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
                             resetForm()
                             setMessage('')
                             setFormOpen(true)
-                        }}>Lägg till barnprofil</button>
+                        }}>{buttons.addChildProfile}</button>
                 </div>
-                {accountError && <p role="alert">{accountError}</p>}
-                {message && <p role="status">{message}</p>}
+                {accountError && <p role="alert">{feedback[accountError]}</p>}
+                {message && <p role="status">{feedback[message]}</p>}
                 {formOpen && (
                     <div id="child-profile-form" className="child-profile-form" aria-labelledby="child-profile-form-title">
-                        <h3 id="child-profile-form-title">{editing === null ? 'Lägg till barnprofil' : 'Ändra barnprofil'}</h3>
+                        <h3 id="child-profile-form-title">{editing === null ? buttons.addChildProfile : ui.edit}</h3>
                         <form className="account-form" onSubmit={saveProfile}>
                             <label>
-                                Smeknamn
+                                {ui.nickname}
                                 <input ref={nicknameInput} name="nickname" autoComplete="off" required
                                     maxLength={30} value={nickname} disabled={saving} aria-describedby="nickname-hint"
                                     onChange={(event) => setNickname(event.target.value)} />
                             </label>
-                            <p id="nickname-hint">Det behöver inte vara barnets riktiga namn.</p>
+                            <p id="nickname-hint">{ui.nicknameHint}</p>
                             <fieldset className="avatar-picker" disabled={saving}>
-                                <legend>Välj avatar</legend>
+                                <legend>{ui.chooseAvatar}</legend>
                                 <div className="avatar-options">
                                     {avatars.map((avatar) => (
                                         <label key={avatar.code}
@@ -194,41 +196,41 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
                                                 checked={avatarCode === avatar.code}
                                                 onChange={() => setAvatarCode(avatar.code)} />
                                             <ProfileAvatar code={avatar.code} />
-                                            <span>{avatar.name}</span>
+                                            <span>{avatarNames[avatar.code as keyof typeof avatarNames] ?? avatar.name}</span>
                                         </label>
                                     ))}
                                 </div>
                             </fieldset>
                             <div className="child-profile-actions">
                                 <button type="submit" className="exercise-button" disabled={saving}>
-                                    {saving ? 'Sparar…' : editing === null ? 'Skapa barnprofil' : 'Spara ändringar'}
+                                    {saving ? buttons.saving : editing === null ? buttons.createChildProfile : buttons.saveChanges}
                                 </button>
                             </div>
                         </form>
-                        {error && <p role="alert">{error}</p>}
+                        {error && <p role="alert">{feedback[error]}</p>}
                     </div>
                 )}
             </section>
-            {loading ? <p role="status">Hämtar barnprofiler…</p> : loadError ? (
+            {loading ? <p role="status">{ui.loading}</p> : loadError ? (
                 <section className="parent-profiles-card">
-                    <p role="alert">{loadError}</p>
+                    <p role="alert">{feedback[loadError]}</p>
                     <button type="button" className="exercise-button" onClick={() => {
                         setLoadError('')
                         setLoading(true)
                         setRetry((value) => value + 1)
-                    }}>Försök igen</button>
+                    }}>{buttons.retry}</button>
                 </section>
             ) : (
                 <section className="parent-profiles-card">
-                    <h2>Barnprofiler</h2>
-                    {profiles.length === 0 && <p>Lägg till en profil för att välja vem som ska träna.</p>}
+                    <h2>{ui.title}</h2>
+                    {profiles.length === 0 && <p>{ui.empty}</p>}
                     <ul className="child-profile-list">
                         {profiles.map((profile) => {
-                            const avatar = avatars.find((item) => item.code === profile.avatar)
+                            const avatarName = avatarNames[profile.avatar as keyof typeof avatarNames] ?? avatarNames.frog
                             return (
                                 <li key={profile.id} className={panel?.profileId === profile.id ? 'child-profile-expanded' : undefined}>
                                     <button type="button" className="profile-delete-button"
-                                        aria-label={`Ta bort profil ${profile.nickname}`} title={`Ta bort profil ${profile.nickname}`}
+                                        aria-label={buttons.deleteNamedProfile.replace('{name}', () => profile.nickname)} title={buttons.deleteNamedProfile.replace('{name}', () => profile.nickname)}
                                         disabled={busyWithProfile || loggingOut}
                                         onClick={() => { setDeleteError(''); setDeleteTarget(profile) }}>
                                         <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" shapeRendering="crispEdges">
@@ -236,40 +238,38 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
                                         </svg>
                                     </button>
                                     <div className="child-profile-heading">
-                                        <ProfileAvatar code={profile.avatar} label={avatar?.name ?? 'Groda'} />
+                                        <ProfileAvatar code={profile.avatar} label={avatarName} />
                                         <strong>{profile.nickname}</strong>
                                     </div>
                                     <div className="child-profile-actions child-profile-menu">
                                         <button type="button" className="exercise-button profile-train-button" disabled={busyWithProfile || loggingOut}
-                                            aria-label={`Träna med ${profile.nickname}`}
-                                            onClick={() => onSelectProfile({
-                                                ...profile, avatarName: avatar?.name ?? 'Groda',
-                                            })}>Träna</button>
+                                            aria-label={buttons.trainWith.replace('{name}', () => profile.nickname)}
+                                            onClick={() => onSelectProfile(profile)}>{buttons.train}</button>
                                         <button type="button" className="exercise-button profile-action-button" disabled={busyWithProfile || loggingOut}
-                                            aria-label={`Ändra profil ${profile.nickname}`} onClick={() => {
+                                            aria-label={buttons.editNamedProfile.replace('{name}', () => profile.nickname)} onClick={() => {
                                                 setEditing(profile.id)
                                                 setNickname(profile.nickname)
                                                 setAvatarCode(profile.avatar)
                                                 setError('')
                                                 setMessage('')
                                                 setFormOpen(true)
-                                            }}>Ändra</button>
+                                            }}>{buttons.edit}</button>
                                         <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
-                                            aria-label={`Visa framsteg för ${profile.nickname}`}
+                                            aria-label={buttons.showNamedProgress.replace('{name}', () => profile.nickname)}
                                             aria-expanded={panel?.profileId === profile.id && panel.view === 'progress'}
                                             aria-controls={`child-progress-${profile.id}`}
                                             onClick={() => togglePanel(profile.id, 'progress')}>
-                                            Visa framsteg
+                                            {buttons.showProgress}
                                         </button>
                                         <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
-                                            aria-label={`Välj träningsljud för ${profile.nickname}`}
+                                            aria-label={buttons.chooseNamedPracticeSounds.replace('{name}', () => profile.nickname)}
                                             aria-expanded={panel?.profileId === profile.id && panel.view === 'training'}
                                             aria-controls={`child-training-${profile.id}`}
-                                            onClick={() => togglePanel(profile.id, 'training')}>Välj träningsljud</button>
+                                            onClick={() => togglePanel(profile.id, 'training')}>{buttons.choosePracticeSounds}</button>
                                         <button type="button" className="exercise-button profile-action-button" disabled={loggingOut || busyWithProfile}
-                                            aria-label={`Välj läsnivå för ${profile.nickname}`}
+                                            aria-label={buttons.chooseNamedReadingLevel.replace('{name}', () => profile.nickname)}
                                             aria-expanded={panel?.profileId === profile.id && panel.view === 'reading'} aria-controls={`reading-level-${profile.id}`}
-                                            onClick={() => togglePanel(profile.id, 'reading')}>Välj läsnivå</button>
+                                            onClick={() => togglePanel(profile.id, 'reading')}>{buttons.chooseReadingLevel}</button>
                                     </div>
                                     {panel?.profileId === profile.id && panel.view === 'progress' && (
                                         <ChildProgress childId={profile.id} nickname={profile.nickname}
@@ -297,14 +297,14 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
                     setDeleteTarget(null)
                     setDeleteError('')
                 }}>
-                <h2 id="delete-profile-title">Ta bort profilen {deleteTarget?.nickname}?</h2>
-                <p id="delete-profile-description">Profilens framsteg och inställningar tas också bort. Detta går inte att ångra.</p>
-                {deleteError && <p role="alert">{deleteError}</p>}
+                <h2 id="delete-profile-title">{ui.deleteTitle.replace('{name}', () => deleteTarget?.nickname ?? '')}</h2>
+                <p id="delete-profile-description">{ui.deleteInfo}</p>
+                {deleteError && <p role="alert">{feedback[deleteError]}</p>}
                 <div className="child-profile-actions parent-account-actions">
                     <button type="button" className="exercise-button" disabled={deleting}
-                        onClick={() => deleteDialog.current?.close()}>Avbryt</button>
+                        onClick={() => deleteDialog.current?.close()}>{buttons.cancel}</button>
                     <button type="button" className="exercise-button profile-delete-confirm" disabled={deleting}
-                        onClick={() => void deleteProfile()}>{deleting ? 'Tar bort…' : 'Ta bort profilen'}</button>
+                        onClick={() => void deleteProfile()}>{deleting ? buttons.deleting : buttons.deleteProfile}</button>
                 </div>
             </dialog>
         </>
