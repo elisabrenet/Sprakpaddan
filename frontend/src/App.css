@@ -748,13 +748,17 @@
 
 .progress-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-  gap: 16px;
-  margin: 24px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 20px;
 }
 
 .progress-summary>div {
-  padding: 16px;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px;
+  font-size: 0.875rem;
   border: 2px solid #bdcc8c;
   border-radius: 8px;
   background-color: #f2f8d7;
@@ -762,23 +766,65 @@
 }
 
 .progress-summary dd {
-  margin: 4px 0 0;
+  grid-row: 1;
+  margin: 0;
+  line-height: 1;
   font-family: 'Pixelify Sans', Arial, sans-serif;
   font-size: 2rem;
   font-weight: 700;
 }
 
-.parent-page .progress-history {
-  padding: 0;
-  list-style-position: inside;
+.child-progress h4 {
+  margin: 0 0 10px;
 }
 
-.parent-page .progress-history li {
-  margin: 16px 0 0;
-  padding: 16px;
-  border: 2px solid #bdcc8c;
+.progress-history {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-history li {
+  padding: 12px;
+  border: 1px solid #bdcc8c;
   border-radius: 8px;
-  background-color: #f2f8d7;
+  background-color: #fffbea;
+  overflow-wrap: anywhere;
+}
+
+.progress-entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.progress-kind {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: #e4edab;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.progress-history time,
+.progress-history small {
+  color: #43564a;
+  font-size: 0.875rem;
+}
+
+.progress-history p {
+  margin: 8px 0 0;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.progress-history small {
+  display: block;
+  margin-top: 4px;
 }
 
 .parent-code-card .account-form {
@@ -822,16 +868,6 @@
 .listen-icon-button:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-.progress-history li {
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
-}
-
-.progress-history time {
-  display: block;
-  font-size: 0.9rem;
 }
 
 .training-settings-form {
@@ -982,6 +1018,8 @@
 }
 
 .reading-question legend {
+  max-width: 100%;
+  padding: 0 8px;
   font-size: 1.2rem;
   font-weight: bold;
 }
@@ -1000,11 +1038,6 @@
 .reading-card .listen-icon-button svg {
   width: 28px;
   height: 28px;
-}
-
-.reading-card .reading-question legend {
-  max-width: 100%;
-  padding: 0 8px;
 }
 
 .reading-question-audio {
@@ -1077,10 +1110,6 @@
 
 .reading-choice:disabled {
   cursor: default;
-}
-
-.progress-kind {
-  display: block;
 }
 
 .wordgame-picture {

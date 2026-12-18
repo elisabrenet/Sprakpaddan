@@ -1,0 +1,159 @@
+# 🐸 Språkpaddan
+
+Språkpaddan är mitt examensarbete inom frontendutveckling. Det är en webbapp för barn som vill öva på svenska. Barnet kan lyssna på meningar, träna läsförståelse och matcha ord med bilder.
+
+Jag fick idén när jag hjälpte min lillebror med läxorna. Jag ville göra det enkelt för honom att öva hemma i sin egen takt. I den lokala appen kan en förälder skapa barnprofiler, välja träningsljud och läsnivå och följa övningarna i en logg.
+
+---
+
+## Demo
+
+[Prova Språkpaddan på GitHub Pages](https://elisabrenet.github.io/Sprakpaddan/)
+
+I demon kan du prova alla tre övningstyper utan konto. Barnprofiler, inställningar och sparade framsteg finns i den lokala appen med backend och databas.
+
+---
+
+## Funktioner
+
+- **Uttalsträning.** Välj ett ljud eller läget Blandat. Lyssna på hela meningar eller på ord med eget ljud. Du kan spela in dig själv och lyssna på klippet i webbläsaren.
+- **Lästräning.** Välj längd på omgången, läs eller lyssna på en text och svara på en fråga. Lästräningen har två nivåer.
+- **Ordspel.** Välj ordet som passar bilden. Ett rätt svar ger 100 poäng och varje fel kostar ett av fyra liv. Samma poäng- och livsystem används i lästräningen.
+- **Föräldravyn.** Skapa profiler, välj träningsljud och läsnivå och se de senaste registrerade övningarna.
+- **Språkval.** Gränssnittet finns på svenska och engelska. Övningarna är på svenska.
+- **Skärmar i olika storlekar.** Layouten anpassar sig till mobil, surfplatta och dator.
+
+Inspelningen stannar i webbläsaren och sparas inte i databasen. I en barnprofil registreras uttalsövningen när meningsljudet spelats klart. Inspelningen används för att barnet ska kunna lyssna på sig själv.
+
+---
+
+## Inloggning och behörighet
+
+1. En vuxen skapar ett konto med e-post och lösenord.
+2. Vid inloggning får webbläsaren en sessionscookie som servern använder för att känna igen kontot.
+3. En separat föräldrakod låser upp inställningarna. Servern kontrollerar att barnprofilen tillhör det inloggade vuxenkontot.
+
+Lösenord skyddas med scrypt och ett eget salt. Sessionscookien använder `HttpOnly` och `SameSite=Lax`. Servern begränsar upprepade inloggningsförsök och kontrollerar vilken adress som skickar anrop som ändrar uppgifter. [Läs mer om konton och API i backendens README](backend/README.md).
+
+---
+
+## Teknik
+
+| Gränssnitt | Server | Databas och publicering |
+| --- | --- | --- |
+| React, TypeScript och CSS | Node.js, Express och REST API | PostgreSQL, GitHub Actions och GitHub Pages |
+| Vite för utveckling och bygge | `pg` för databasanslutningen | GitHub Pages visar den statiska demon |
+
+---
+
+## Skärmbilder
+
+### Startsidan
+
+![Startsidan med tre grodor och val för uttalsträning, lästräning och ordspel](docs/screenshots/startsida.png)
+
+### Uttalsträning på mobil
+
+![Uttalsträning på mobil med text, ljudknappar och mikrofon](docs/screenshots/uttalstraning-mobil.png)
+
+### Ordspel
+
+![Ordspelet med en stjärna, tre svarsalternativ och fyra hjärtan](docs/screenshots/ordspel.png)
+
+### Övningslogg i föräldravyn
+
+![Övningslogg för en fiktiv profil med tre övningar, datum och antal försök](docs/screenshots/ovningslogg.png)
+
+---
+
+## 🛠 Kör projektet lokalt
+
+För den fulla appen behöver du Node.js 24, npm och PostgreSQL. Kör kommandona från projektets rot efter att du har klonat repot.
+
+### 1. Installera beroenden
+
+```bash
+npm --prefix frontend ci
+npm --prefix backend ci
+```
+
+### 2. Ställ in databasen
+
+Skapa en ny PostgreSQL-databas som heter `sprakpaddan`. Skapa `backend/.env` med dina lokala uppgifter. Byt ut användarnamnet och lösenordet så att de matchar din PostgreSQL-installation.
+
+```dotenv
+PGHOST=localhost
+PGPORT=5432
+PGDATABASE=sprakpaddan
+PGUSER=postgres
+PGPASSWORD=ditt_lokala_lösenord
+```
+
+Kör [`schema.sql`](backend/db/schema.sql) och sedan [`seed.sql`](backend/db/seed.sql) i den nya databasen. Det går att göra i pgAdmin eller med `psql`.
+
+```bash
+psql -h localhost -p 5432 -U postgres -d sprakpaddan -v ON_ERROR_STOP=1 -f backend/db/schema.sql -f backend/db/seed.sql
+```
+
+Lägg sedan till tabeller och övningar för resten av appen.
+
+```bash
+npm --prefix backend run db:accounts
+npm --prefix backend run db:children
+npm --prefix backend run db:progress
+npm --prefix backend run db:training
+npm --prefix backend run db:reading
+npm --prefix backend run db:wordgame
+npm --prefix backend run db:reading-levels
+```
+
+### 3. Starta backend och frontend
+
+Starta servern i en terminal. API:t körs på `http://localhost:3001`.
+
+```bash
+npm --prefix backend run dev
+```
+
+Starta sedan gränssnittet i en andra terminal och öppna [localhost:5173](http://localhost:5173).
+
+```bash
+npm --prefix frontend run dev
+```
+
+### Kör bara demon lokalt
+
+Installera frontendens beroenden och starta sedan demoversionen. Öppna [localhost:5173/Sprakpaddan/](http://localhost:5173/Sprakpaddan/).
+
+```bash
+npm --prefix frontend run dev -- --mode demo
+```
+
+---
+
+## Tester
+
+```bash
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run build
+npm --prefix backend test
+```
+
+Backendtesterna behöver PostgreSQL och en användare med rätt att skapa tillfälliga testscheman.
+
+---
+
+## Ljud, ikoner och illustrationer
+
+- Uppläsning med [ElevenLabs](https://elevenlabs.io/).
+- Ljudeffekter från [Pixabay](https://pixabay.com/sound-effects/).
+- Ikoner från [Iconazo](https://iconazo.com/).
+- Illustrationer skapade med [Google Gemini](https://gemini.google.com/).
+- Licenstexter för [Pixelify Sans och inställningsikonen](frontend/public/licenses/).
+
+---
+
+## Författare
+
+[Elisa Brenet Donoso](https://github.com/elisabrenet) – examensarbete i frontendutveckling, FEU25VT

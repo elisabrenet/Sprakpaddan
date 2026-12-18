@@ -130,12 +130,10 @@ lagring. Förälderns historik skiljer läsning från självrapporterad uttalstr
 
 ## Ordspel
 
-Sex bilder från `frontend/public/wordgame` används direkt som SVG:
-ring → Ring, fox → Räv, bed → Säng, star → Stjärna, chicken → Kyckling och heart → Hjärta.
-Varje bild har tre svenska ord att välja mellan. Fel svar ger ett nytt försök;
-rätt svar låser alternativen och visar Nästa. Rätt svar får en grön tumme upp i
-knappen och fel svar får ett rött kryss; ingen separat återkopplingstext visas. Efter sista bilden börjar listan om.
-Den första versionen har inga nya ljudfiler för ordspelet.
+De 17 bildfrågorna använder utsnitt ur `frontend/public/img/ordspel1.png`.
+Varje bild har tre svenska ord att välja mellan. Rätt svar ger 100 poäng,
+låser alternativen och visar Nästa. Fel svar kostar ett av fyra liv.
+När liven tar slut visas en knapp för att börja om.
 
 `choice-exercises.js` delar svarskontroll, transaktion och skydd mot dubbla
 registreringar mellan läsning och ordspel. Ordspelets separata tabeller heter
@@ -170,7 +168,7 @@ Nivå 1 har fortsatt nio frågor med befintliga MP3-filer.
 Frontendens separata profilväljare använder befintliga GET /api/children och dess
 sessionskontroll. Efter inloggning väljer barnet sin avatar under Vem vill träna?.
 Välj profil och Byt profil på startsidan öppnar samma vy. Nyregistrerade vuxna
-kan först lägga till profiler i föräldrapanelen och sedan välja Till barnets profilval.
+kan lägga till profiler i föräldrapanelen.
 Vald profil lagras fortfarande bara i Reacts tillstånd under sidvisningen.
 
 ## Individuella ordljud i uttalsträningen

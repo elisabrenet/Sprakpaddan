@@ -8,7 +8,7 @@ import express from 'express'
 import pg from 'pg'
 import { createAuthRouter } from './auth.js'
 import { createChildrenRouter } from './children.js'
-import { createReadingRouter } from './reading.js'
+import { createChoiceRouter } from './choice-exercises.js'
 
 test('lästräning genom API och PostgreSQL', async (t) => {
     const schema = `reading_test_${randomBytes(8).toString('hex')}`
@@ -26,7 +26,7 @@ test('lästräning genom API och PostgreSQL', async (t) => {
         app.use(express.json({ limit: '8kb' }))
         app.use('/api/auth', createAuthRouter(pool))
         app.use('/api/children', createChildrenRouter(pool))
-        app.use('/api/reading-exercises', createReadingRouter(pool))
+        app.use('/api/reading-exercises', createChoiceRouter(pool, 'reading'))
         server = app.listen(0, '127.0.0.1')
         await once(server, 'listening')
         const base = `http://127.0.0.1:${server.address().port}/api`

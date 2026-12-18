@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import ExerciseCard from './components/ExerciseCard'
 import PronunciationExercise from './components/PronunciationExercise'
-import ReadingExercise from './components/ReadingExercise'
-import WordGame from './components/WordGame'
+import ChoiceExercise from './components/ChoiceExercise'
 import ParentAccount from './components/ParentAccount'
 import ChildProfilePicker from './components/ChildProfilePicker'
 import ParentSettingsButton from './components/ParentSettingsButton'
@@ -15,13 +14,7 @@ import type { ChildProfile } from './components/profileTypes'
 import { isDemo, publicAsset } from './demo'
 import './App.css'
 
-const pageClasses = {
-  Uttalsträning: '',
-  Lästräning: 'reading-page',
-  Ordspel: 'wordgame-page',
-  'Välj profil': 'profile-picker-page',
-  Förälder: 'parent-page',
-}
+type Page = 'pronunciation' | 'reading' | 'wordgame' | 'profiles' | 'parent'
 
 function App() {
   const [language, setLanguage] = useState<Language>('sv')
@@ -37,7 +30,7 @@ function AppContent({ language, setLanguage }: {
   setLanguage: (language: Language) => void
 }) {
   const t = messages[language]
-  const [selectedExercise, setSelectedExercise] = useState<keyof typeof pageClasses | null>(null)
+  const [page, setPage] = useState<Page | null>(null)
   const [selectedChild, setSelectedChild] = useState<ChildProfile | null>(null)
   const [signedIn, setSignedIn] = useState(false)
   const clearSelectedChild = useCallback(() => setSelectedChild(null), [])
@@ -51,7 +44,7 @@ function AppContent({ language, setLanguage }: {
   }, [language])
 
   useEffect(() => {
-    if (isDemo || selectedExercise !== null) return
+    if (isDemo || page !== null) return
     const controller = new AbortController()
     async function checkSession() {
       try {
@@ -68,45 +61,46 @@ function AppContent({ language, setLanguage }: {
     }
     void checkSession()
     return () => controller.abort()
-  }, [selectedExercise])
+  }, [page])
 
-  if (selectedExercise !== null) {
+  function returnHome() {
+    setPage(null)
+  }
+
+  function selectProfile(profile: ChildProfile) {
+    setSelectedChild(profile)
+    returnHome()
+  }
+
+  if (page !== null) {
     return (
       <div className="app-page app-page-training">
         <LanguagePicker language={language} onChange={setLanguage} />
-        <main className={`start-page training-page ${pageClasses[selectedExercise]}`}>
-          {selectedExercise === 'Förälder' && (
-            <HomeReturnButton onClick={() => setSelectedExercise(null)} />
+        <main className={`start-page training-page${page === 'parent' ? ' parent-page' : ''}`}>
+          {page === 'profiles' && (
+            <ChildProfilePicker onReturnToStart={returnHome}
+              onParentPanel={() => setPage('parent')} onSessionExpired={sessionEnded}
+              onSelectProfile={selectProfile} />
           )}
 
-          {selectedExercise === 'Förälder' && <ExerciseHeading title={t.home.settings} />}
-
-          {selectedExercise === 'Välj profil' && (
-            <ChildProfilePicker onReturnToStart={() => setSelectedExercise(null)}
-              onParentPanel={() => setSelectedExercise('Förälder')} onSessionExpired={sessionEnded}
-              onSelectProfile={(profile) => { setSelectedChild(profile); setSelectedExercise(null) }} />
-          )}
-
-          {selectedExercise === 'Uttalsträning' && (
-            <PronunciationExercise key={selectedChild?.id ?? 'guest'} onReturnToStart={() => setSelectedExercise(null)}
+          {page === 'pronunciation' && (
+            <PronunciationExercise key={selectedChild?.id ?? 'guest'} onReturnToStart={returnHome}
               childId={selectedChild?.id ?? null} onProfileUnavailable={clearSelectedChild} />
           )}
-          {selectedExercise === 'Lästräning' && (
-            <ReadingExercise key={selectedChild?.id ?? 'guest'} childId={selectedChild?.id ?? null}
-              onReturnToStart={() => setSelectedExercise(null)} onProfileUnavailable={clearSelectedChild} />
+          {(page === 'reading' || page === 'wordgame') && (
+            <ChoiceExercise mode={page} key={`${page}-${selectedChild?.id ?? 'guest'}`}
+              childId={selectedChild?.id ?? null} onReturnToStart={returnHome}
+              onProfileUnavailable={clearSelectedChild} />
           )}
-          {selectedExercise === 'Ordspel' && (
-            <WordGame key={selectedChild?.id ?? 'guest'} childId={selectedChild?.id ?? null}
-              onReturnToStart={() => setSelectedExercise(null)} onProfileUnavailable={clearSelectedChild} />
-          )}
-          {selectedExercise === 'Förälder' && (
-            <ParentAccount onSessionEnded={sessionEnded}
-              onProfileDeleted={(id) => setSelectedChild((current) => current?.id === id ? null : current)}
-              onAuthenticated={() => { setSignedIn(true); setSelectedChild(null); setSelectedExercise('Välj profil') }}
-              onSelectProfile={(profile) => {
-                setSelectedChild(profile)
-                setSelectedExercise(null)
-              }} />
+          {page === 'parent' && (
+            <>
+              <HomeReturnButton onClick={returnHome} />
+              <ExerciseHeading title={t.home.settings} />
+              <ParentAccount onSessionEnded={sessionEnded}
+                onProfileDeleted={(id) => setSelectedChild((current) => current?.id === id ? null : current)}
+                onAuthenticated={() => { setSignedIn(true); setSelectedChild(null); setPage('profiles') }}
+                onSelectProfile={selectProfile} />
+            </>
           )}
         </main>
         <div className="home-floor" aria-hidden="true" />
@@ -121,22 +115,22 @@ function AppContent({ language, setLanguage }: {
           <LanguagePicker language={language} onChange={setLanguage} />
           <div className="start-page-actions">
             {signedIn && selectedChild && (
-              <div className="active-child home-active-child">
+              <div className="home-active-child">
                 <p><ProfileAvatar code={selectedChild.avatar} label={t.avatars[selectedChild.avatar as keyof typeof t.avatars] ?? t.avatars.frog} />{' '}
                   {t.home.trainingAs} <strong>{selectedChild.nickname}</strong></p>
                 <button type="button" className="account-mode-button"
-                  onClick={() => setSelectedExercise('Välj profil')}>{t.buttons.switchProfile}</button>
+                  onClick={() => setPage('profiles')}>{t.buttons.switchProfile}</button>
               </div>
             )}
             {signedIn && !selectedChild && (
               <button type="button" className="exercise-button profile-retro-button"
-                onClick={() => setSelectedExercise('Välj profil')}>{t.buttons.chooseProfile}</button>
+                onClick={() => setPage('profiles')}>{t.buttons.chooseProfile}</button>
             )}
             {!isDemo && (signedIn ? (
-              <ParentSettingsButton onClick={() => setSelectedExercise('Förälder')} />
+              <ParentSettingsButton onClick={() => setPage('parent')} />
             ) : (
               <button type="button" className="exercise-button parent-retro-button"
-                onClick={() => setSelectedExercise('Förälder')}>{t.buttons.signIn}</button>
+                onClick={() => setPage('parent')}>{t.buttons.signIn}</button>
             ))}
           </div>
         </header>
@@ -148,11 +142,11 @@ function AppContent({ language, setLanguage }: {
         </h1>
         <nav className="home-activities" aria-label={t.home.chooseExercise}>
           <ExerciseCard title={t.home.pronunciation} image={publicAsset('/img/frogspeech1.png')} imageViewBox="45 113 917 851"
-            imageLabel={t.home.speakingFrog} onSelect={() => setSelectedExercise('Uttalsträning')} />
+            imageLabel={t.home.speakingFrog} onSelect={() => setPage('pronunciation')} />
           <ExerciseCard title={t.home.reading} image={publicAsset('/img/morepastel2.png')} imageViewBox="89 65 898 899"
-            imageLabel={t.home.readingFrog} onSelect={() => setSelectedExercise('Lästräning')} />
+            imageLabel={t.home.readingFrog} onSelect={() => setPage('reading')} />
           <ExerciseCard title={t.home.wordGame} image={publicAsset('/img/pastelfrog3.png')} imageViewBox="56 68 837 911"
-            imageLabel={t.home.cardFrog} onSelect={() => setSelectedExercise('Ordspel')} />
+            imageLabel={t.home.cardFrog} onSelect={() => setPage('wordgame')} />
         </nav>
       </div>
       <div className="home-floor" aria-hidden="true" />

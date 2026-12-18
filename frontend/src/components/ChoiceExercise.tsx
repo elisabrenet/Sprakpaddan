@@ -45,6 +45,8 @@ function RoundStatus({ score, lives }: RoundProgress) {
     )
 }
 
+type ChoiceMode = keyof typeof modes
+
 type ChoiceItem = {
     id: number
     difficulty: number
@@ -54,14 +56,14 @@ type ChoiceItem = {
     question: string
     choices: { id: number; text: string }[]
 }
-export type ChoiceExerciseProps = {
-    mode: 'reading' | 'wordgame'
+type ChoiceExerciseProps = {
+    mode: ChoiceMode
     childId: number | null
     onReturnToStart: () => void
     onProfileUnavailable: () => void
 }
 type ChoiceQuestionProps = {
-    mode: 'reading' | 'wordgame'
+    mode: ChoiceMode
     exercise: ChoiceItem
     childId: number | null
     feedbackRef: RefObject<HTMLAudioElement | null>
@@ -185,79 +187,75 @@ function ChoiceQuestion({
         }
     }
 
-    const card = (
-        <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}`}>
-            <RoundStatus {...roundProgress} />
-            {mode === 'wordgame' ? (
-                <>
-                    <h2>{text.identifyImage}</h2>
-                    <div className="wordgame-picture">
-                        {imageBounds ? (
-                            <svg viewBox={imageBounds} role="img" aria-label={text.imageDescription}>
-                                <image href={publicAsset(wordgameImage)} width="1344" height="756"
-                                    onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
-                            </svg>
-                        ) : (
-                            <img src={exercise.image ? publicAsset(exercise.image) : undefined} alt={text.imageDescription}
-                                onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
-                        )}
-                    </div>
-                    {imageError && <p role="alert">{text.imageError}</p>}
-                </>
-            ) : (
-                <div className="sentence-with-audio">
-                    <p className="reading-sentence"><SentenceWords text={exercise.text ?? ''}
-                        onPlay={(path) => void playAudio(path)} /></p>
-                    {exercise.audio && <ListenButton onClick={() => void playAudio(exercise.audio!)} onStop={stopPlayback} />}
-                </div>
-            )}
-            {mode === 'reading' && <>
-            <audio ref={audioRef} src={exercise.audio ? publicAsset(exercise.audio) : undefined} preload="none"
-                onError={() => setAudioError('audioLoad')} />
-            {audioError && <p role="alert">{feedback[audioError]}</p>}
-            </>}
-            <fieldset className={mode === 'wordgame' ? 'wordgame-answers' : 'reading-question'}
-                aria-label={mode === 'wordgame' ? text.identifyImage : undefined}
-                disabled={busy || correct || (mode === 'wordgame' && (!imageLoaded || imageError))}>
-                {mode === 'reading' && <legend>{questionAudio ? (
-                    <button type="button" className="reading-question-audio"
-                        onClick={() => void playAudio(questionAudio)}
-                        aria-label={buttons.listenQuestion.replace('{question}', () => exercise.question)}>
-                        {exercise.question}
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="m11 5-6 4H2v6h3l6 4V5Z" />
-                            <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
-                        </svg>
-                    </button>
-                ) : exercise.question}</legend>}
-                <div className="reading-choices">
-                    {choices.map((choice) => (
-                        <button key={choice.id} type="button"
-                            className={`reading-choice${selectedChoice === choice.id ? ' reading-choice-selected' : ''}`}
-                            aria-pressed={selectedChoice === choice.id} onClick={() => answer(choice.id)}>
-                            <span lang="sv">{choice.text}</span>
-                            {answerResults[choice.id] !== undefined && (
-                                <svg className={`answer-icon ${answerResults[choice.id] ? 'answer-icon-correct' : 'answer-icon-wrong'}`}
-                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-                                    strokeLinecap="round" strokeLinejoin="round" role="img"
-                                    aria-label={answerResults[choice.id] ? text.correct : text.incorrect}>
-                                    {answerResults[choice.id] ? (
-                                        <path d="m5 12 4 4L19 6" />
-                                    ) : <path d="m6 6 12 12M18 6 6 18" />}
-                                </svg>
-                            )}
-                        </button>
-                    ))}
-                </div>
-            </fieldset>
-            {error && <p role="alert">{feedback[error]}</p>}
-        </section>
-    )
-
     return (
         <div className="exercise-card-layout">
-            {card}
+            <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}`}>
+                <RoundStatus {...roundProgress} />
+                {mode === 'wordgame' ? (
+                    <>
+                        <h2>{text.identifyImage}</h2>
+                        <div className="wordgame-picture">
+                            {imageBounds ? (
+                                <svg viewBox={imageBounds} role="img" aria-label={text.imageDescription}>
+                                    <image href={publicAsset(wordgameImage)} width="1344" height="756"
+                                        onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                                </svg>
+                            ) : (
+                                <img src={exercise.image ? publicAsset(exercise.image) : undefined} alt={text.imageDescription}
+                                    onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                            )}
+                        </div>
+                        {imageError && <p role="alert">{text.imageError}</p>}
+                    </>
+                ) : (
+                    <div className="sentence-with-audio">
+                        <p className="reading-sentence"><SentenceWords text={exercise.text ?? ''}
+                            onPlay={(path) => void playAudio(path)} /></p>
+                        {exercise.audio && <ListenButton onClick={() => void playAudio(exercise.audio!)} onStop={stopPlayback} />}
+                    </div>
+                )}
+                {mode === 'reading' && <>
+                <audio ref={audioRef} src={exercise.audio ? publicAsset(exercise.audio) : undefined} preload="none"
+                    onError={() => setAudioError('audioLoad')} />
+                {audioError && <p role="alert">{feedback[audioError]}</p>}
+                </>}
+                <fieldset className={mode === 'wordgame' ? 'wordgame-answers' : 'reading-question'}
+                    aria-label={mode === 'wordgame' ? text.identifyImage : undefined}
+                    disabled={busy || correct || (mode === 'wordgame' && (!imageLoaded || imageError))}>
+                    {mode === 'reading' && <legend>{questionAudio ? (
+                        <button type="button" className="reading-question-audio"
+                            onClick={() => void playAudio(questionAudio)}
+                            aria-label={buttons.listenQuestion.replace('{question}', () => exercise.question)}>
+                            {exercise.question}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="m11 5-6 4H2v6h3l6 4V5Z" />
+                                <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+                            </svg>
+                        </button>
+                    ) : exercise.question}</legend>}
+                    <div className="reading-choices">
+                        {choices.map((choice) => (
+                            <button key={choice.id} type="button"
+                                className={`reading-choice${selectedChoice === choice.id ? ' reading-choice-selected' : ''}`}
+                                aria-pressed={selectedChoice === choice.id} onClick={() => answer(choice.id)}>
+                                <span lang="sv">{choice.text}</span>
+                                {answerResults[choice.id] !== undefined && (
+                                    <svg className={`answer-icon ${answerResults[choice.id] ? 'answer-icon-correct' : 'answer-icon-wrong'}`}
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+                                        strokeLinecap="round" strokeLinejoin="round" role="img"
+                                        aria-label={answerResults[choice.id] ? text.correct : text.incorrect}>
+                                        {answerResults[choice.id] ? (
+                                            <path d="m5 12 4 4L19 6" />
+                                        ) : <path d="m6 6 12 12M18 6 6 18" />}
+                                    </svg>
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                </fieldset>
+                {error && <p role="alert">{feedback[error]}</p>}
+            </section>
             {correct && (
                 <button ref={nextButton} type="button" className="exercise-button choice-next-button" onClick={() => {
                     audioRef.current?.pause()

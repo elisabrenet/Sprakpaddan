@@ -15,8 +15,8 @@ type ChildProgressProps = {
 }
 
 function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressProps) {
-    const { buttons, feedback, locale, progress: ui } = useTranslations()
-    const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' })
+    const { buttons, feedback, home, locale, progress: ui } = useTranslations()
+    const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
     const panelFetch = useParentPanelFetch()
     const [progress, setProgress] = useState<Progress | null>(null)
     const [loading, setLoading] = useState(true)
@@ -61,7 +61,6 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
                 </>
             ) : progress && (
                 <>
-                    <p>{ui.info}</p>
                     <dl className="progress-summary">
                         <div><dt>{ui.total}</dt><dd>{progress.total}</dd></div>
                         <div><dt>{ui.unique}</dt><dd>{progress.uniqueExercises}</dd></div>
@@ -69,22 +68,29 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
                     {progress.total === 0 ? <p>{ui.empty}</p> : (
                         <>
                             <h4>{ui.recent}</h4>
-                            <ol className="progress-history">
-                                {progress.recent.map((completion) => (
-                                    <li key={completion.id}>
-                                        <span lang="sv">{completion.text}</span>{' '}
-                                        <span className="progress-kind">
-                                            {completion.exerciseType === 'reading'
-                                                ? (completion.readingAttempts === 1 ? ui.readingOne : ui.readingAttempts.replace('{count}', String(completion.readingAttempts)))
-                                                : completion.exerciseType === 'word_game'
-                                                ? (completion.wordgameAttempts === 1 ? ui.wordGameOne : ui.wordGameAttempts.replace('{count}', String(completion.wordgameAttempts)))
-                                                : ui.pronunciation}
-                                        </span>
-                                        <time dateTime={completion.completedAt}>
-                                            {dateFormat.format(new Date(completion.completedAt))}
-                                        </time>
-                                    </li>
-                                ))}
+                            <ol className="progress-history" role="list">
+                                {progress.recent.map((completion) => {
+                                    const reading = completion.exerciseType === 'reading'
+                                    const wordGame = completion.exerciseType === 'word_game'
+                                    const type = reading ? home.reading : wordGame ? home.wordGame : home.pronunciation
+                                    const attempts = reading ? completion.readingAttempts
+                                        : wordGame ? completion.wordgameAttempts : null
+                                    return (
+                                        <li key={completion.id}>
+                                            <div className="progress-entry-header">
+                                                <span className="progress-kind">{type}</span>
+                                                <time dateTime={completion.completedAt}>
+                                                    {dateFormat.format(new Date(completion.completedAt))}
+                                                </time>
+                                            </div>
+                                            <p lang="sv">{completion.text}</p>
+                                            {attempts !== null && (
+                                                <small>{attempts === 1 ? ui.correctOne
+                                                    : ui.correctAttempts.replace('{count}', String(attempts))}</small>
+                                            )}
+                                        </li>
+                                    )
+                                })}
                             </ol>
                         </>
                     )}

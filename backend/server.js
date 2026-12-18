@@ -3,8 +3,7 @@ import pg from 'pg'
 import { createAuthRouter } from './auth.js'
 import { createChildrenRouter } from './children.js'
 import { listPronunciationExercises } from './training.js'
-import { createReadingRouter } from './reading.js'
-import { createWordgameRouter } from './wordgame.js'
+import { createChoiceRouter } from './choice-exercises.js'
 import { createParentPanelRouter } from './parent-panel.js'
 
 const { Pool } = pg
@@ -17,8 +16,8 @@ app.use(express.json({ limit: '8kb' }))
 app.use('/api/auth', createAuthRouter(pool))
 app.use('/api/parent-panel', createParentPanelRouter(pool))
 app.use('/api/children', createChildrenRouter(pool))
-app.use('/api/reading-exercises', createReadingRouter(pool))
-app.use('/api/wordgame-exercises', createWordgameRouter(pool))
+app.use('/api/reading-exercises', createChoiceRouter(pool, 'reading'))
+app.use('/api/wordgame-exercises', createChoiceRouter(pool, 'word_game'))
 
 pool.on('error', (error) => {
     console.error('Fel i databasanslutningen:', error.code)

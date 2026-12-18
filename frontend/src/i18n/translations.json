@@ -175,16 +175,12 @@
         "progress": {
             "title": "Framsteg för {name}",
             "loading": "Hämtar framsteg…",
-            "info": "Här visas övade uttalsmeningar samt läsövningar och bildord som barnet har besvarat rätt.",
             "total": "Övningstillfällen",
             "unique": "Olika övningar",
             "empty": "Inga sparade övningar ännu.",
             "recent": "Senaste övningarna",
-            "readingAttempts": "Lästräning – rätt efter {count} försök",
-            "readingOne": "Lästräning – rätt efter 1 försök",
-            "wordGameAttempts": "Ordspel – rätt efter {count} försök",
-            "wordGameOne": "Ordspel – rätt efter 1 försök",
-            "pronunciation": "Uttalsträning – registrerad övning"
+            "correctOne": "Rätt efter 1 försök",
+            "correctAttempts": "Rätt efter {count} försök"
         },
         "feedback": {
             "childProfilesLoad": "Barnprofilerna kunde inte hämtas.",
@@ -442,16 +438,12 @@
         "progress": {
             "title": "Progress for {name}",
             "loading": "Loading progress…",
-            "info": "This shows practised pronunciation sentences, reading exercises answered correctly, and correctly matched picture words.",
             "total": "Practice attempts",
             "unique": "Different exercises",
             "empty": "There are no saved exercises yet.",
             "recent": "Recent exercises",
-            "readingAttempts": "Reading practice – correct after {count} attempts",
-            "readingOne": "Reading practice – correct after 1 attempt",
-            "wordGameAttempts": "Word game – correct after {count} attempts",
-            "wordGameOne": "Word game – correct after 1 attempt",
-            "pronunciation": "Pronunciation practice – exercise recorded"
+            "correctOne": "Correct after 1 attempt",
+            "correctAttempts": "Correct after {count} attempts"
         },
         "feedback": {
             "childProfilesLoad": "Could not load child profiles.",

@@ -2,8 +2,7 @@ import { parseId, validId, validUuid } from './validation.js'
 import { Router } from 'express'
 import { authenticatedParent, protectAccountRequests } from './auth.js'
 import { listPronunciationExercises, readTraining, saveTraining } from './training.js'
-import { answerReading, readingExercises } from './reading.js'
-import { answerWordgame, wordgameExercises } from './wordgame.js'
+import { answerChoice, choiceExercises } from './choice-exercises.js'
 import { requireParentPanel } from './parent-panel.js'
 
 const avatars = [
@@ -138,25 +137,18 @@ export function createChildrenRouter(pool) {
         res.json({ difficulty: req.body.difficulty })
     })
 
-    router.get('/:id/reading-exercises', ownProfile, async (req, res) => {
-        res.json(await readingExercises(pool, req.childProfileId))
-    })
+    const choiceRoutes = { reading: 'reading-exercises', word_game: 'wordgame-exercises' }
+    for (const [kind, path] of Object.entries(choiceRoutes)) {
+        router.get(`/:id/${path}`, ownProfile, async (req, res) => {
+            res.json(await choiceExercises(pool, kind, req.childProfileId))
+        })
 
-    router.post('/:id/reading-exercises/:exerciseId/answers', ownProfile, async (req, res) => {
-        const id = parseId(req.params.exerciseId)
-        const response = await answerReading(pool, id, req.body, req.childProfileId, req.parentAccount.id)
-        res.status(response.status).json(response.error ? { error: response.error } : response.result)
-    })
-
-    router.get('/:id/wordgame-exercises', ownProfile, async (req, res) => {
-        res.json(await wordgameExercises(pool, req.childProfileId))
-    })
-
-    router.post('/:id/wordgame-exercises/:exerciseId/answers', ownProfile, async (req, res) => {
-        const id = parseId(req.params.exerciseId)
-        const response = await answerWordgame(pool, id, req.body, req.childProfileId, req.parentAccount.id)
-        res.status(response.status).json(response.error ? { error: response.error } : response.result)
-    })
+        router.post(`/:id/${path}/:exerciseId/answers`, ownProfile, async (req, res) => {
+            const id = parseId(req.params.exerciseId)
+            const response = await answerChoice(pool, kind, id, req.body, req.childProfileId, req.parentAccount.id)
+            res.status(response.status).json(response.error ? { error: response.error } : response.result)
+        })
+    }
 
     router.post('/:id/completions', ownProfile, async (req, res) => {
         const { exerciseId, requestId } = req.body ?? {}
