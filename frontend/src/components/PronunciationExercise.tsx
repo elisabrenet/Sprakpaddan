@@ -211,36 +211,26 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         }
     }
 
-    function nextSentence() {
+    function resetSentence() {
         playback.current = null
         audioRef.current?.pause()
-        setError('')
-        if ((exerciseIndex + 1) % exercises.length === 0) setExercises(shuffle(exercises))
         setHasRecording(false)
+        setError('')
+    }
+
+    function nextSentence() {
+        resetSentence()
+        if ((exerciseIndex + 1) % exercises.length === 0) setExercises(shuffle(exercises))
         setExerciseIndex((index) => index + 1)
     }
 
-    function selectCategory(category: PronunciationCategory) {
-        playback.current = null
+    function selectCategory(category: PronunciationCategory | null) {
+        resetSentence()
         completion.current = null
-        audioRef.current?.pause()
         setExerciseIndex(0)
-        setHasRecording(false)
         setExercises([])
-        setError('')
-        setLoading(true)
+        setLoading(category !== null)
         setSelectedCategory(category)
-    }
-
-    function returnToCategories() {
-        playback.current = null
-        audioRef.current?.pause()
-        setSelectedCategory(null)
-        setExercises([])
-        setExerciseIndex(0)
-        setHasRecording(false)
-        setError('')
-        setLoading(false)
     }
 
     if (selectedCategory === null) {
@@ -298,7 +288,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
             <nav className="pronunciation-navigation" aria-label={pronunciation.navigation}>
                 <button type="button" className="exercise-button home-return-button"
                     aria-label={buttons.backToSounds} title={buttons.backToSounds}
-                    onClick={returnToCategories} disabled={savingCompletion}>
+                    onClick={() => selectCategory(null)} disabled={savingCompletion}>
                     <span className="sound-return-icon" aria-hidden="true" />
                 </button>
                 <HomeReturnButton onClick={onReturnToStart} disabled={savingCompletion} />

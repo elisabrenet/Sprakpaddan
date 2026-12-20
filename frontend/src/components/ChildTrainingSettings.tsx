@@ -8,11 +8,10 @@ type TrainingSettings = { allCategories: boolean; categoryCodes: string[]; categ
 type ChildTrainingSettingsProps = {
     childId: number
     nickname: string
-    onSessionExpired: () => void
     onSavingChange: (saving: boolean) => void
 }
 
-function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingChange }: ChildTrainingSettingsProps) {
+function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrainingSettingsProps) {
     const { buttons, feedback, pronunciationCategories, training } = useTranslations()
     const panelFetch = useParentPanelFetch()
     const [categories, setCategories] = useState<Category[]>([])
@@ -32,10 +31,7 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
                 const response = await panelFetch(`/api/children/${childId}/training`, {
                     signal: controller.signal, cache: 'no-store',
                 })
-                if (response.status === 401) {
-                    if (!controller.signal.aborted) onSessionExpired()
-                    return
-                }
+                if (response.status === 401) return
                 if (!response.ok) throw new Error()
                 const data: TrainingSettings = await response.json()
                 if (!controller.signal.aborted) {
@@ -51,7 +47,7 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
         }
         loadSettings()
         return () => controller.abort()
-    }, [childId, onSessionExpired, retry, panelFetch])
+    }, [childId, retry, panelFetch])
 
     function clearFeedback() {
         setError('')
@@ -69,10 +65,7 @@ function ChildTrainingSettings({ childId, nickname, onSessionExpired, onSavingCh
                 body: JSON.stringify({ allCategories, categoryCodes: allCategories ? [] : selected }),
                 signal: AbortSignal.timeout(15000),
             })
-            if (response.status === 401) {
-                onSessionExpired()
-                return
-            }
+            if (response.status === 401) return
             const data: TrainingSettings & { error?: string } = await response.json()
             if (!response.ok) {
                 setError(apiFeedback(data.error, 'trainingSave'))

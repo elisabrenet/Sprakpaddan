@@ -1,14 +1,12 @@
 import { writeFile } from 'node:fs/promises'
 import pg from 'pg'
-import { listPronunciationExercises } from '../training.js'
+import { listPronunciationExercises, listSoundCategories } from '../training.js'
 import { choiceExercises } from '../choice-exercises.js'
 
 const pool = new pg.Pool()
 
 try {
-    const { rows: categories } = await pool.query(
-        'SELECT id, code, name FROM sound_categories ORDER BY id'
-    )
+    const categories = await listSoundCategories(pool)
 
     const routes = {
         '/api/sound-categories': categories,

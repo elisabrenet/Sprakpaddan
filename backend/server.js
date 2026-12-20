@@ -2,7 +2,7 @@ import express from 'express'
 import pg from 'pg'
 import { createAuthRouter } from './auth.js'
 import { createChildrenRouter } from './children.js'
-import { listPronunciationExercises } from './training.js'
+import { listPronunciationExercises, listSoundCategories } from './training.js'
 import { createChoiceRouter } from './choice-exercises.js'
 import { createParentPanelRouter } from './parent-panel.js'
 
@@ -29,13 +29,7 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/sound-categories', async (req, res) => {
     try {
-        const result = await pool.query(
-            `SELECT id, code, name
-             FROM sound_categories
-             ORDER BY id`
-        )
-
-        res.json(result.rows)
+        res.json(await listSoundCategories(pool))
     } catch (error) {
         console.error('Kunde inte hämta ljudkategorier:', error.code)
 

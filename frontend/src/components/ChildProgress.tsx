@@ -11,10 +11,9 @@ type Progress = {
 type ChildProgressProps = {
     childId: number
     nickname: string
-    onSessionExpired: () => void
 }
 
-function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressProps) {
+function ChildProgress({ childId, nickname }: ChildProgressProps) {
     const { buttons, feedback, home, locale, progress: ui } = useTranslations()
     const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
     const panelFetch = useParentPanelFetch()
@@ -30,10 +29,7 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
                 const response = await panelFetch(`/api/children/${childId}/completions`, {
                     signal: controller.signal, cache: 'no-store',
                 })
-                if (response.status === 401) {
-                    if (!controller.signal.aborted) onSessionExpired()
-                    return
-                }
+                if (response.status === 401) return
                 if (!response.ok) throw new Error()
                 const data: Progress = await response.json()
                 if (!controller.signal.aborted) setProgress(data)
@@ -45,7 +41,7 @@ function ChildProgress({ childId, nickname, onSessionExpired }: ChildProgressPro
         }
         loadProgress()
         return () => controller.abort()
-    }, [childId, onSessionExpired, retry, panelFetch])
+    }, [childId, retry, panelFetch])
 
     return (
         <div className="child-progress" id={`child-progress-${childId}`}>

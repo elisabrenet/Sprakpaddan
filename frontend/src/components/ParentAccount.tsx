@@ -110,7 +110,7 @@ function ParentAccount({ onSelectProfile, onSessionEnded, onAuthenticated, onPro
         return (
             <ParentPanelGate key={user.id} onSessionExpired={sessionEnded}
                 onLogout={logout} loggingOut={busy} accountError={error}>
-            <ChildProfiles onSelectProfile={onSelectProfile} onSessionExpired={sessionEnded} onProfileDeleted={onProfileDeleted}
+            <ChildProfiles onSelectProfile={onSelectProfile} onProfileDeleted={onProfileDeleted}
                 parentEmail={user.email} onLogout={logout} loggingOut={busy} accountError={error} />
             </ParentPanelGate>
         )

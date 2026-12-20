@@ -5,11 +5,10 @@ import { useTranslations, type FeedbackState } from '../i18n'
 type Props = {
     childId: number
     nickname: string
-    onSessionExpired: () => void
     onSavingChange: (saving: boolean) => void
 }
 
-function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingChange }: Props) {
+function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
     const { buttons, feedback, readingLevel } = useTranslations()
     const panelFetch = useParentPanelFetch()
     const [difficulty, setDifficulty] = useState(1)
@@ -24,7 +23,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
         async function load() {
             try {
                 const response = await panelFetch(`/api/children/${childId}/reading-settings`, { signal: controller.signal, cache: 'no-store' })
-                if (response.status === 401) { onSessionExpired(); return }
+                if (response.status === 401) return
                 if (!response.ok) throw new Error()
                 const data: { difficulty: number } = await response.json()
                 if (!controller.signal.aborted) setDifficulty(data.difficulty)
@@ -36,7 +35,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
         }
         load()
         return () => controller.abort()
-    }, [childId, onSessionExpired, retry, panelFetch])
+    }, [childId, retry, panelFetch])
 
     async function save() {
         setSaving(true)
@@ -48,7 +47,7 @@ function ReadingLevelSettings({ childId, nickname, onSessionExpired, onSavingCha
                 method: 'PUT', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ difficulty }), signal: AbortSignal.timeout(15000),
             })
-            if (response.status === 401) { onSessionExpired(); return }
+            if (response.status === 401) return
             if (!response.ok) throw new Error()
             setMessage('readingLevelSaved')
         } catch {

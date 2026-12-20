@@ -11,7 +11,6 @@ import { useTranslations, apiFeedback, type FeedbackState } from '../i18n'
 type ProfilePanel = { profileId: number; view: 'progress' | 'training' | 'reading' }
 type ChildProfilesProps = {
     onSelectProfile: (profile: ChildProfile) => void
-    onSessionExpired: () => void
     parentEmail: string
     onLogout: () => void
     loggingOut: boolean
@@ -19,7 +18,7 @@ type ChildProfilesProps = {
     onProfileDeleted: (id: number) => void
 }
 
-function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogout, loggingOut, accountError, onProfileDeleted }: ChildProfilesProps) {
+function ChildProfiles({ onSelectProfile, parentEmail, onLogout, loggingOut, accountError, onProfileDeleted }: ChildProfilesProps) {
     const { buttons, avatars: avatarNames, feedback, profiles: ui } = useTranslations()
     const panelFetch = useParentPanelFetch()
     const [profiles, setProfiles] = useState<ChildProfile[]>([])
@@ -61,10 +60,7 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
         async function loadProfiles() {
             try {
                 const response = await panelFetch('/api/children', { signal: controller.signal, cache: 'no-store' })
-                if (response.status === 401) {
-                    if (!controller.signal.aborted) onSessionExpired()
-                    return
-                }
+                if (response.status === 401) return
                 if (!response.ok) throw new Error()
                 const data: { profiles: ChildProfile[]; avatars: Avatar[] } = await response.json()
                 if (!controller.signal.aborted) {
@@ -79,7 +75,7 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
         }
         loadProfiles()
         return () => controller.abort()
-    }, [onSessionExpired, retry, panelFetch])
+    }, [retry, panelFetch])
 
     function togglePanel(profileId: number, view: ProfilePanel['view']) {
         setPanel((current) => current?.profileId === profileId && current.view === view
@@ -105,10 +101,7 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ nickname, avatar: avatarCode }),
             })
-            if (response.status === 401) {
-                onSessionExpired()
-                return
-            }
+            if (response.status === 401) return
             const data: { profile: ChildProfile; error?: string } = await response.json()
             if (!response.ok) {
                 setError(apiFeedback(data.error, 'profileSave'))
@@ -132,7 +125,7 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
         setDeleteError('')
         try {
             const response = await panelFetch(`/api/children/${deleteTarget.id}`, { method: 'DELETE' })
-            if (response.status === 401) { onSessionExpired(); return }
+            if (response.status === 401) return
             if (!response.ok) {
                 const data = await response.json()
                 setDeleteError(apiFeedback(data.error, 'profileDelete'))
@@ -272,16 +265,15 @@ function ChildProfiles({ onSelectProfile, onSessionExpired, parentEmail, onLogou
                                             onClick={() => togglePanel(profile.id, 'reading')}>{buttons.chooseReadingLevel}</button>
                                     </div>
                                     {panel?.profileId === profile.id && panel.view === 'progress' && (
-                                        <ChildProgress childId={profile.id} nickname={profile.nickname}
-                                            onSessionExpired={onSessionExpired} />
+                                        <ChildProgress childId={profile.id} nickname={profile.nickname} />
                                     )}
                                     {panel?.profileId === profile.id && panel.view === 'training' && (
                                         <ChildTrainingSettings childId={profile.id} nickname={profile.nickname}
-                                            onSessionExpired={onSessionExpired} onSavingChange={setSavingTraining} />
+                                            onSavingChange={setSavingTraining} />
                                     )}
                                     {panel?.profileId === profile.id && panel.view === 'reading' && (
                                         <ReadingLevelSettings childId={profile.id} nickname={profile.nickname}
-                                            onSessionExpired={onSessionExpired} onSavingChange={setSavingReading} />
+                                            onSavingChange={setSavingReading} />
                                     )}
                                 </li>
                             )

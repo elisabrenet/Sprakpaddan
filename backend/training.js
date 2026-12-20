@@ -1,20 +1,25 @@
+export async function listSoundCategories(db) {
+    const { rows } = await db.query('SELECT id, code, name FROM sound_categories ORDER BY id')
+    return rows
+}
+
 export async function readTraining(db, childId) {
-    const categories = await db.query('SELECT id, code, name FROM sound_categories ORDER BY id')
+    const categories = await listSoundCategories(db)
     const preference = await db.query(
         'SELECT all_categories FROM child_training_preferences WHERE child_profile_id = $1',
         [childId]
     )
     const allCategories = preference.rows[0]?.all_categories ?? true
-    const selected = await db.query(
+    const selected = allCategories ? categories : (await db.query(
         `SELECT sc.code FROM child_training_categories c
          JOIN sound_categories sc ON sc.id = c.sound_category_id
          WHERE c.child_profile_id = $1 ORDER BY sc.id`,
         [childId]
-    )
+    )).rows
     return {
         allCategories,
-        categoryCodes: (allCategories ? categories.rows : selected.rows).map((category) => category.code),
-        categories: categories.rows,
+        categoryCodes: selected.map((category) => category.code),
+        categories,
     }
 }
 
