@@ -19,6 +19,9 @@ export async function fetchExercise(path: string, init?: RequestInit) {
     demoData ??= fetch(publicAsset('demo.json')).then(response => {
         if (!response.ok) throw new Error('Failed to load demo exercises')
         return response.json()
+    }).catch((error: unknown) => {
+        demoData = undefined
+        throw error
     })
 
     const { routes, answers } = await demoData
