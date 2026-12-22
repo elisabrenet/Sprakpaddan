@@ -71,7 +71,7 @@ export async function saveTraining(pool, childId, parentId, body) {
     }
 }
 
-export async function listExercises(db, exerciseType, category = null, childId = null) {
+export async function listExercises(db, exerciseType, category = null, childId = null, readingLevel = null) {
     const result = await db.query(
         `WITH training AS (
             SELECT NOT EXISTS (
@@ -83,6 +83,7 @@ export async function listExercises(db, exerciseType, category = null, childId =
          FROM exercises e CROSS JOIN training t
          WHERE e.exercise_type = $3
            AND ($3 <> 'reading' OR e.difficulty = COALESCE(
+               $4::integer,
                (SELECT difficulty FROM child_reading_preferences WHERE child_profile_id = $2), 1))
            AND (
                ($1::text IS NULL AND t.all_categories)
@@ -100,7 +101,7 @@ export async function listExercises(db, exerciseType, category = null, childId =
                )
            )
          ORDER BY e.id`,
-        [category, childId, exerciseType]
+        [category, childId, exerciseType, readingLevel]
     )
     return result.rows
 }

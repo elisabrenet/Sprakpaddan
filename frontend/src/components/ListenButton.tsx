@@ -1,5 +1,5 @@
 import { useTranslations } from '../i18n'
-type Props = { onClick: () => void; onStop: () => void; disabled?: boolean }
+type Props = { onClick: () => void; onStop?: () => void; disabled?: boolean }
 
 function ListenButton({ onClick, onStop, disabled = false }: Props) {
     const { buttons } = useTranslations()
@@ -13,13 +13,13 @@ function ListenButton({ onClick, onStop, disabled = false }: Props) {
                 <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
             </svg>
         </button>
-        <button type="button" className="listen-icon-button" onClick={onStop} disabled={disabled}
+        {onStop && <button type="button" className="listen-icon-button" onClick={onStop} disabled={disabled}
             aria-label={buttons.stopPlayback} title={buttons.stopPlayback}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
                 strokeLinecap="round" aria-hidden="true">
                 <path d="M8 5v14M16 5v14" />
             </svg>
-        </button>
+        </button>}
         </span>
     )
 }

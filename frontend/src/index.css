@@ -1,7 +1,15 @@
 :root {
+  --color-page: #dcefe4;
+  --color-panel: #edf8f2;
+  --color-surface: #f9fdfb;
+  --color-soft-border: #9abfae;
+  --color-option: #c9e8d8;
+  --color-option-hover: #b6dfcb;
+  --color-on-button: #f5fffb;
+
   font-family: Arial, sans-serif;
   color: #20352b;
-  background-color: #f3f7f2;
+  background-color: var(--color-page);
 }
 
 * {

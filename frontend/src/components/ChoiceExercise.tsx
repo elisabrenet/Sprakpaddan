@@ -4,7 +4,7 @@ import SentenceWords from './SentenceWords'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
 import readingQuestionAudio from '../data/readingQuestionAudio.json'
-import { fetchExercise, publicAsset } from '../demo'
+import { fetchExercise, isDemo, publicAsset } from '../demo'
 import { shuffle } from '../utils/shuffle'
 import { apiFeedback, useTranslations, type FeedbackState } from '../i18n'
 
@@ -65,7 +65,7 @@ type ChoiceExerciseProps = {
 type ChoiceQuestionProps = {
     mode: ChoiceMode
     exercise: ChoiceItem
-    childId: number | null
+    apiUrl: string
     feedbackRef: RefObject<HTMLAudioElement | null>
     isLastReadingQuestion: boolean
     roundProgress: RoundProgress
@@ -76,7 +76,7 @@ type ChoiceQuestionProps = {
 }
 
 function ChoiceQuestion({
-    mode, exercise, childId, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
+    mode, exercise, apiUrl, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
     onNext, onBusyChange, onProfileUnavailable,
 }: ChoiceQuestionProps) {
     const { buttons, choice: text, feedback } = useTranslations()
@@ -154,8 +154,7 @@ function ChoiceQuestion({
             if (pendingAnswer.current?.choiceId !== choiceId) {
                 pendingAnswer.current = { choiceId, requestId: crypto.randomUUID() }
             }
-            const base = childId === null ? `/api/${modes[mode].api}` : `/api/children/${childId}/${modes[mode].api}`
-            const response = await fetchExercise(`${base}/${exercise.id}/answers`, {
+            const response = await fetchExercise(`${apiUrl}/${exercise.id}/answers`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...pendingAnswer.current, runId: runId.current }),
                 signal: AbortSignal.timeout(15000),
@@ -268,8 +267,12 @@ function ChoiceQuestion({
 }
 
 function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }: ChoiceExerciseProps) {
-    const { buttons, choice: text, feedback, home } = useTranslations()
-    const labels = modes[mode]
+    const { buttons, choice: text, feedback, home, readingLevel } = useTranslations()
+    const { api, loadError } = modes[mode]
+    const apiUrl = childId === null ? `/api/${api}` : `/api/children/${childId}/${api}`
+    const [demoReadingLevel, setDemoReadingLevel] = useState<1 | 2 | null>(null)
+    const choosingLevel = isDemo && mode === 'reading' && demoReadingLevel === null
+    const exerciseListUrl = demoReadingLevel === 2 ? apiUrl + '?level=2' : apiUrl
     const [exercises, setExercises] = useState<ChoiceItem[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<FeedbackState>('')
@@ -296,11 +299,11 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     }, [mode, index, finished, gameOver])
 
     useEffect(() => {
+        if (choosingLevel) return
         const controller = new AbortController()
         async function loadExercises() {
             try {
-                const url = childId === null ? `/api/${labels.api}` : `/api/children/${childId}/${labels.api}`
-                const response = await fetchExercise(url, { signal: controller.signal, cache: 'no-store' })
+                const response = await fetchExercise(exerciseListUrl, { signal: controller.signal, cache: 'no-store' })
                 if (response.status === 401 || response.status === 404) {
                     if (!controller.signal.aborted) onProfileUnavailable()
                     return
@@ -309,14 +312,19 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                 const data: ChoiceItem[] = await response.json()
                 if (!controller.signal.aborted) setExercises(shuffle(data))
             } catch {
-                if (!controller.signal.aborted) setError(labels.loadError)
+                if (!controller.signal.aborted) setError(loadError)
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
         }
         loadExercises()
         return () => controller.abort()
-    }, [childId, onProfileUnavailable, retry, labels.api, labels.loadError])
+    }, [choosingLevel, exerciseListUrl, onProfileUnavailable, retry, loadError])
+
+    function selectDemoReadingLevel(level: 1 | 2) {
+        setLoading(true)
+        setDemoReadingLevel(level)
+    }
 
     function startRound(count: number) {
         setRoundSize(count)
@@ -348,7 +356,17 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
             <audio ref={feedbackRef} preload="none" />
             <HomeReturnButton onClick={onReturnToStart} disabled={busy} />
             <ExerciseHeading title={mode === 'reading' ? home.reading : home.wordGame} />
-            {loading ? <p role="status">{mode === 'reading' ? text.readingLoading : text.wordGameLoading}</p> : error ? (
+            {choosingLevel ? (
+                <section className="pronunciation-card exercise-status-card" aria-labelledby="demo-reading-level-title">
+                    <h2 id="demo-reading-level-title">{readingLevel.choose}</h2>
+                    <div className="reading-finish-actions">
+                        <button type="button" className="exercise-button"
+                            onClick={() => selectDemoReadingLevel(1)}>{readingLevel.levelOne}</button>
+                        <button type="button" className="exercise-button"
+                            onClick={() => selectDemoReadingLevel(2)}>{readingLevel.levelTwo}</button>
+                    </div>
+                </section>
+            ) : loading ? <p role="status">{mode === 'reading' ? text.readingLoading : text.wordGameLoading}</p> : error ? (
                 <section className="pronunciation-card exercise-status-card">
                     <p role="alert">{feedback[error]}</p>
                     <button type="button" className="exercise-button" onClick={() => {
@@ -382,6 +400,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                     <div className="reading-finish-actions">
                         <button type="button" className="exercise-button" onClick={() => {
                             feedbackRef.current?.pause()
+                            setDemoReadingLevel(null)
                             setRoundSize(null)
                             setIndex(0)
                         }}>{buttons.playAgain}</button>
@@ -389,7 +408,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                     </div>
                 </section>
             ) : exercise ? (
-                <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} childId={childId}
+                <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} apiUrl={apiUrl}
                     feedbackRef={feedbackRef} isLastReadingQuestion={mode === 'reading' && index === round.length - 1}
                     roundProgress={roundProgress} onAnswer={recordAnswer}
                     onNext={nextExercise} onBusyChange={setBusy}

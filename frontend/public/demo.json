@@ -669,6 +669,260 @@
         ]
       }
     ],
+    "/api/reading-exercises?level=2": [
+      {
+        "id": 56,
+        "text": "Ett barn går från gården till sjön. Vid vattnet ser barnet en räv. Räven springer sedan in i skogen.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-niva2-raven.mp3",
+        "question": "Vart springer räven?",
+        "choices": [
+          {
+            "id": 28,
+            "text": "Till gården"
+          },
+          {
+            "id": 31,
+            "text": "In i skogen"
+          },
+          {
+            "id": 34,
+            "text": "Ner i sjön"
+          }
+        ]
+      },
+      {
+        "id": 57,
+        "text": "Maja hittar en ring under sin säng. Hon lägger ringen och en pärla på bordet. Sedan hämtar hon en liten ask till dem.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-niva2-ringen.mp3",
+        "question": "Var lägger Maja ringen först?",
+        "choices": [
+          {
+            "id": 29,
+            "text": "I en ask"
+          },
+          {
+            "id": 32,
+            "text": "Under sängen"
+          },
+          {
+            "id": 35,
+            "text": "På bordet"
+          }
+        ]
+      },
+      {
+        "id": 58,
+        "text": "Sara tar på sig en svart kjol. Hon borstar håret och ser en stjärna genom fönstret. Sedan går hon ut på gården.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-niva2-kjolen.mp3",
+        "question": "Vilken färg har Saras kjol?",
+        "choices": [
+          {
+            "id": 30,
+            "text": "Svart"
+          },
+          {
+            "id": 33,
+            "text": "Gul"
+          },
+          {
+            "id": 36,
+            "text": "Blå"
+          }
+        ]
+      },
+      {
+        "id": 60,
+        "text": "Rami ritar en robot. Roboten har tre armar och stora fötter. Rami sätter teckningen på väggen.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-roboten-niva2.mp3",
+        "question": "Vad ritar Rami?",
+        "choices": [
+          {
+            "id": 58,
+            "text": "En raket"
+          },
+          {
+            "id": 59,
+            "text": "En robot"
+          },
+          {
+            "id": 60,
+            "text": "En räv"
+          }
+        ]
+      },
+      {
+        "id": 62,
+        "text": "Vi åker skidor i backen. När vi kommer ner stannar vi och vilar. Sedan tar vi liften upp igen.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-skidorna-niva2.mp3",
+        "question": "Vad åker vi?",
+        "choices": [
+          {
+            "id": 64,
+            "text": "Skidor"
+          },
+          {
+            "id": 65,
+            "text": "Pulka"
+          },
+          {
+            "id": 66,
+            "text": "Skridskor"
+          }
+        ]
+      },
+      {
+        "id": 64,
+        "text": "Vi äter köttbullar till middag. Till maten får vi potatis och sås. Efter maten hjälps vi åt att duka av.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-middagen-niva2.mp3",
+        "question": "Vad äter vi till middag?",
+        "choices": [
+          {
+            "id": 70,
+            "text": "Pannkakor"
+          },
+          {
+            "id": 71,
+            "text": "Soppa"
+          },
+          {
+            "id": 72,
+            "text": "Köttbullar"
+          }
+        ]
+      },
+      {
+        "id": 66,
+        "text": "Hunden fångar en boll. Sedan springer hunden tillbaka med bollen i munnen. Vi leker en stund till på gräset.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-bollen-niva2.mp3",
+        "question": "Vad fångar hunden?",
+        "choices": [
+          {
+            "id": 76,
+            "text": "En pinne"
+          },
+          {
+            "id": 77,
+            "text": "En boll"
+          },
+          {
+            "id": 78,
+            "text": "En vante"
+          }
+        ]
+      },
+      {
+        "id": 68,
+        "text": "Barnet ser en örn. Örnen flyger över skogen med stora vingar. Barnet följer fågeln med blicken.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-ornen-niva2.mp3",
+        "question": "Vilken fågel ser barnet?",
+        "choices": [
+          {
+            "id": 82,
+            "text": "En anka"
+          },
+          {
+            "id": 83,
+            "text": "En uggla"
+          },
+          {
+            "id": 84,
+            "text": "En örn"
+          }
+        ]
+      },
+      {
+        "id": 70,
+        "text": "Maja planterar frön i jorden. Hon vattnar dem med en liten kanna. Krukan får stå i fönstret där det är ljust.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-frona-niva2.mp3",
+        "question": "Var planterar Maja fröna?",
+        "choices": [
+          {
+            "id": 88,
+            "text": "I jorden"
+          },
+          {
+            "id": 89,
+            "text": "I sanden"
+          },
+          {
+            "id": 90,
+            "text": "I vattnet"
+          }
+        ]
+      },
+      {
+        "id": 72,
+        "text": "Filmen börjar om en kvart. Vi köper popcorn och hittar våra platser. Sedan väntar vi på att lamporna ska släckas.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-filmen-niva2.mp3",
+        "question": "När börjar filmen?",
+        "choices": [
+          {
+            "id": 94,
+            "text": "Om en timme"
+          },
+          {
+            "id": 95,
+            "text": "Om en minut"
+          },
+          {
+            "id": 96,
+            "text": "Om en kvart"
+          }
+        ]
+      },
+      {
+        "id": 74,
+        "text": "På torsdag spelar vi fotboll. Vi möter ett lag från en annan skola. Efter matchen samlas vi och äter frukt.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-fotbollen-niva2.mp3",
+        "question": "Vilken dag spelar vi fotboll?",
+        "choices": [
+          {
+            "id": 100,
+            "text": "Måndag"
+          },
+          {
+            "id": 101,
+            "text": "Torsdag"
+          },
+          {
+            "id": 102,
+            "text": "Lördag"
+          }
+        ]
+      },
+      {
+        "id": 76,
+        "text": "Det är härligt att bada. Vattnet i sjön är varmt. Efter badet sitter vi på stranden och äter våra smörgåsar.",
+        "difficulty": 2,
+        "audio": "/audio/lasning-badet-niva2.mp3",
+        "question": "Vad tycker vi är härligt?",
+        "choices": [
+          {
+            "id": 106,
+            "text": "Att bada"
+          },
+          {
+            "id": 107,
+            "text": "Att cykla"
+          },
+          {
+            "id": 108,
+            "text": "Att läsa"
+          }
+        ]
+      }
+    ],
     "/api/wordgame-exercises": [
       {
         "id": 50,

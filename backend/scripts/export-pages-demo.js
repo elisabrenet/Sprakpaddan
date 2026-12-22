@@ -12,6 +12,7 @@ try {
         '/api/sound-categories': categories,
         '/api/exercises': await listPronunciationExercises(pool),
         '/api/reading-exercises': await choiceExercises(pool, 'reading'),
+        '/api/reading-exercises?level=2': await choiceExercises(pool, 'reading', null, 2),
         '/api/wordgame-exercises': await choiceExercises(pool, 'word_game'),
     }
 

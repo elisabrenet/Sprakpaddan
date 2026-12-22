@@ -14,8 +14,7 @@ function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
     const [difficulty, setDifficulty] = useState(1)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
-    const [error, setError] = useState<FeedbackState>('')
-    const [message, setMessage] = useState<FeedbackState>('')
+    const [result, setResult] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
 
     useEffect(() => {
@@ -28,7 +27,7 @@ function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
                 const data: { difficulty: number } = await response.json()
                 if (!controller.signal.aborted) setDifficulty(data.difficulty)
             } catch {
-                if (!controller.signal.aborted) setError('readingLevelLoad')
+                if (!controller.signal.aborted) setResult('readingLevelLoad')
             } finally {
                 if (!controller.signal.aborted) setLoading(false)
             }
@@ -40,8 +39,7 @@ function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
     async function save() {
         setSaving(true)
         onSavingChange(true)
-        setError('')
-        setMessage('')
+        setResult('')
         try {
             const response = await panelFetch(`/api/children/${childId}/reading-settings`, {
                 method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -49,9 +47,9 @@ function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
             })
             if (response.status === 401) return
             if (!response.ok) throw new Error()
-            setMessage('readingLevelSaved')
+            setResult('readingLevelSaved')
         } catch {
-            setError('readingLevelSave')
+            setResult('readingLevelSave')
         } finally {
             setSaving(false)
             onSavingChange(false)
@@ -63,10 +61,10 @@ function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
             <h3>{readingLevel.title.replace('{name}', () => nickname)}</h3>
             {loading ? <p role="status">{readingLevel.loading}</p> : (
                 <>
-                    {error && !message && <p role="alert">{feedback[error]}</p>}
-                    {error === 'readingLevelLoad' ? (
+                    {result && result !== 'readingLevelSaved' && <p role="alert">{feedback[result]}</p>}
+                    {result === 'readingLevelLoad' ? (
                         <button className="exercise-button" type="button" onClick={() => {
-                            setError(''); setLoading(true); setRetry((value) => value + 1)
+                            setResult(''); setLoading(true); setRetry((value) => value + 1)
                         }}>{buttons.retry}</button>
                     ) : (
                         <form className="training-settings-form" onSubmit={(event) => { event.preventDefault(); save() }}>
@@ -76,7 +74,7 @@ function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
                                     <label key={level} className="training-option">
                                         <input type="radio" name={`reading-level-${childId}`} value={level}
                                             checked={difficulty === level} onChange={() => {
-                                                setDifficulty(level); setError(''); setMessage('')
+                                                setDifficulty(level); setResult('')
                                             }} />
                                         {level === 1 ? readingLevel.levelOne : readingLevel.levelTwo}
                                     </label>
@@ -88,8 +86,8 @@ function ReadingLevelSettings({ childId, nickname, onSavingChange }: Props) {
                                 <button type="submit" className="exercise-button" disabled={saving}>
                                     {saving ? buttons.saving : buttons.saveReadingLevel}
                                 </button>
-                                {message && (
-                                    <span role="status" aria-label={feedback[message]}>
+                                {result === 'readingLevelSaved' && (
+                                    <span role="status" aria-label={feedback[result]}>
                                         <svg className="answer-icon answer-icon-correct" viewBox="0 0 24 24"
                                             fill="none" stroke="currentColor" strokeWidth="3"
                                             strokeLinecap="round" aria-hidden="true">

@@ -60,11 +60,14 @@ export function createChildrenRouter(pool) {
         res.status(201).json({ profile: result.rows[0] })
     })
 
+    router.param('id', (req, res, next, value) => {
+        const id = parseId(value)
+        if (!validId(id)) return res.status(400).json({ error: 'Ogiltig barnprofil.' })
+        req.childProfileId = id
+        next()
+    })
+
     router.patch('/:id', async (req, res) => {
-        const id = parseId(req.params.id)
-        if (!validId(id)) {
-            return res.status(400).json({ error: 'Ogiltig barnprofil.' })
-        }
         const input = profileInput(req.body)
         if (!input) {
             return res.status(400).json({ error: 'Ange ett smeknamn med 1–30 tecken och välj en avatar.' })
@@ -73,27 +76,22 @@ export function createChildrenRouter(pool) {
             `UPDATE child_profiles SET nickname = $1, avatar = $2
              WHERE id = $3 AND parent_account_id = $4
              RETURNING id, nickname, avatar`,
-            [input.nickname, input.avatar, id, req.parentAccount.id]
+            [input.nickname, input.avatar, req.childProfileId, req.parentAccount.id]
         )
         if (!result.rows[0]) return res.status(404).json({ error: 'Barnprofilen kunde inte hittas.' })
         res.json({ profile: result.rows[0] })
     })
 
     async function ownProfile(req, res, next) {
-        const id = parseId(req.params.id)
-        if (!validId(id)) {
-            return res.status(400).json({ error: 'Ogiltig barnprofil.' })
-        }
         const result = await pool.query(
             'SELECT id FROM child_profiles WHERE id = $1 AND parent_account_id = $2',
-            [id, req.parentAccount.id]
+            [req.childProfileId, req.parentAccount.id]
         )
         if (!result.rows[0]) return res.status(404).json({ error: 'Barnprofilen kunde inte hittas.' })
-        req.childProfileId = id
         next()
     }
 
-    router.delete('/:id', ownProfile, async (req, res) => {
+    router.delete('/:id', async (req, res) => {
         const result = await pool.query(
             'DELETE FROM child_profiles WHERE id = $1 AND parent_account_id = $2 RETURNING id',
             [req.childProfileId, req.parentAccount.id]

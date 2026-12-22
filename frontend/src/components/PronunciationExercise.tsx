@@ -310,7 +310,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                             <div className="sentence-with-audio">
                             <h3><SentenceWords text={exercise.text}
                                     onPlay={(path) => void playAudio(path)} /></h3>
-                            <ListenButton onClick={playSentence} onStop={stopPlayback} disabled={!exercise.audio || recordingActive} />
+                            <ListenButton onClick={playSentence} disabled={!exercise.audio || recordingActive} />
                             </div>
                             {!exercise.audio && <p>{pronunciation.missingAudio}</p>}
 

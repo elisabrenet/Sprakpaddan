@@ -13,10 +13,10 @@ function config(kind) {
     return kinds[kind]
 }
 
-export async function choiceExercises(db, kind, childId = null) {
+export async function choiceExercises(db, kind, childId = null, readingLevel = null) {
     const { table } = config(kind)
-    const exercises = await listExercises(db, kind, null, childId)
-    const questions = await db.query(
+    const exercises = await listExercises(db, kind, null, childId, readingLevel)
+    const { rows: questions } = await db.query(
         `SELECT q.exercise_id, q.question, e.image_path AS image,
                 json_agg(json_build_object('id', c.id, 'text', c.text) ORDER BY c.position) AS choices
          FROM ${table}_questions q JOIN ${table}_choices c ON c.exercise_id = q.exercise_id
@@ -26,14 +26,15 @@ export async function choiceExercises(db, kind, childId = null) {
          HAVING count(*) = 3 AND count(*) FILTER (WHERE c.is_correct) = 1`,
         [exercises.map((exercise) => exercise.id)]
     )
-    const byId = new Map(questions.rows.map((question) => [question.exercise_id, question]))
-    return exercises.filter((exercise) => byId.has(exercise.id)).map((exercise) => {
+    const byId = new Map(questions.map((question) => [question.exercise_id, question]))
+    return exercises.flatMap((exercise) => {
         const question = byId.get(exercise.id)
+        if (!question) return []
         // Ordet lagras för historiken men visas inte som facit i bildfrågan.
         const content = kind === 'word_game'
             ? { id: exercise.id, difficulty: exercise.difficulty, image: question.image }
             : exercise
-        return { ...content, question: question.question, choices: question.choices }
+        return [{ ...content, question: question.question, choices: question.choices }]
     })
 }
 
