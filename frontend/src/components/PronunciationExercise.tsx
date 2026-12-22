@@ -151,7 +151,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
 
     async function playAudio(path: string, sentence = false) {
         const audio = audioRef.current
-        if (!audio || recordingActive) return
+        if (!audio || (sentence && recordingActive)) return
 
         recordingAudioRef.current?.pause()
         setError('')
@@ -308,7 +308,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                                 {pronunciation.instructions}
                             </p>
                             <div className="sentence-with-audio">
-                            <h3><SentenceWords text={exercise.text} disabled={recordingActive}
+                            <h3><SentenceWords text={exercise.text}
                                     onPlay={(path) => void playAudio(path)} /></h3>
                             <ListenButton onClick={playSentence} onStop={stopPlayback} disabled={!exercise.audio || recordingActive} />
                             </div>
