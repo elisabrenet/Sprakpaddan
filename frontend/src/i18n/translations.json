@@ -107,6 +107,55 @@
             "gameOver": "Du dog...",
             "finished": "Snyggt jobbat!"
         },
+        "wordGame": {
+            "chooseGame": "Vad vill du spela?",
+            "mode": "Spelsätt",
+            "words": "Se bilden och välj ordet",
+            "pictures": "Lyssna och hitta bilden",
+            "theme": "Tema",
+            "themes": {
+                "all": "Blandat",
+                "animals": "Djur",
+                "home": "Hemma",
+                "forest": "I skogen"
+            },
+            "missions": {
+                "all": "Hjälp grodan lösa {count} bildfrågor!",
+                "animals": "Hjälp grodan hitta {count} djur!",
+                "home": "Hjälp grodan hitta {count} saker hemma!",
+                "forest": "Hjälp grodan lösa {count} frågor i skogen!"
+            },
+            "empty": "Det finns inga frågor för det här valet. Prova ett annat tema eller spelsätt.",
+            "singleMission": "Hjälp grodan lösa en fråga!",
+            "start": "Starta uppdraget",
+            "listen": "Lyssna på ordet",
+            "pickPicture": "Lyssna och hitta bilden",
+            "hint": "Be grodan om en ledtråd",
+            "progress": "{completed} av {total} frågor klara",
+            "completed": "Uppdraget är klart!",
+            "review": "Öva på de här orden",
+            "newMission": "Välj ett nytt uppdrag",
+            "hardWords": "Ord att öva på",
+            "hints": {
+                "Kyckling": "Det är en liten fågel som säger pip.",
+                "Stjärna": "Du kan se den lysa på natthimlen.",
+                "Säng": "Här lägger du dig när du ska sova.",
+                "Räv": "Djuret har ofta röd päls och en yvig svans.",
+                "Ring": "Du kan bära den på ett finger.",
+                "Hjärta": "Det är en form som ofta betyder kärlek.",
+                "Cykel": "Du trampar för att komma fram.",
+                "Björn": "Det är ett stort djur som kan gå i ide på vintern.",
+                "Böcker": "De har sidor som du kan bläddra i.",
+                "Skog": "Här växer många träd tillsammans.",
+                "Katt": "Djuret kan jama och spinna.",
+                "Mus": "Djuret är litet och har en lång, smal svans.",
+                "Bord": "Du kan ställa en tallrik på det.",
+                "Hare": "Djuret har långa öron och springer fort.",
+                "Kjol": "Plagget sitter runt midjan och har inga byxben.",
+                "Kruka": "Du kan plantera en blomma i den.",
+                "Tårta": "Den brukar serveras på kalas och kan ha ljus på toppen."
+            }
+        },
         "recording": {
             "requesting": "Väntar på mikrofonen…",
             "recording": "Spelar in…",
@@ -369,6 +418,55 @@
             "roundSize": "How many exercises shall we do?",
             "gameOver": "You died...",
             "finished": "Well done!"
+        },
+        "wordGame": {
+            "chooseGame": "What would you like to play?",
+            "mode": "Game mode",
+            "words": "Look and pick the word",
+            "pictures": "Listen and find the picture",
+            "theme": "Theme",
+            "themes": {
+                "all": "Mixed",
+                "animals": "Animals",
+                "home": "At home",
+                "forest": "In the forest"
+            },
+            "missions": {
+                "all": "Help the frog solve {count} picture questions!",
+                "animals": "Help the frog find {count} animals!",
+                "home": "Help the frog find {count} things at home!",
+                "forest": "Help the frog solve {count} questions in the forest!"
+            },
+            "empty": "There are no questions for this selection. Try another theme or game mode.",
+            "singleMission": "Help the frog solve one question!",
+            "start": "Start the mission",
+            "listen": "Listen to the word",
+            "pickPicture": "Listen and find the picture",
+            "hint": "Ask the frog for a clue",
+            "progress": "{completed} of {total} questions complete",
+            "completed": "Mission complete!",
+            "review": "Practise these words",
+            "newMission": "Choose a new mission",
+            "hardWords": "Words to practise",
+            "hints": {
+                "Kyckling": "It is a little bird that goes cheep.",
+                "Stjärna": "You can see it shining in the night sky.",
+                "Säng": "You lie down here when you go to sleep.",
+                "Räv": "This animal often has red fur and a bushy tail.",
+                "Ring": "You can wear it on your finger.",
+                "Hjärta": "It is a shape that often stands for love.",
+                "Cykel": "You pedal to make it move.",
+                "Björn": "It is a big animal that may hibernate in winter.",
+                "Böcker": "They have pages you can turn.",
+                "Skog": "Many trees grow here together.",
+                "Katt": "This animal can meow and purr.",
+                "Mus": "This animal is small and has a long, thin tail.",
+                "Bord": "You can put a plate on it.",
+                "Hare": "This animal has long ears and runs fast.",
+                "Kjol": "This goes around your waist and has no separate legs.",
+                "Kruka": "You can plant a flower in it.",
+                "Tårta": "You often have it at a birthday party with candles on top."
+            }
         },
         "recording": {
             "requesting": "Waiting for the microphone…",

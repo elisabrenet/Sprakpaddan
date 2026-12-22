@@ -3,6 +3,8 @@ import ListenButton from './ListenButton'
 import SentenceWords from './SentenceWords'
 import HomeReturnButton from './HomeReturnButton'
 import ExerciseHeading from './ExerciseHeading'
+import { WordGameIcon, WordGameMascot, WordGameOptions, WordGamePicture, WordGameProgress } from './WordGameControls'
+import { getWordGameCard, matchesWordGameTheme, pictureChoices, type WordGameCard, type WordGameMode, type WordGameTheme } from '../data/wordGame'
 import readingQuestionAudio from '../data/readingQuestionAudio.json'
 import { fetchExercise, isDemo, publicAsset } from '../demo'
 import { shuffle } from '../utils/shuffle'
@@ -19,14 +21,8 @@ const modes = {
     },
 } as const
 
-const wordgameImage = '/img/ordspel1.png'
-const wordgameImageBounds = [
-    '40 61 176 176', '258 61 176 176', '475 61 176 176', '694 61 176 176', '911 61 176 176', '1129 61 176 176',
-    '40 290 176 176', '258 290 176 176', '475 290 176 176', '694 290 176 176', '911 290 176 176', '1129 290 176 176',
-    '146 518 176 176', '365 518 176 176', '583 518 176 176', '802 518 176 176', '1021 518 176 176',
-]
-
 const maxLives = 4
+const wordGameRoundSize = 5
 const initialRoundProgress = { score: 0, lives: maxLives }
 type RoundProgress = typeof initialRoundProgress
 
@@ -62,7 +58,11 @@ type ChoiceExerciseProps = {
     onReturnToStart: () => void
     onProfileUnavailable: () => void
 }
+type ChoiceOption = ChoiceItem['choices'][number] & { card?: WordGameCard }
+type QuestionGame = { mode: WordGameMode; theme: WordGameTheme; index: number; total: number }
+
 type ChoiceQuestionProps = {
+    game?: QuestionGame
     mode: ChoiceMode
     exercise: ChoiceItem
     apiUrl: string
@@ -76,19 +76,26 @@ type ChoiceQuestionProps = {
 }
 
 function ChoiceQuestion({
-    mode, exercise, apiUrl, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
+    mode, exercise, game, apiUrl, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
     onNext, onBusyChange, onProfileUnavailable,
 }: ChoiceQuestionProps) {
-    const { buttons, choice: text, feedback } = useTranslations()
+    const { buttons, choice: text, feedback, wordGame } = useTranslations()
     const questionAudio = mode === 'reading'
         ? (readingQuestionAudio as Record<string, string>)[exercise.question] : undefined
-    const imageSlot = exercise.image?.startsWith(wordgameImage + '#') ? Number(exercise.image.split('#')[1]) : 0
-    const imageBounds = wordgameImageBounds[imageSlot - 1]
+    const wordCard = getWordGameCard(exercise.image)
+    const picturePrompt = game?.mode === 'pictures' ? wordCard : undefined
+    const pictureAudio = picturePrompt?.audio
+    const [promptHeard, setPromptHeard] = useState(false)
+    const [hintOpen, setHintOpen] = useState(false)
     const [imageError, setImageError] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
     const audioRef = useRef<HTMLAudioElement>(null)
-    const [choices] = useState(() => shuffle(exercise.choices))
+    const [choices] = useState<ChoiceOption[]>(() => picturePrompt && game
+        ? pictureChoices(picturePrompt, game.theme).map((card) => ({ id: card.id, text: card.word, card }))
+        : shuffle(exercise.choices))
     const nextButton = useRef<HTMLButtonElement>(null)
+    const finishTimeout = useRef<number | undefined>(undefined)
+    const isLastWordGameQuestion = game !== undefined && game.index === game.total - 1
     const runId = useRef<string | null>(null)
     const pendingAnswer = useRef<{ choiceId: number; requestId: string } | null>(null)
     const [busy, setBusy] = useState(false)
@@ -100,7 +107,10 @@ function ChoiceQuestion({
 
     useEffect(() => {
         const audio = audioRef.current
-        return () => audio?.pause()
+        return () => {
+            audio?.pause()
+            window.clearTimeout(finishTimeout.current)
+        }
     }, [])
 
     useEffect(() => {
@@ -117,6 +127,7 @@ function ChoiceQuestion({
         audio.currentTime = 0
         try {
             await audio.play()
+            if (picturePrompt) setPromptHeard(true)
         } catch (error) {
             if (error instanceof DOMException && error.name === 'AbortError') return
             setAudioError('audioPlay')
@@ -143,8 +154,28 @@ function ChoiceQuestion({
         void feedback.play().catch(() => {})
     }
 
+    function applyAnswer(choiceId: number, isCorrect: boolean) {
+        playFeedback(isCorrect)
+        onAnswer(isCorrect)
+        if (isCorrect && isLastReadingQuestion) {
+            onNext()
+            return
+        }
+        setSelectedChoice(choiceId)
+        setCorrect(isCorrect)
+        setAnswerResults((results) => ({ ...results, [choiceId]: isCorrect }))
+        if (isCorrect && isLastWordGameQuestion) {
+            finishTimeout.current = window.setTimeout(onNext, 1500)
+        }
+        if (!isCorrect) pendingAnswer.current = null
+    }
+
     async function answer(choiceId: number) {
         if (busy || correct) return
+        if (picturePrompt) {
+            applyAnswer(choiceId, choiceId === picturePrompt.id)
+            return
+        }
         setBusy(true)
         onBusyChange(true)
         setSelectedChoice(choiceId)
@@ -168,16 +199,7 @@ function ChoiceQuestion({
                 setError(apiFeedback(data.error, 'answerCheck'))
                 return
             }
-            playFeedback(data.correct)
-            onAnswer(data.correct)
-            if (data.correct && isLastReadingQuestion) {
-                onNext()
-                return
-            }
-            setSelectedChoice(data.choiceId)
-            setCorrect(data.correct)
-            setAnswerResults((results) => ({ ...results, [data.choiceId]: data.correct }))
-            if (!data.correct) pendingAnswer.current = null
+            applyAnswer(data.choiceId, data.correct)
         } catch {
             setError('answerRetry')
         } finally {
@@ -188,22 +210,31 @@ function ChoiceQuestion({
 
     return (
         <div className="exercise-card-layout">
-            <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}`}>
+            <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}${picturePrompt ? ' wordgame-listening' : ''}`}>
                 <RoundStatus {...roundProgress} />
+                {game && <WordGameProgress completed={game.index + Number(correct)} total={game.total} />}
                 {mode === 'wordgame' ? (
                     <>
-                        <h2>{text.identifyImage}</h2>
-                        <div className="wordgame-picture">
-                            {imageBounds ? (
-                                <svg viewBox={imageBounds} role="img" aria-label={text.imageDescription}>
-                                    <image href={publicAsset(wordgameImage)} width="1344" height="756"
-                                        onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
-                                </svg>
-                            ) : (
-                                <img src={exercise.image ? publicAsset(exercise.image) : undefined} alt={text.imageDescription}
-                                    onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                        <div className="wordgame-prompt">
+                            <h2>{picturePrompt ? wordGame.pickPicture : text.identifyImage}</h2>
+                            {pictureAudio && (
+                                <button type="button" className="exercise-button wordgame-listen"
+                                    onClick={() => void playAudio(pictureAudio)}>
+                                    <WordGameIcon type="listen" />{wordGame.listen}
+                                </button>
                             )}
                         </div>
+                        {!picturePrompt && (
+                            <div className="wordgame-picture">
+                                {wordCard ? (
+                                    <WordGamePicture card={wordCard} label={text.imageDescription}
+                                        onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                                ) : (
+                                    <img src={exercise.image ? publicAsset(exercise.image) : undefined} alt={text.imageDescription}
+                                        onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                                )}
+                            </div>
+                        )}
                         {imageError && <p role="alert">{text.imageError}</p>}
                     </>
                 ) : (
@@ -213,14 +244,15 @@ function ChoiceQuestion({
                         {exercise.audio && <ListenButton onClick={() => void playAudio(exercise.audio!)} onStop={stopPlayback} />}
                     </div>
                 )}
-                {mode === 'reading' && <>
-                <audio ref={audioRef} src={exercise.audio ? publicAsset(exercise.audio) : undefined} preload="none"
-                    onError={() => setAudioError('audioLoad')} />
+                {(mode === 'reading' || picturePrompt) && (
+                    <audio ref={audioRef} src={exercise.audio ? publicAsset(exercise.audio) : undefined} preload="none"
+                        onError={() => setAudioError('audioLoad')} />
+                )}
                 {audioError && <p role="alert">{feedback[audioError]}</p>}
-                </>}
                 <fieldset className={mode === 'wordgame' ? 'wordgame-answers' : 'reading-question'}
-                    aria-label={mode === 'wordgame' ? text.identifyImage : undefined}
-                    disabled={busy || correct || (mode === 'wordgame' && (!imageLoaded || imageError))}>
+                    aria-label={mode === 'wordgame' ? (picturePrompt ? wordGame.pickPicture : text.identifyImage) : undefined}
+                    disabled={busy || correct || (mode === 'wordgame' && (!imageLoaded || imageError))
+                        || (!!picturePrompt && !promptHeard)}>
                     {mode === 'reading' && <legend>{questionAudio ? (
                         <button type="button" className="reading-question-audio"
                             onClick={() => void playAudio(questionAudio)}
@@ -233,12 +265,20 @@ function ChoiceQuestion({
                             </svg>
                         </button>
                     ) : exercise.question}</legend>}
-                    <div className="reading-choices">
+                    <div className={picturePrompt ? "reading-choices wordgame-picture-choices" : "reading-choices"}>
                         {choices.map((choice) => (
                             <button key={choice.id} type="button"
                                 className={`reading-choice${selectedChoice === choice.id ? ' reading-choice-selected' : ''}`}
+                                data-answer={game && answerResults[choice.id] !== undefined
+                                    ? (answerResults[choice.id] ? 'correct' : 'wrong') : undefined}
                                 aria-pressed={selectedChoice === choice.id} onClick={() => answer(choice.id)}>
-                                <span lang="sv">{choice.text}</span>
+                                {choice.card ? (
+                                    <>
+                                        <span className="visually-hidden" lang="sv">{choice.text}</span>
+                                        <WordGamePicture card={choice.card}
+                                            onLoad={() => setImageLoaded(true)} onError={() => setImageError(true)} />
+                                    </>
+                                ) : <span lang="sv">{choice.text}</span>}
                                 {answerResults[choice.id] !== undefined && (
                                     <svg className={`answer-icon ${answerResults[choice.id] ? 'answer-icon-correct' : 'answer-icon-wrong'}`}
                                         viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
@@ -253,21 +293,34 @@ function ChoiceQuestion({
                         ))}
                     </div>
                 </fieldset>
+                {wordCard && !correct && Object.values(answerResults).includes(false) && (
+                    hintOpen ? (
+                        <div className="wordgame-hint-row">
+                            <WordGameMascot className="wordgame-hint-mascot" variant="speech" />
+                            <p className="wordgame-hint" role="status">{wordGame.hints[wordCard.word]}</p>
+                        </div>
+                    ) : (
+                        <button type="button" className="account-mode-button wordgame-hint-button"
+                            onClick={() => setHintOpen(true)}><WordGameIcon type="hint" />{wordGame.hint}</button>
+                    )
+                )}
                 {error && <p role="alert">{feedback[error]}</p>}
             </section>
-            {correct && (
+            {correct && !isLastWordGameQuestion && (
                 <button ref={nextButton} type="button" className="exercise-button choice-next-button" onClick={() => {
                     audioRef.current?.pause()
                     feedbackRef.current?.pause()
                     onNext()
-                }}>{mode === 'reading' ? buttons.nextSentence : buttons.next}</button>
+                }}>{mode === 'reading' ? buttons.nextSentence : buttons.next}
+                    {game && <WordGameIcon type="next" />}
+                </button>
             )}
         </div>
     )
 }
 
 function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }: ChoiceExerciseProps) {
-    const { buttons, choice: text, feedback, home, readingLevel } = useTranslations()
+    const { buttons, choice: text, feedback, home, readingLevel, wordGame } = useTranslations()
     const { api, loadError } = modes[mode]
     const apiUrl = childId === null ? `/api/${api}` : `/api/children/${childId}/${api}`
     const [demoReadingLevel, setDemoReadingLevel] = useState<1 | 2 | null>(null)
@@ -280,11 +333,23 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     const [index, setIndex] = useState(0)
     const [busy, setBusy] = useState(false)
     const [roundSize, setRoundSize] = useState<number | null>(null)
+    const [gameMode, setGameMode] = useState<WordGameMode>('words')
+    const [theme, setTheme] = useState<WordGameTheme>('all')
+    const [gameRound, setGameRound] = useState<ChoiceItem[] | null>(null)
+    const [difficult, setDifficult] = useState<ChoiceItem[]>([])
+    const difficultWords = difficult.flatMap((item) => {
+        const card = getWordGameCard(item.image)
+        return card ? [card.word] : []
+    })
     const [roundProgress, setRoundProgress] = useState(initialRoundProgress)
     const gameOver = roundProgress.lives === 0
-    const round = mode === 'reading' ? exercises.slice(0, roundSize ?? 0) : exercises
-    const finished = mode === 'reading' && round.length > 0 && index >= round.length
-    const exercise = round[mode === 'reading' ? index : index % round.length]
+    const round = mode === 'reading' ? exercises.slice(0, roundSize ?? 0) : gameRound ?? []
+    const finished = round.length > 0 && index >= round.length
+    const exercise = round[index]
+    const available = mode === 'wordgame' ? exercises.filter((item) => {
+        const card = getWordGameCard(item.image)
+        return matchesWordGameTheme(card, theme) && (gameMode === 'words' || !!card?.audio)
+    }) : []
     const finishHeading = useRef<HTMLHeadingElement>(null)
     const feedbackRef = useRef<HTMLAudioElement>(null)
 
@@ -332,22 +397,32 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     }
 
     function recordAnswer(correct: boolean) {
+        if (!correct && gameRound && exercise) {
+            setDifficult((words) => words.includes(exercise) ? words : [...words, exercise])
+        }
         setRoundProgress(({ score, lives }) => correct
             ? { score: score + 100, lives }
             : { score, lives: Math.max(0, lives - 1) })
     }
 
-    function restartRound() {
+    function resetRound() {
         feedbackRef.current?.pause()
         setRoundProgress(initialRoundProgress)
-        setExercises(shuffle(exercises))
         setIndex(0)
     }
 
+    function restartRound() {
+        resetRound()
+        setExercises(shuffle(exercises))
+    }
+
+    function startWordGame(items: ChoiceItem[]) {
+        resetRound()
+        setDifficult([])
+        setGameRound(shuffle(items).slice(0, wordGameRoundSize))
+    }
+
     function nextExercise() {
-        if (mode === 'wordgame' && (index + 1) % exercises.length === 0) {
-            setExercises(shuffle(exercises))
-        }
         setIndex((current) => current + 1)
     }
 
@@ -387,6 +462,42 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                             onClick={() => startRound(exercises.length)}>{buttons.allExercises}</button>
                     </div>
                 </section>
+            ) : mode === 'wordgame' && exercises.length > 0 && gameRound === null ? (
+                <WordGameOptions game={gameMode} theme={theme} count={Math.min(available.length, wordGameRoundSize)}
+                    onGameChange={setGameMode} onThemeChange={setTheme} onStart={() => startWordGame(available)} />
+            ) : gameRound && (gameOver || finished) ? (
+                <section className="pronunciation-card exercise-status-card wordgame-panel wordgame-result" aria-labelledby="wordgame-result-title">
+                    <header className="wordgame-banner">
+                        <h2 ref={finishHeading} id="wordgame-result-title" tabIndex={-1}>
+                            {gameOver ? text.gameOver : wordGame.completed}
+                        </h2>
+                        <WordGameMascot className="wordgame-banner-mascot" />
+                    </header>
+                    <RoundStatus {...roundProgress} />
+                    <WordGameProgress completed={index} total={gameRound.length} />
+                    {difficultWords.length > 0 && (
+                        <div className="wordgame-review">
+                            <h3>{wordGame.hardWords}</h3>
+                            <ul lang="sv" role="list">
+                                {difficultWords.map((word) => <li key={word}>{word}</li>)}
+                            </ul>
+                        </div>
+                    )}
+                    <div className="reading-finish-actions">
+                        {difficult.length > 0 && (
+                            <button type="button" className="exercise-button"
+                                onClick={() => startWordGame(difficult)}>{wordGame.review}</button>
+                        )}
+                        {gameOver && (
+                            <button type="button" className="exercise-button"
+                                onClick={() => startWordGame(gameRound)}>{buttons.tryAgain}</button>
+                        )}
+                        <button type="button" className="exercise-button wordgame-secondary" onClick={() => {
+                            resetRound()
+                            setGameRound(null)
+                        }}>{wordGame.newMission}</button>
+                    </div>
+                </section>
             ) : gameOver ? (
                 <section className="pronunciation-card exercise-status-card" aria-labelledby="game-over-title">
                     <RoundStatus {...roundProgress} />
@@ -409,6 +520,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                 </section>
             ) : exercise ? (
                 <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} apiUrl={apiUrl}
+                    game={gameRound ? { mode: gameMode, theme, index, total: gameRound.length } : undefined}
                     feedbackRef={feedbackRef} isLastReadingQuestion={mode === 'reading' && index === round.length - 1}
                     roundProgress={roundProgress} onAnswer={recordAnswer}
                     onNext={nextExercise} onBusyChange={setBusy}
