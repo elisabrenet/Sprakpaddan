@@ -103,7 +103,6 @@ function AppContent({ language, setLanguage }: {
             </>
           )}
         </main>
-        <div className="home-floor" aria-hidden="true" />
       </div>
     )
   }
@@ -149,7 +148,6 @@ function AppContent({ language, setLanguage }: {
             imageLabel={t.home.cardFrog} onSelect={() => setPage('wordgame')} />
         </nav>
       </div>
-      <div className="home-floor" aria-hidden="true" />
     </main>
   )
 }
