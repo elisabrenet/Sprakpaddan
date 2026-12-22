@@ -167,8 +167,8 @@
             "title": "Läsnivå för {name}",
             "loading": "Hämtar läsnivå…",
             "choose": "Välj svårighetsgrad för lästräningen",
-            "levelOne": "Nivå 1 – en kort mening",
-            "levelTwo": "Nivå 2 – två–tre meningar",
+            "levelOne": "Lätt",
+            "levelTwo": "Medium",
             "info": "Valet gäller lästräningen. Båda nivåerna har tre svarsalternativ och följer de valda träningsljuden.",
             "audio": "Nivå 2 har längre texter med ljudstöd."
         },
@@ -430,8 +430,8 @@
             "title": "Reading level for {name}",
             "loading": "Loading reading level…",
             "choose": "Choose the reading difficulty",
-            "levelOne": "Level 1 – one short sentence",
-            "levelTwo": "Level 2 – two or three sentences",
+            "levelOne": "Easy",
+            "levelTwo": "Medium",
             "info": "This setting applies to reading practice. Both levels offer three answer choices and use the selected practice sounds.",
             "audio": "Level 2 has longer texts with audio support."
         },
