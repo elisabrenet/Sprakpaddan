@@ -136,7 +136,7 @@ function ChoiceQuestion({
         const feedback = feedbackRef.current
         if (!feedback) return
         feedback.pause()
-        feedback.volume = 0.3
+        feedback.volume = 0.1
         feedback.src = publicAsset(isCorrect ? '/audio/ratt.mp3' : '/audio/fel.mp3')
         feedback.currentTime = 0
         // Visuell återkoppling fungerar även om ljudet inte kan spelas.
