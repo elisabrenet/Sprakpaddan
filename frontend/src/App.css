@@ -229,7 +229,8 @@
 }
 
 .training-page .exercise-button,
-.reading-choice {
+.reading-choice,
+.exercise-game-status strong > span {
   font-family: Arial, sans-serif;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -862,9 +863,16 @@
 }
 
 .exercise-game-status {
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  color: #123f39;
+}
+
+.exercise-game-status strong > span {
+  font-size: 1rem;
 }
 
 .exercise-game-status img {
@@ -1227,8 +1235,7 @@
 .training-page .wordgame-primary,
 .training-page .wordgame-listen,
 .training-page .wordgame-card + .choice-next-button,
-.wordgame-card .exercise-game-status strong,
-.wordgame-result .exercise-game-status strong {
+.exercise-game-status strong {
   font-family: 'Pixelify Sans', Arial, sans-serif;
   font-size: 1.125rem;
 }
@@ -1237,15 +1244,6 @@
   width: min(100%, 300px);
   margin-top: clamp(32px, 5vw, 44px);
   margin-bottom: clamp(14px, 2.5vw, 24px);
-}
-
-.wordgame-card .exercise-game-status,
-.wordgame-result .exercise-game-status {
-  justify-content: space-between;
-  gap: 4px 8px;
-  margin-bottom: 6px;
-  padding: 6px 8px;
-  color: var(--wordgame-ink);
 }
 
 .wordgame-result .exercise-game-status {

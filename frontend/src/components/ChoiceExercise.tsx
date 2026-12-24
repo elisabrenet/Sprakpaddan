@@ -28,9 +28,10 @@ type RoundProgress = typeof initialRoundProgress
 
 function RoundStatus({ score, lives }: RoundProgress) {
     const { choice: text } = useTranslations()
+    const [scoreLabel, scoreSuffix] = text.score.split('{score}')
     return (
         <div className="reading-finish-actions exercise-game-status" role="status">
-            <strong>{text.score.replace('{score}', String(score))}</strong>
+            <strong>{scoreLabel}<span>{score}</span>{scoreSuffix}</strong>
             <span role="img" aria-label={text.lives.replace('{lives}', String(lives)).replace('{max}', String(maxLives))}>
                 {Array.from({ length: maxLives }, (_, index) => (
                     <img key={index} width={25} height={25} alt=""
@@ -164,7 +165,7 @@ function ChoiceQuestion({
         setSelectedChoice(choiceId)
         setAnswerResults((results) => ({ ...results, [choiceId]: isCorrect }))
         if (isCorrect && isLastWordGameQuestion) {
-            finishTimeout.current = window.setTimeout(onNext, 1500)
+            finishTimeout.current = window.setTimeout(onNext, 500)
         }
         if (!isCorrect) pendingAnswer.current = null
     }
