@@ -12,13 +12,30 @@ type Capture = {
     stream?: MediaStream
     recorder?: MediaRecorder
     timeout?: number
+    restoreAudioSession?: () => void
 }
 
 const recordingLimitMs = 20_000
 
+function prepareRecordingAudioSession() {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (!session) return
+    const previousType = session.type
+    try {
+        session.type = 'play-and-record'
+    } catch {
+        return
+    }
+    return () => {
+        try { session.type = previousType } catch { /* Safari kan neka ett byte av ljudläge. */ }
+    }
+}
+
 function releaseCapture(capture: Capture) {
     window.clearTimeout(capture.timeout)
     capture.stream?.getTracks().forEach((track) => track.stop())
+    capture.restoreAudioSession?.()
+    capture.restoreAudioSession = undefined
 }
 
 function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChange }: Props) {
@@ -76,6 +93,7 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
         audioRef.current?.pause()
 
         try {
+            capture.restoreAudioSession = prepareRecordingAudioSession()
             capture.stream = await navigator.mediaDevices.getUserMedia({ audio: true })
             if (captureRef.current !== capture) {
                 releaseCapture(capture)

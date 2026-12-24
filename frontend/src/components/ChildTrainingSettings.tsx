@@ -21,8 +21,7 @@ function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrain
     const [loadError, setLoadError] = useState<FeedbackState>('')
     const [retry, setRetry] = useState(0)
     const [saving, setSaving] = useState(false)
-    const [error, setError] = useState<FeedbackState>('')
-    const [message, setMessage] = useState<FeedbackState>('')
+    const [result, setResult] = useState<FeedbackState>('')
 
     useEffect(() => {
         const controller = new AbortController()
@@ -49,16 +48,11 @@ function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrain
         return () => controller.abort()
     }, [childId, retry, panelFetch])
 
-    function clearFeedback() {
-        setError('')
-        setMessage('')
-    }
-
     async function saveSettings(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         setSaving(true)
         onSavingChange(true)
-        clearFeedback()
+        setResult('')
         try {
             const response = await panelFetch(`/api/children/${childId}/training`, {
                 method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -68,14 +62,14 @@ function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrain
             if (response.status === 401) return
             const data: TrainingSettings & { error?: string } = await response.json()
             if (!response.ok) {
-                setError(apiFeedback(data.error, 'trainingSave'))
+                setResult(apiFeedback(data.error, 'trainingSave'))
                 return
             }
             setAllCategories(data.allCategories)
             setSelected(data.categoryCodes)
-            setMessage('trainingSaved')
+            setResult('trainingSaved')
         } catch {
-            setError('trainingSaveRetry')
+            setResult('trainingSaveRetry')
         } finally {
             setSaving(false)
             onSavingChange(false)
@@ -101,12 +95,12 @@ function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrain
                         <legend>{training.choose}</legend>
                         <label className="training-option">
                             <input type="radio" name="training-scope" checked={allCategories}
-                                onChange={() => { setAllCategories(true); clearFeedback() }} />
+                                onChange={() => { setAllCategories(true); setResult('') }} />
                             {training.all}
                         </label>
                         <label className="training-option">
                             <input type="radio" name="training-scope" checked={!allCategories}
-                                onChange={() => { setAllCategories(false); clearFeedback() }} />
+                                onChange={() => { setAllCategories(false); setResult('') }} />
                             {training.select}
                         </label>
                     </fieldset>
@@ -122,7 +116,7 @@ function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrain
                                                 setSelected((current) => checked
                                                     ? [...current, category.code]
                                                     : current.filter((code) => code !== category.code))
-                                                clearFeedback()
+                                                setResult('')
                                             }} />
                                         {pronunciationCategories.soundName.replace('{symbol}', () => soundSymbol(category.name))}
                                     </label>
@@ -130,11 +124,11 @@ function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrain
                             </div>
                             <div className="child-profile-actions">
                                 <button type="button" className="account-mode-button"
-                                    onClick={() => { setSelected(categories.map((category) => category.code)); clearFeedback() }}>
+                                    onClick={() => { setSelected(categories.map((category) => category.code)); setResult('') }}>
                                     {buttons.selectAll}
                                 </button>
                                 <button type="button" className="account-mode-button"
-                                    onClick={() => { setSelected([]); clearFeedback() }}>{buttons.clearSelection}</button>
+                                    onClick={() => { setSelected([]); setResult('') }}>{buttons.clearSelection}</button>
                             </div>
                         </fieldset>
                     )}
@@ -142,8 +136,9 @@ function ChildTrainingSettings({ childId, nickname, onSavingChange }: ChildTrain
                     <button type="submit" className="exercise-button" disabled={saving || (!allCategories && selected.length === 0)}>
                         {saving ? buttons.saving : buttons.savePracticeSounds}
                     </button>
-                    {error && <p role="alert">{feedback[error]}</p>}
-                    {message && <p role="status">{feedback[message]}</p>}
+                    {result && (
+                        <p role={result === 'trainingSaved' ? 'status' : 'alert'}>{feedback[result]}</p>
+                    )}
                 </form>
             )}
         </div>

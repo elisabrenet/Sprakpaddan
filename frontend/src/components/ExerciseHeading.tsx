@@ -1,8 +1,8 @@
-type Props = { title: string; categoryName?: string }
+type Props = { title: string }
 
-function ExerciseHeading({ title, categoryName }: Props) {
+function ExerciseHeading({ title }: Props) {
   return (
-    <header className={`pronunciation-heading${categoryName ? ' pronunciation-heading-with-category' : ''}`}>
+    <header className="pronunciation-heading">
       <h1 className="pronunciation-title">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path fill="currentColor" fillRule="evenodd"
@@ -10,7 +10,6 @@ function ExerciseHeading({ title, categoryName }: Props) {
         </svg>
         <span>{title}</span>
       </h1>
-      {categoryName && <h2 className="pronunciation-category-cloud">{categoryName}</h2>}
     </header>
   )
 }

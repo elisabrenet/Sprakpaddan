@@ -293,7 +293,7 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
                 </button>
                 <HomeReturnButton onClick={onReturnToStart} disabled={savingCompletion} />
             </nav>
-            <ExerciseHeading title={home.pronunciation} categoryName={categoryName} />
+            <ExerciseHeading title={home.pronunciation} />
             <div className="exercise-card-layout">
                 <section className="pronunciation-card pronunciation-exercise-card" aria-label={pronunciation.category.replace('{category}', () => categoryName)}>
                     {loading ? (

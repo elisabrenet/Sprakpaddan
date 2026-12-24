@@ -16,6 +16,7 @@ function config(kind) {
 export async function choiceExercises(db, kind, childId = null, readingLevel = null) {
     const { table } = config(kind)
     const exercises = await listExercises(db, kind, null, childId, readingLevel)
+    if (exercises.length === 0) return []
     const { rows: questions } = await db.query(
         `SELECT q.exercise_id, q.question, e.image_path AS image,
                 json_agg(json_build_object('id', c.id, 'text', c.text) ORDER BY c.position) AS choices

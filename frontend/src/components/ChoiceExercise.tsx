@@ -66,6 +66,7 @@ type ChoiceQuestionProps = {
     mode: ChoiceMode
     exercise: ChoiceItem
     apiUrl: string
+    busy: boolean
     feedbackRef: RefObject<HTMLAudioElement | null>
     isLastReadingQuestion: boolean
     roundProgress: RoundProgress
@@ -76,7 +77,7 @@ type ChoiceQuestionProps = {
 }
 
 function ChoiceQuestion({
-    mode, exercise, game, apiUrl, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
+    mode, exercise, game, apiUrl, busy, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
     onNext, onBusyChange, onProfileUnavailable,
 }: ChoiceQuestionProps) {
     const { buttons, choice: text, feedback, wordGame } = useTranslations()
@@ -98,10 +99,9 @@ function ChoiceQuestion({
     const isLastWordGameQuestion = game !== undefined && game.index === game.total - 1
     const runId = useRef<string | null>(null)
     const pendingAnswer = useRef<{ choiceId: number; requestId: string } | null>(null)
-    const [busy, setBusy] = useState(false)
-    const [correct, setCorrect] = useState(false)
     const [selectedChoice, setSelectedChoice] = useState<number | null>(null)
     const [answerResults, setAnswerResults] = useState<Record<number, boolean>>({})
+    const correct = Object.values(answerResults).includes(true)
     const [error, setError] = useState<FeedbackState>('')
     const [audioError, setAudioError] = useState<FeedbackState>('')
 
@@ -162,7 +162,6 @@ function ChoiceQuestion({
             return
         }
         setSelectedChoice(choiceId)
-        setCorrect(isCorrect)
         setAnswerResults((results) => ({ ...results, [choiceId]: isCorrect }))
         if (isCorrect && isLastWordGameQuestion) {
             finishTimeout.current = window.setTimeout(onNext, 1500)
@@ -176,7 +175,6 @@ function ChoiceQuestion({
             applyAnswer(choiceId, choiceId === picturePrompt.id)
             return
         }
-        setBusy(true)
         onBusyChange(true)
         setSelectedChoice(choiceId)
         setError('')
@@ -203,7 +201,6 @@ function ChoiceQuestion({
         } catch {
             setError('answerRetry')
         } finally {
-            setBusy(false)
             onBusyChange(false)
         }
     }
@@ -519,7 +516,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
                     </div>
                 </section>
             ) : exercise ? (
-                <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} apiUrl={apiUrl}
+                <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} apiUrl={apiUrl} busy={busy}
                     game={gameRound ? { mode: gameMode, theme, index, total: gameRound.length } : undefined}
                     feedbackRef={feedbackRef} isLastReadingQuestion={mode === 'reading' && index === round.length - 1}
                     roundProgress={roundProgress} onAnswer={recordAnswer}
