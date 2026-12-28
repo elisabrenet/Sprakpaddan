@@ -36,7 +36,7 @@
   max-width: calc(100% - 4px);
   border: 3px solid #123f39;
   border-radius: 10px;
-  background-color: #216e5e;
+  background-color: var(--control-background, #216e5e);
   color: var(--color-on-button);
   box-shadow: 4px 4px 0 #123f39;
   font-family: 'Pixelify Sans', Arial, sans-serif;
@@ -52,7 +52,7 @@
 .listen-icon-button:hover:not(:disabled),
 .reading-choice:hover:not(:disabled),
 .profile-picker-button:hover:not(:disabled) {
-  background-color: #287e6b;
+  background-color: var(--control-hover, #287e6b);
 }
 
 .exercise-button:active:not(:disabled),
@@ -98,13 +98,19 @@
   gap: clamp(8px, 1.5vw, 12px);
 }
 
-.sound-category-row .exercise-button {
+.sound-category-row .exercise-button,
+.parent-page .child-profile-list>li,
+.profile-picker-button,
+.home-activity {
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
+}
+
+.sound-category-row .exercise-button {
   justify-content: center;
   gap: 2px;
-  min-width: 0;
   min-height: clamp(56px, 11svh, 88px);
   padding: clamp(3px, calc(2svh - 10px), 8px) 4px;
   background-color: var(--color-option);
@@ -236,15 +242,19 @@
   letter-spacing: 0.01em;
 }
 
-.training-page .pronunciation-card {
-  flex-shrink: 0;
+.training-page .pronunciation-card,
+.parent-page>section {
   width: calc(100% - 6px);
   margin: 0 auto;
-  padding: var(--pron-card-padding);
   border: 3px solid #123f39;
   border-radius: 12px;
   background-color: var(--color-panel);
   box-shadow: 6px 6px 0 #123f39;
+}
+
+.training-page .pronunciation-card {
+  flex-shrink: 0;
+  padding: var(--pron-card-padding);
 }
 
 .pronunciation-card h2 {
@@ -494,14 +504,8 @@
 }
 
 .parent-page>section {
-  width: calc(100% - 6px);
   max-width: 820px;
-  margin: 0 auto;
   padding: clamp(20px, 4vw, 32px);
-  border: 3px solid #123f39;
-  border-radius: 12px;
-  background-color: var(--color-panel);
-  box-shadow: 6px 6px 0 #123f39;
   text-align: center;
 }
 
@@ -571,11 +575,7 @@
 }
 
 .parent-page .child-profile-list>li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   position: relative;
-  min-width: 0;
   gap: 20px;
   padding: 16px;
   border: 3px solid #123f39;
@@ -819,7 +819,8 @@
   max-width: 560px;
 }
 
-.training-settings-form fieldset {
+.training-settings-form fieldset,
+.avatar-picker {
   min-width: 0;
   margin: 0;
   padding: 16px;
@@ -913,6 +914,12 @@
   flex-shrink: 0;
 }
 
+.recording-button,
+.recording-playback-button {
+  --control-background: #216e5e;
+  --control-hover: #287e6b;
+}
+
 .recording-status {
   font-family: 'Pixelify Sans', Arial, sans-serif;
   font-weight: 600;
@@ -936,21 +943,25 @@
   height: 24px;
 }
 
-.pronunciation-word {
-  display: inline;
-  margin: 0;
-  padding: 2px 0;
+.pronunciation-word,
+.reading-question-audio {
   border: 0;
-  border-radius: 3px;
   background: transparent;
   color: inherit;
   font: inherit;
-  line-height: inherit;
-  word-spacing: inherit;
   text-decoration: underline dotted;
   text-underline-offset: 0.18em;
   cursor: pointer;
   max-width: 100%;
+}
+
+.pronunciation-word {
+  display: inline;
+  margin: 0;
+  padding: 2px 0;
+  border-radius: 3px;
+  line-height: inherit;
+  word-spacing: inherit;
   overflow-wrap: anywhere;
 }
 
@@ -998,25 +1009,14 @@
 }
 
 .reading-question-audio {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
   min-height: 44px;
   padding: 4px;
-  border: 0;
   border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
   line-height: 1.4;
-  text-decoration: underline dotted;
-  text-underline-offset: 0.18em;
-  cursor: pointer;
 }
 
-.reading-question-audio svg {
+.reading-question-audio svg,
+.answer-icon {
   flex-shrink: 0;
   width: 24px;
   height: 24px;
@@ -1225,7 +1225,9 @@
 
 .wordgame-primary,
 .wordgame-listen,
-.wordgame-card + .choice-next-button {
+.wordgame-card + .choice-next-button,
+.reading-question-audio,
+.wordgame-hint-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1409,9 +1411,6 @@
 }
 
 .wordgame-hint-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
 }
 
@@ -1480,12 +1479,6 @@
   min-width: min(160px, 100% - 4px);
 }
 
-.answer-icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
 .answer-icon-wrong {
   color: #bf2020;
 }
@@ -1531,14 +1524,10 @@
 }
 
 .profile-picker-button {
-  display: flex;
   margin-inline: auto;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-width: 0;
   aspect-ratio: 1;
   padding: 12px 8px;
   font-size: 1rem;
@@ -1560,11 +1549,7 @@
 }
 
 .avatar-picker {
-  min-width: 0;
-  margin: 0;
   padding: 12px;
-  border: 1px solid #718a78;
-  border-radius: 8px;
 }
 
 .avatar-picker .avatar-option {
@@ -1754,10 +1739,6 @@
 }
 
 .home-activity {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
   text-align: center;
 }
 

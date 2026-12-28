@@ -157,13 +157,9 @@ function ChildProfiles({ onSelectProfile, parentEmail, onLogout, loggingOut, acc
                         disabled={busyWithProfile || loggingOut || loading || Boolean(loadError)}
                         aria-expanded={formOpen} aria-controls="child-profile-form"
                         onClick={() => {
-                            if (formOpen) {
-                                resetForm()
-                                return
-                            }
                             resetForm()
-                            setMessage('')
-                            setFormOpen(true)
+                            if (!formOpen) setMessage('')
+                            setFormOpen(!formOpen)
                         }}>{buttons.addChildProfile}</button>
                 </div>
                 {accountError && <p role="alert">{feedback[accountError]}</p>}

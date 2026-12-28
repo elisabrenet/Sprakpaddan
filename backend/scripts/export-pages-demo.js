@@ -22,11 +22,13 @@ try {
     }
 
     const { rows } = await pool.query(`
-        SELECT exercise_id, id FROM reading_choices WHERE is_correct
-        UNION ALL
-        SELECT exercise_id, id FROM wordgame_choices WHERE is_correct
+        SELECT exercise_id, array_agg(id ORDER BY id) AS ids FROM (
+            SELECT exercise_id, id FROM reading_choices WHERE is_correct
+            UNION ALL
+            SELECT exercise_id, id FROM wordgame_choices WHERE is_correct
+        ) correct_choices GROUP BY exercise_id
     `)
-    const answers = Object.fromEntries(rows.map(row => [row.exercise_id, row.id]))
+    const answers = Object.fromEntries(rows.map(row => [row.exercise_id, row.ids]))
 
     await writeFile(
         new URL('../../frontend/public/demo.json', import.meta.url),

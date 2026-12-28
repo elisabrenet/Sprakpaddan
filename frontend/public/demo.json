@@ -689,6 +689,42 @@
             "id": 34,
             "text": "Ner i sjön"
           }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Vart går barnet?",
+            "choices": [
+              {
+                "id": 172,
+                "text": "Till skolan"
+              },
+              {
+                "id": 196,
+                "text": "Till sjön"
+              },
+              {
+                "id": 220,
+                "text": "Till affären"
+              }
+            ]
+          },
+          {
+            "question": "Vilket djur ser barnet vid vattnet?",
+            "choices": [
+              {
+                "id": 173,
+                "text": "En räv"
+              },
+              {
+                "id": 197,
+                "text": "En katt"
+              },
+              {
+                "id": 221,
+                "text": "En hund"
+              }
+            ]
+          }
         ]
       },
       {
@@ -709,6 +745,42 @@
           {
             "id": 35,
             "text": "På bordet"
+          }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Var hittar Maja ringen?",
+            "choices": [
+              {
+                "id": 174,
+                "text": "På stolen"
+              },
+              {
+                "id": 198,
+                "text": "I fickan"
+              },
+              {
+                "id": 222,
+                "text": "Under sängen"
+              }
+            ]
+          },
+          {
+            "question": "Vad hämtar Maja till ringen och pärlan?",
+            "choices": [
+              {
+                "id": 175,
+                "text": "En liten ask"
+              },
+              {
+                "id": 199,
+                "text": "En stor väska"
+              },
+              {
+                "id": 223,
+                "text": "En skål"
+              }
+            ]
           }
         ]
       },
@@ -731,6 +803,42 @@
             "id": 36,
             "text": "Blå"
           }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Vad ser Sara genom fönstret?",
+            "choices": [
+              {
+                "id": 176,
+                "text": "En fågel"
+              },
+              {
+                "id": 200,
+                "text": "En stjärna"
+              },
+              {
+                "id": 224,
+                "text": "En ballong"
+              }
+            ]
+          },
+          {
+            "question": "Vart går Sara sedan?",
+            "choices": [
+              {
+                "id": 177,
+                "text": "Till skolan"
+              },
+              {
+                "id": 201,
+                "text": "In i köket"
+              },
+              {
+                "id": 225,
+                "text": "Ut på gården"
+              }
+            ]
+          }
         ]
       },
       {
@@ -751,6 +859,42 @@
           {
             "id": 60,
             "text": "En räv"
+          }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Hur många armar har roboten?",
+            "choices": [
+              {
+                "id": 178,
+                "text": "Tre"
+              },
+              {
+                "id": 202,
+                "text": "Två"
+              },
+              {
+                "id": 226,
+                "text": "Fyra"
+              }
+            ]
+          },
+          {
+            "question": "Var sätter Rami teckningen?",
+            "choices": [
+              {
+                "id": 179,
+                "text": "I lådan"
+              },
+              {
+                "id": 203,
+                "text": "På väggen"
+              },
+              {
+                "id": 227,
+                "text": "Under bordet"
+              }
+            ]
           }
         ]
       },
@@ -773,6 +917,42 @@
             "id": 66,
             "text": "Skridskor"
           }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Vad gör vi när vi kommer ner?",
+            "choices": [
+              {
+                "id": 180,
+                "text": "Spelar boll"
+              },
+              {
+                "id": 204,
+                "text": "Äter middag"
+              },
+              {
+                "id": 228,
+                "text": "Stannar och vilar"
+              }
+            ]
+          },
+          {
+            "question": "Hur tar vi oss upp igen?",
+            "choices": [
+              {
+                "id": 181,
+                "text": "Med liften"
+              },
+              {
+                "id": 205,
+                "text": "Med bussen"
+              },
+              {
+                "id": 229,
+                "text": "Med båten"
+              }
+            ]
+          }
         ]
       },
       {
@@ -793,6 +973,42 @@
           {
             "id": 72,
             "text": "Köttbullar"
+          }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Vad får vi till köttbullarna?",
+            "choices": [
+              {
+                "id": 182,
+                "text": "Ris och fisk"
+              },
+              {
+                "id": 206,
+                "text": "Potatis och sås"
+              },
+              {
+                "id": 230,
+                "text": "Bröd och ost"
+              }
+            ]
+          },
+          {
+            "question": "Vad gör vi efter maten?",
+            "choices": [
+              {
+                "id": 183,
+                "text": "Tittar på film"
+              },
+              {
+                "id": 207,
+                "text": "Går till skolan"
+              },
+              {
+                "id": 231,
+                "text": "Hjälps åt att duka av"
+              }
+            ]
           }
         ]
       },
@@ -815,6 +1031,42 @@
             "id": 78,
             "text": "En vante"
           }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Hur bär hunden tillbaka bollen?",
+            "choices": [
+              {
+                "id": 184,
+                "text": "I munnen"
+              },
+              {
+                "id": 208,
+                "text": "På ryggen"
+              },
+              {
+                "id": 232,
+                "text": "Med svansen"
+              }
+            ]
+          },
+          {
+            "question": "Var leker vi med hunden?",
+            "choices": [
+              {
+                "id": 185,
+                "text": "På stranden"
+              },
+              {
+                "id": 209,
+                "text": "På gräset"
+              },
+              {
+                "id": 233,
+                "text": "I skogen"
+              }
+            ]
+          }
         ]
       },
       {
@@ -835,6 +1087,42 @@
           {
             "id": 84,
             "text": "En örn"
+          }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Var flyger örnen?",
+            "choices": [
+              {
+                "id": 186,
+                "text": "Under bron"
+              },
+              {
+                "id": 210,
+                "text": "Över havet"
+              },
+              {
+                "id": 234,
+                "text": "Över skogen"
+              }
+            ]
+          },
+          {
+            "question": "Vad har örnen för vingar?",
+            "choices": [
+              {
+                "id": 187,
+                "text": "Stora vingar"
+              },
+              {
+                "id": 211,
+                "text": "Små vingar"
+              },
+              {
+                "id": 235,
+                "text": "Inga vingar"
+              }
+            ]
           }
         ]
       },
@@ -857,6 +1145,42 @@
             "id": 90,
             "text": "I vattnet"
           }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Vad vattnar Maja fröna med?",
+            "choices": [
+              {
+                "id": 188,
+                "text": "En flaska"
+              },
+              {
+                "id": 212,
+                "text": "En liten kanna"
+              },
+              {
+                "id": 236,
+                "text": "En hink"
+              }
+            ]
+          },
+          {
+            "question": "Var får krukan stå?",
+            "choices": [
+              {
+                "id": 189,
+                "text": "Under sängen"
+              },
+              {
+                "id": 213,
+                "text": "I badrummet"
+              },
+              {
+                "id": 237,
+                "text": "I fönstret"
+              }
+            ]
+          }
         ]
       },
       {
@@ -877,6 +1201,42 @@
           {
             "id": 96,
             "text": "Om en kvart"
+          }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Vad köper vi innan filmen?",
+            "choices": [
+              {
+                "id": 190,
+                "text": "Popcorn"
+              },
+              {
+                "id": 214,
+                "text": "Glass"
+              },
+              {
+                "id": 238,
+                "text": "Godis"
+              }
+            ]
+          },
+          {
+            "question": "Vad väntar vi på innan filmen börjar?",
+            "choices": [
+              {
+                "id": 191,
+                "text": "Att solen ska gå upp"
+              },
+              {
+                "id": 215,
+                "text": "Att lamporna ska släckas"
+              },
+              {
+                "id": 239,
+                "text": "Att maten ska bli klar"
+              }
+            ]
           }
         ]
       },
@@ -899,6 +1259,42 @@
             "id": 102,
             "text": "Lördag"
           }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Vilket lag möter vi?",
+            "choices": [
+              {
+                "id": 192,
+                "text": "En grupp lärare"
+              },
+              {
+                "id": 216,
+                "text": "Ett lag med bara vuxna"
+              },
+              {
+                "id": 240,
+                "text": "Ett lag från en annan skola"
+              }
+            ]
+          },
+          {
+            "question": "Vad äter vi efter matchen?",
+            "choices": [
+              {
+                "id": 193,
+                "text": "Frukt"
+              },
+              {
+                "id": 217,
+                "text": "Soppa"
+              },
+              {
+                "id": 241,
+                "text": "Popcorn"
+              }
+            ]
+          }
         ]
       },
       {
@@ -919,6 +1315,42 @@
           {
             "id": 108,
             "text": "Att läsa"
+          }
+        ],
+        "additionalQuestions": [
+          {
+            "question": "Hur är vattnet i sjön?",
+            "choices": [
+              {
+                "id": 194,
+                "text": "Kallt"
+              },
+              {
+                "id": 218,
+                "text": "Varmt"
+              },
+              {
+                "id": 242,
+                "text": "Isigt"
+              }
+            ]
+          },
+          {
+            "question": "Vad äter vi efter badet?",
+            "choices": [
+              {
+                "id": 195,
+                "text": "Pannkakor"
+              },
+              {
+                "id": 219,
+                "text": "Glass"
+              },
+              {
+                "id": 243,
+                "text": "Smörgåsar"
+              }
+            ]
           }
         ]
       }
@@ -1543,52 +1975,170 @@
     ]
   },
   "answers": {
-    "41": 1,
-    "42": 11,
-    "43": 21,
-    "44": 13,
-    "45": 5,
-    "46": 24,
-    "47": 16,
-    "48": 8,
-    "49": 27,
-    "50": 1,
-    "51": 5,
-    "52": 9,
-    "53": 10,
-    "54": 14,
-    "55": 18,
-    "56": 31,
-    "57": 35,
-    "58": 30,
-    "59": 56,
-    "60": 59,
-    "61": 61,
-    "62": 64,
-    "63": 69,
-    "64": 72,
-    "65": 74,
-    "66": 77,
-    "67": 81,
-    "68": 84,
-    "69": 85,
-    "70": 88,
-    "71": 93,
-    "72": 96,
-    "73": 98,
-    "74": 101,
-    "75": 103,
-    "76": 106,
-    "77": 38,
-    "78": 40,
-    "79": 45,
-    "80": 47,
-    "81": 49,
-    "82": 54,
-    "83": 55,
-    "84": 59,
-    "85": 63,
-    "86": 64,
-    "87": 68
+    "41": [
+      1
+    ],
+    "42": [
+      11
+    ],
+    "43": [
+      21
+    ],
+    "44": [
+      13
+    ],
+    "45": [
+      5
+    ],
+    "46": [
+      24
+    ],
+    "47": [
+      16
+    ],
+    "48": [
+      8
+    ],
+    "49": [
+      27
+    ],
+    "50": [
+      1
+    ],
+    "51": [
+      5
+    ],
+    "52": [
+      9
+    ],
+    "53": [
+      10
+    ],
+    "54": [
+      14
+    ],
+    "55": [
+      18
+    ],
+    "56": [
+      31,
+      173,
+      196
+    ],
+    "57": [
+      35,
+      175,
+      222
+    ],
+    "58": [
+      30,
+      200,
+      225
+    ],
+    "59": [
+      56
+    ],
+    "60": [
+      59,
+      178,
+      203
+    ],
+    "61": [
+      61
+    ],
+    "62": [
+      64,
+      181,
+      228
+    ],
+    "63": [
+      69
+    ],
+    "64": [
+      72,
+      206,
+      231
+    ],
+    "65": [
+      74
+    ],
+    "66": [
+      77,
+      184,
+      209
+    ],
+    "67": [
+      81
+    ],
+    "68": [
+      84,
+      187,
+      234
+    ],
+    "69": [
+      85
+    ],
+    "70": [
+      88,
+      212,
+      237
+    ],
+    "71": [
+      93
+    ],
+    "72": [
+      96,
+      190,
+      215
+    ],
+    "73": [
+      98
+    ],
+    "74": [
+      101,
+      193,
+      240
+    ],
+    "75": [
+      103
+    ],
+    "76": [
+      106,
+      218,
+      243
+    ],
+    "77": [
+      38
+    ],
+    "78": [
+      40
+    ],
+    "79": [
+      45
+    ],
+    "80": [
+      47
+    ],
+    "81": [
+      49
+    ],
+    "82": [
+      54
+    ],
+    "83": [
+      55
+    ],
+    "84": [
+      59
+    ],
+    "85": [
+      63
+    ],
+    "86": [
+      64
+    ],
+    "87": [
+      68
+    ]
   }
 }

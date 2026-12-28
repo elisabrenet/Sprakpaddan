@@ -68,20 +68,18 @@ function ChildProfilePicker({ onSelectProfile, onParentPanel, onReturnToStart, o
                         <ParentSettingsButton onClick={onParentPanel} />
                     </>
                 ) : (
-                    <>
-                        <ul className="profile-picker-list">
-                            {profiles.map((profile) => (
-                                <li key={profile.id}>
-                                    <button type="button" className="profile-picker-button"
-                                        aria-label={buttons.selectNamedProfile.replace('{name}', () => profile.nickname)}
-                                        onClick={() => onSelectProfile(profile)}>
-                                        <ProfileAvatar code={profile.avatar} className="profile-picker-avatar" />
-                                        <span>{profile.nickname}</span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </>
+                    <ul className="profile-picker-list">
+                        {profiles.map((profile) => (
+                            <li key={profile.id}>
+                                <button type="button" className="profile-picker-button"
+                                    aria-label={buttons.selectNamedProfile.replace('{name}', () => profile.nickname)}
+                                    onClick={() => onSelectProfile(profile)}>
+                                    <ProfileAvatar code={profile.avatar} className="profile-picker-avatar" />
+                                    <span>{profile.nickname}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
                 )}
             </div>
         </>

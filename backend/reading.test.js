@@ -267,6 +267,48 @@ test('lästräning genom API och PostgreSQL', async (t) => {
             assert.equal(guest.length, 18)
             assert.ok(guest.every((exercise) => exercise.difficulty === 1))
         })
+        await t.test('medium har tre separata frågor per berättelse utan att befintlig historik ändras', async () => {
+            const originalChoices = (await pool.query('SELECT id, exercise_id, position, text, is_correct FROM reading_choices ORDER BY id')).rows
+            const historyBefore = (await pool.query('SELECT * FROM exercise_completions ORDER BY id')).rows
+            const schemaSql = await readFile(new URL('./db/reading.sql', import.meta.url), 'utf8')
+            const questionSeed = await readFile(new URL('./db/seed-reading-questions.sql', import.meta.url), 'utf8')
+            for (let pass = 0; pass < 2; pass++) {
+                await pool.query(schemaSql)
+                await pool.query(questionSeed)
+            }
+            assert.deepEqual((await pool.query(
+                'SELECT id, exercise_id, position, text, is_correct FROM reading_choices WHERE question_number = 1 ORDER BY id'
+            )).rows, originalChoices)
+            assert.deepEqual((await pool.query('SELECT * FROM exercise_completions ORDER BY id')).rows, historyBefore)
+            assert.equal((await pool.query('SELECT count(*)::int AS n FROM reading_questions')).rows[0].n, 54)
+            assert.equal((await pool.query('SELECT count(*)::int AS n FROM reading_choices')).rows[0].n, 162)
+
+            await request(`/children/${childId}/reading-settings`, { method: 'PUT', cookie, body: { difficulty: 2 } })
+            const medium = await (await request(`/children/${childId}/reading-exercises`, { cookie })).json()
+            assert.equal(medium.length, 12)
+            for (const story of medium) {
+                const variants = [story, ...story.additionalQuestions]
+                assert.equal(variants.length, 3)
+                assert.equal(new Set(variants.map((item) => item.question)).size, 3)
+                assert.equal(new Set(variants.flatMap((item) => item.choices.map((choice) => choice.id))).size, 9)
+                for (const variant of variants) {
+                    assert.equal(variant.choices.length, 3)
+                    for (const choice of variant.choices) {
+                        assert.deepEqual(Object.keys(choice).sort(), ['id', 'text'])
+                        const response = await request(`/reading-exercises/${story.id}/answers`, {
+                            method: 'POST', body: { choiceId: choice.id },
+                        })
+                        assert.equal(response.status, 200)
+                        const expected = (await pool.query('SELECT is_correct FROM reading_choices WHERE id = $1', [choice.id])).rows[0].is_correct
+                        assert.equal((await response.json()).correct, expected)
+                    }
+                }
+            }
+            const easy = await (await request('/reading-exercises')).json()
+            assert.equal(easy.length, 18)
+            assert.ok(easy.every((story) => story.additionalQuestions === undefined))
+        })
+
     } finally {
         if (server) await new Promise((resolve) => server.close(resolve))
         await pool.end()

@@ -22,12 +22,12 @@ WHERE e.text = s.text AND e.exercise_type = 'reading' AND e.difficulty = 2
 
 INSERT INTO reading_questions (exercise_id, question)
 SELECT e.id, s.question FROM seed_reading_level2 s JOIN exercises e ON e.text = s.text AND e.exercise_type = 'reading'
-ON CONFLICT (exercise_id) DO NOTHING;
+ON CONFLICT (exercise_id, question_number) DO NOTHING;
 INSERT INTO reading_choices (exercise_id, position, text, is_correct)
 SELECT e.id, p.position, s.choices[p.position], p.position = s.correct_position
 FROM seed_reading_level2 s JOIN exercises e ON e.text = s.text AND e.exercise_type = 'reading'
 CROSS JOIN generate_series(1, 3) AS p(position)
-ON CONFLICT (exercise_id, position) DO NOTHING;
+ON CONFLICT (exercise_id, question_number, position) DO NOTHING;
 INSERT INTO exercise_sound_categories (exercise_id, sound_category_id)
 SELECT e.id, sc.id FROM seed_reading_level2 s JOIN exercises e ON e.text = s.text AND e.exercise_type = 'reading'
 JOIN sound_categories sc ON sc.code = ANY(s.categories)

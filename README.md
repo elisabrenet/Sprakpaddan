@@ -17,7 +17,7 @@ I demon kan du prova alla tre övningstyper utan konto. Barnprofiler, inställni
 ## Funktioner
 
 - **Uttalsträning.** Välj ett ljud eller läget Blandat. Lyssna på hela meningar eller på individuella ord. Du kan spela in dig själv och lyssna på klippet i webbläsaren.
-- **Lästräning.** Välj längd på omgången, läs eller lyssna på en text och svara på en fråga. Lästräningen har två nivåer.
+- **Lästräning.** Välj längd på omgången, läs eller lyssna på en text och svara på en fråga. Lästräningen har två nivåer. På medium får barnet en slumpad fråga av tre möjliga för varje berättelse.
 - **Ordspel.** Välj ordet som passar bilden. Ett rätt svar ger 100 poäng och varje fel kostar ett av fyra liv. Samma poäng- och livsystem används i lästräningen.
 - **Föräldravyn.** Skapa profiler, välj träningsljud och läsnivå och se de senaste registrerade övningarna.
 - **Språkval.** Gränssnittet finns på svenska och engelska. Övningarna är på svenska.

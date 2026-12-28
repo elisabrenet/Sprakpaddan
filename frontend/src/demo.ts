@@ -8,7 +8,7 @@ export function publicAsset(path: string) {
 
 type DemoData = {
     routes: Record<string, unknown>
-    answers: Record<string, number>
+    answers: Record<string, number[]>
 }
 
 let demoData: Promise<DemoData> | undefined
@@ -30,7 +30,7 @@ export async function fetchExercise(path: string, init?: RequestInit) {
     if (init?.method === 'POST' && answerRoute) {
         const { choiceId } = JSON.parse(String(init.body))
         return Response.json({
-            correct: answers[answerRoute[1]] === choiceId,
+            correct: answers[answerRoute[1]]?.includes(choiceId) ?? false,
             saved: false,
             choiceId,
         })

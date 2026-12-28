@@ -15,27 +15,41 @@ function config(kind) {
 
 export async function choiceExercises(db, kind, childId = null, readingLevel = null) {
     const { table } = config(kind)
+    const questionNumber = kind === 'reading' ? 'q.question_number' : '1'
+    const questionMatch = kind === 'reading' ? 'AND c.question_number = q.question_number' : ''
     const exercises = await listExercises(db, kind, null, childId, readingLevel)
     if (exercises.length === 0) return []
     const { rows: questions } = await db.query(
-        `SELECT q.exercise_id, q.question, e.image_path AS image,
+        `SELECT q.exercise_id, ${questionNumber} AS question_number, q.question, e.image_path AS image,
                 json_agg(json_build_object('id', c.id, 'text', c.text) ORDER BY c.position) AS choices
-         FROM ${table}_questions q JOIN ${table}_choices c ON c.exercise_id = q.exercise_id
+         FROM ${table}_questions q JOIN ${table}_choices c ON c.exercise_id = q.exercise_id ${questionMatch}
          JOIN exercises e ON e.id = q.exercise_id
          WHERE q.exercise_id = ANY($1::integer[])
-         GROUP BY q.exercise_id, q.question, e.image_path
-         HAVING count(*) = 3 AND count(*) FILTER (WHERE c.is_correct) = 1`,
+         GROUP BY q.exercise_id, q.question, e.image_path, ${questionNumber}
+         HAVING count(*) = 3 AND count(*) FILTER (WHERE c.is_correct) = 1
+         ORDER BY q.exercise_id, question_number`,
         [exercises.map((exercise) => exercise.id)]
     )
-    const byId = new Map(questions.map((question) => [question.exercise_id, question]))
+    const byId = new Map()
+    for (const { exercise_id, question, choices, image } of questions) {
+        const variants = byId.get(exercise_id) ?? []
+        variants.push({ question, choices, image })
+        byId.set(exercise_id, variants)
+    }
     return exercises.flatMap((exercise) => {
-        const question = byId.get(exercise.id)
-        if (!question) return []
+        const variants = byId.get(exercise.id)
+        if (!variants) return []
+        const [question, ...additionalQuestions] = variants
         // Ordet lagras för historiken men visas inte som facit i bildfrågan.
         const content = kind === 'word_game'
             ? { id: exercise.id, difficulty: exercise.difficulty, image: question.image }
             : exercise
-        return [{ ...content, question: question.question, choices: question.choices }]
+        return [{
+            ...content, question: question.question, choices: question.choices,
+            ...(additionalQuestions.length > 0 && {
+                additionalQuestions: additionalQuestions.map(({ question, choices }) => ({ question, choices })),
+            }),
+        }]
     })
 }
 

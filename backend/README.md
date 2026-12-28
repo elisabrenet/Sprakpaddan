@@ -156,12 +156,21 @@ PUT på samma adress tar { "difficulty": 1 } eller { "difficulty": 2 }.
 Båda kräver session och profilägarskap. Nivån påverkar bara läsövningslistan;
 profilens ljudurval används samtidigt. Gäster får nivå 1.
 
-npm run db:reading-levels förbereder inställningstabellen och tre nya texter
-genom db/seed-reading-level2.sql. Kommandot kan köras igen utan dubbletter.
-De tre texterna använder lasning-niva2-raven.mp3, lasning-niva2-ringen.mp3 och
-lasning-niva2-kjolen.mp3 i frontend/public/audio. Startdata kopplar ljudet även
-till befintliga texter utan att byta övnings-id eller påverka framstegen.
-Nivå 1 har fortsatt nio frågor med befintliga MP3-filer.
+npm run db:reading-levels förbereder båda läsnivåerna och kan köras igen utan
+dubbletter. Nivå 1 har 18 texter med en fråga var. Nivå 2 (medium) har 12
+berättelser med tre frågor var. db/seed-reading-questions.sql lägger till de två
+extra frågorna per berättelse. Uppgraderingen behåller övnings-id:n, befintliga
+svarsalternativ och sparad historik.
+
+API:t returnerar den ursprungliga frågan som question/choices och de två övriga
+i additionalQuestions. Gränssnittet slumpar en fråga när berättelsen öppnas och
+behåller samma fråga och svarsalternativ under nya försök.
+
+Frågetexter och ljudfilnamn finns i
+[ljudlistan för medium](../docs/reading-medium-questions.md). Alla 24 nya frågeljud
+är kopplade i frontend/src/data/readingQuestionAudio.json.
+Efter en databasuppdatering exporteras demon från backend med
+node --env-file=.env scripts/export-pages-demo.js.
 
 ## Barnets profilval
 

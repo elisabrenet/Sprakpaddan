@@ -52,6 +52,7 @@ type ChoiceItem = {
     image?: string
     question: string
     choices: { id: number; text: string }[]
+    additionalQuestions?: Pick<ChoiceItem, 'question' | 'choices'>[]
 }
 type ChoiceExerciseProps = {
     mode: ChoiceMode
@@ -78,10 +79,16 @@ type ChoiceQuestionProps = {
 }
 
 function ChoiceQuestion({
-    mode, exercise, game, apiUrl, busy, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
+    mode, exercise: item, game, apiUrl, busy, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
     onNext, onBusyChange, onProfileUnavailable,
 }: ChoiceQuestionProps) {
     const { buttons, choice: text, feedback, wordGame } = useTranslations()
+    // Välj en fråga per berättelse och behåll den under alla försök.
+    const [exercise] = useState(() => {
+        const questions = [item, ...(item.additionalQuestions ?? [])]
+        const selected = questions[Math.floor(Math.random() * questions.length)]
+        return { ...item, ...selected }
+    })
     const questionAudio = mode === 'reading'
         ? (readingQuestionAudio as Record<string, string>)[exercise.question] : undefined
     const wordCard = getWordGameCard(exercise.image)

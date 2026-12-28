@@ -23,12 +23,12 @@ const setups = {
         errorMessage: 'Träningstabellerna kunde inte skapas:',
     },
     'reading': {
-        files: ['reading.sql', 'seed-reading.sql', 'seed-reading-pairs.sql'],
+        files: ['reading.sql', 'seed-reading.sql', 'seed-reading-pairs.sql', 'seed-reading-questions.sql'],
         successMessage: 'Lästräningens tabeller och övningar är klara.',
         errorMessage: 'Lästräningen kunde inte förberedas:',
     },
     'reading-levels': {
-        files: ['training.sql', 'reading.sql', 'seed-reading-level2.sql', 'seed-reading-pairs.sql'],
+        files: ['training.sql', 'reading.sql', 'seed-reading-level2.sql', 'seed-reading-pairs.sql', 'seed-reading-questions.sql'],
         successMessage: 'Läsnivåerna och övningarna för båda nivåerna är klara.',
         errorMessage: 'Läsnivåerna kunde inte förberedas:',
     },

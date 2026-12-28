@@ -20,3 +20,20 @@ test('svarstexter behåller rätt id när alternativen byter plats', () => {
     assert.deepEqual(shuffle([]), [])
     assert.deepEqual(shuffle([choices[0]]), [choices[0]])
 })
+
+test('rätt svar kan hamna på alla tre platser och alla sex ordningar är möjliga', () => {
+    const choices = Object.freeze([{ id: 8, text: 'Räv' }, { id: 9, text: 'Ring' }, { id: 10, text: 'Säng' }])
+    const orders = new Set()
+    const correctPositions = new Set()
+    for (const first of [0, 0.5, 0.999]) {
+        for (const second of [0, 0.999]) {
+            const values = [first, second]
+            const result = shuffle(choices, () => values.shift())
+            orders.add(result.map((choice) => choice.id).join(','))
+            correctPositions.add(result.findIndex((choice) => choice.id === 8))
+            assert.ok(result.every((choice) => choices.includes(choice)))
+        }
+    }
+    assert.equal(orders.size, 6)
+    assert.deepEqual([...correctPositions].sort(), [0, 1, 2])
+})
