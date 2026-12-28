@@ -18,7 +18,7 @@ I demon kan du prova alla tre övningstyper utan konto. Barnprofiler, inställni
 
 - **Uttalsträning.** Välj ett ljud eller läget Blandat. Lyssna på hela meningar eller på individuella ord. Du kan spela in dig själv och lyssna på klippet i webbläsaren.
 - **Lästräning.** Välj längd på omgången, läs eller lyssna på en text och svara på en fråga. Lästräningen har två nivåer. På medium får barnet en slumpad fråga av tre möjliga för varje berättelse.
-- **Ordspel.** Välj ordet som passar bilden. Ett rätt svar ger 100 poäng och varje fel kostar ett av fyra liv. Samma poäng- och livsystem används i lästräningen.
+- **Ordspel.** Välj ordet som passar bilden eller lyssna på ett ord och hitta rätt bild. Välj tema och träna i korta omgångar med ledtrådar. Ett rätt svar ger 100 poäng och varje fel kostar ett av fyra liv. Samma poäng- och livsystem används i lästräningen.
 - **Föräldravyn.** Skapa profiler, välj träningsljud och läsnivå och se de senaste registrerade övningarna.
 - **Språkval.** Gränssnittet finns på svenska och engelska. Övningarna är på svenska.
 - **Skärmar i olika storlekar.** Layouten anpassar sig till mobil, surfplatta och dator.
@@ -54,15 +54,21 @@ Lösenord skyddas med scrypt och ett eget salt. Sessionscookien använder `HttpO
 
 ### Uttalsträning på dator
 
-![Uttalsträning på dator med ljudkategori, mening och mikrofon](docs/screenshots/uttalstraning-desktop.png)
+![Uttalsträning på dator med tydlig instruktion, tryckbara ord, mikrofon och uppspelning av den egna inspelningen](docs/screenshots/uttalstraning-desktop.png)
+
+### Lästräning på medium
+
+![Lästräning på medium med en längre berättelse, ljudknappar, en fråga, tre svarsalternativ samt poäng och hjärtan](docs/screenshots/lastraning-medium-desktop.png)
 
 ### Ordspel på mobil
 
-![Ordspelet på mobil med en stjärna, tre svarsalternativ och fyra hjärtan](docs/screenshots/ordspel-mobil.png)
+![Ordspelets Lyssna och hitta bilden på mobil med grodan på näckrosblad, ljudknapp, tre bildval samt poäng och hjärtan](docs/screenshots/ordspel-mobil.png)
 
 ### Övningslogg i föräldravyn
 
 ![Övningslogg för en fiktiv profil med tre övningar, datum och antal försök](docs/screenshots/ovningslogg.png)
+
+Loggbilden visar exempeldata för den fiktiva profilen Sam.
 
 ---
 
