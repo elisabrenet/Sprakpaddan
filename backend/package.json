@@ -12,7 +12,8 @@
     "db:reading": "node --env-file=.env scripts/run-setup.js reading",
     "db:reading-levels": "node --env-file=.env scripts/run-setup.js reading-levels",
     "db:wordgame": "node --env-file=.env scripts/run-setup.js wordgame",
-    "dev": "node --env-file=.env --watch server.js"
+    "dev": "node --env-file=.env --watch server.js",
+    "db:pond": "node --env-file=.env scripts/run-setup.js pond"
   },
   "keywords": [],
   "author": "",

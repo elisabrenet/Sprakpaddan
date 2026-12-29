@@ -1,6 +1,6 @@
 # 🐸 Språkpaddan
 
-Språkpaddan är mitt examensarbete inom frontendutveckling. Det är en webbapp för barn som vill öva på svenska. Barnet kan lyssna på meningar, träna läsförståelse och matcha ord med bilder.
+Språkpaddan är mitt examensarbete inom frontendutveckling. Det är en webbapp för barn som vill öva på svenska. Barnet kan lyssna på meningar, bygga meningar med ordkort, träna läsförståelse och matcha ord med bilder.
 
 Jag fick idén när jag hjälpte min lillebror med läxorna. Jag ville göra det enkelt för honom att öva hemma i sin egen takt. I den lokala appen kan en förälder skapa barnprofiler, välja träningsljud och läsnivå och följa övningarna i en logg.
 
@@ -10,20 +10,21 @@ Jag fick idén när jag hjälpte min lillebror med läxorna. Jag ville göra det
 
 [Prova Språkpaddan på GitHub Pages](https://elisabrenet.github.io/Sprakpaddan/)
 
-I demon kan du prova alla tre övningstyper utan konto. Barnprofiler, inställningar och sparade framsteg finns i den lokala appen med backend och databas.
+I demon kan du prova alla tre övningstyper utan konto. Barnprofiler, inställningar och sparade framsteg finns i den lokala appen med backend och databas. Dammen i demon sparas separat i samma webbläsare.
 
 ---
 
 ## Funktioner
 
 - **Uttalsträning.** Välj ett ljud eller läget Blandat. Lyssna på hela meningar eller på individuella ord. Du kan spela in dig själv och lyssna på klippet i webbläsaren.
-- **Lästräning.** Välj längd på omgången, läs eller lyssna på en text och svara på en fråga. Lästräningen har två nivåer. På medium får barnet en slumpad fråga av tre möjliga för varje berättelse.
-- **Ordspel.** Välj ordet som passar bilden eller lyssna på ett ord och hitta rätt bild. Välj tema och träna i korta omgångar med ledtrådar. Ett rätt svar ger 100 poäng och varje fel kostar ett av fyra liv. Samma poäng- och livsystem används i lästräningen.
+- **Lästräning.** Välj mellan Läs och svara och Bygg en mening. I Läs och svara väljer barnet omgångens längd, läser eller lyssnar på en text och svarar på en fråga. Det finns två nivåer, och på medium får barnet en slumpad fråga av tre möjliga för varje berättelse. I Bygg en mening lyssnar barnet och placerar blandade ordkort i samma ordning, i omgångar med upp till fem meningar. Ordkorten går att lyssna på och ta tillbaka.
+- **Ordspel.** Välj ordet som passar bilden eller lyssna på ett ord och hitta rätt bild. Välj tema och träna i korta omgångar med ledtrådar. Ett rätt svar ger 100 poäng och varje fel kostar ett av fyra liv. Samma poäng- och livsystem används i lästräningens Läs och svara.
+- **Grodans damm.** En färdig byggomgång ger en av sex saker: näckrosblad, blomma, sten, vass, svamp eller fjäril. Nya sorter som barnet saknar prioriteras. Dammen har 14 platser, direktflytt, platsbyte och möjlighet att ta tillbaka saker till samlingen. Barnet kan följa målen att samla alla sorter och klara tio byggomgångar. Samling, placeringar och mål finns kvar mellan omgångarna. I vanliga appen kräver dammen inloggning och en vald barnprofil. Varje profil har en egen samling och egna placeringar i databasen. Gäster kan öva utan dammbelöningar. Pages-demon har en separat damm som sparas i webbläsaren.
 - **Föräldravyn.** Skapa profiler, välj träningsljud och läsnivå och se de senaste registrerade övningarna.
 - **Språkval.** Gränssnittet finns på svenska och engelska. Övningarna är på svenska.
 - **Skärmar i olika storlekar.** Layouten anpassar sig till mobil, surfplatta och dator.
 
-Inspelningen stannar i webbläsaren och sparas inte i databasen. I en barnprofil registreras uttalsövningen när meningsljudet spelats klart. Inspelningen används för att barnet ska kunna lyssna på sig själv.
+Inspelningen stannar i webbläsaren och sparas inte i databasen. I en barnprofil registreras uttalsövningen när meningsljudet spelats klart. Inspelningen används för att barnet ska kunna lyssna på sig själv. Bygg en mening återanvänder de korta meningarna och ljudfilerna från uttalsträningen. Den nya övningen fungerar också i demon, men resultat från Bygg en mening sparas ännu inte i profilloggen. Belöningarna för färdiga byggomgångar och placeringarna i dammen sparas däremot separat.
 
 ---
 
@@ -107,6 +108,7 @@ Lägg sedan till tabeller och övningar för resten av appen.
 npm --prefix backend run db:accounts
 npm --prefix backend run db:children
 npm --prefix backend run db:progress
+npm --prefix backend run db:pond
 npm --prefix backend run db:training
 npm --prefix backend run db:reading
 npm --prefix backend run db:wordgame

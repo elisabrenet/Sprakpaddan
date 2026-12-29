@@ -4,6 +4,7 @@ import { authenticatedParent, protectAccountRequests } from './auth.js'
 import { listPronunciationExercises, readTraining, saveTraining } from './training.js'
 import { answerChoice, choiceExercises } from './choice-exercises.js'
 import { requireParentPanel } from './parent-panel.js'
+import { createPondRouter } from './pond.js'
 
 const avatars = [
     { code: 'frog', name: 'Groda', emoji: '🐸' },
@@ -99,6 +100,8 @@ export function createChildrenRouter(pool) {
         if (!result.rows[0]) return res.status(404).json({ error: 'Barnprofilen kunde inte hittas.' })
         res.sendStatus(204)
     })
+
+    router.use('/:id/pond', ownProfile, createPondRouter(pool))
 
     router.get('/:id/training', ownProfile, async (req, res) => {
         res.json(await readTraining(pool, req.childProfileId))

@@ -12,6 +12,11 @@ const setups = {
         successMessage: 'Tabellen för barnprofiler är klar.',
         errorMessage: 'Barnprofiltabellen kunde inte skapas:',
     },
+    'pond': {
+        files: ['pond.sql'],
+        successMessage: 'Tabellerna för grodans damm är klara.',
+        errorMessage: 'Dammen kunde inte förberedas:',
+    },
     'progress': {
         files: ['progress.sql'],
         successMessage: 'Tabellen för genomförda övningar är klar.',

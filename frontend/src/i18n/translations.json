@@ -309,6 +309,62 @@
             "choosePracticeSound": "Välj minst ett ljud eller välj Alla ljud.",
             "categoryGone": "En ljudkategori finns inte längre. Ladda om sidan och försök igen.",
             "exerciseNotFound": "Övningen hittades inte."
+        },
+        "sentenceBuilder": {
+            "title": "Bygg en mening",
+            "chooseActivity": "Vad vill du öva?",
+            "readAndAnswer": "Läs och svara",
+            "changeActivity": "Välj en annan övning",
+            "instructions": "Lyssna på meningen och lägg orden i samma ordning.",
+            "undoInstruction": "Tryck på ett valt ord för att ta tillbaka det.",
+            "yourSentence": "Din mening",
+            "placeholder": "Lägg orden här",
+            "wordBank": "Ord att välja",
+            "removeWord": "Ta tillbaka ordet {word}",
+            "check": "Kolla meningen",
+            "clear": "Börja om meningen",
+            "tryAgain": "Inte riktigt än. Lyssna igen och prova att flytta orden.",
+            "progress": "Mening {current} av {total}",
+            "completed": "Du har byggt {count} meningar!",
+            "loadError": "Meningarna kunde inte hämtas. Försök igen.",
+            "empty": "Det finns inga meningar med ljud här ännu."
+        },
+        "pond": {
+            "title": "Min damm",
+            "open": "Till dammen",
+            "instructions": "Välj en sak. Tryck sedan på en plats i dammen.",
+            "collection": "Mina saker",
+            "places": "Platser i dammen",
+            "emptyPlace": "Ledig plats {number}",
+            "occupiedPlace": "{item} på plats {number}",
+            "items": {
+                "lily": "Näckrosblad",
+                "flower": "Blomma",
+                "stone": "Sten",
+                "reeds": "Vass",
+                "mushroom": "Svamp",
+                "butterfly": "Fjäril"
+            },
+            "earned": "Du fick: {item}!",
+            "empty": "Spela klart ”Bygg en mening” i Lästräning. Då får du en sak.",
+            "takeBack": "Tryck på en sak i dammen för att flytta den.",
+            "placeSelected": "Tryck på en plats i dammen för din sak: {item}.",
+            "loading": "Öppnar dammen…",
+            "saving": "Sparar…",
+            "savingReward": "Sparar din sak…",
+            "profileSave": "Dina saker och din damm sparas i din profil.",
+            "guestSave": "Dina saker sparas i den här webbläsaren. Rensar du sparade data försvinner de.",
+            "loadError": "Det gick inte att öppna dammen. Försök igen.",
+            "saveError": "Det gick inte att spara. Försök lägga dit saken igen.",
+            "rewardError": "Din sak kunde inte sparas. Tryck på Försök igen innan du går vidare.",
+            "summary": "Saker: {collected} · I dammen: {placed}/{places}",
+            "returnItem": "Lägg tillbaka saken",
+            "goalsTitle": "Mina mål",
+            "goals": {
+                "collect": "Samla {count} olika saker",
+                "practice": "Spela klart ”Bygg en mening” {count} gånger"
+            },
+            "goalDone": "Klart!"
         }
     },
     "en": {
@@ -621,6 +677,62 @@
             "choosePracticeSound": "Choose at least one sound or select All sounds.",
             "categoryGone": "A sound category no longer exists. Reload the page and try again.",
             "exerciseNotFound": "Could not find the exercise."
+        },
+        "sentenceBuilder": {
+            "title": "Build a sentence",
+            "chooseActivity": "What would you like to practise?",
+            "readAndAnswer": "Read and answer",
+            "changeActivity": "Choose another activity",
+            "instructions": "Listen to the sentence and put the words in the same order.",
+            "undoInstruction": "Tap a selected word to put it back.",
+            "yourSentence": "Your sentence",
+            "placeholder": "Place the words here",
+            "wordBank": "Words to choose",
+            "removeWord": "Put back the word {word}",
+            "check": "Check the sentence",
+            "clear": "Start the sentence again",
+            "tryAgain": "Not quite yet. Listen again and try moving the words.",
+            "progress": "Sentence {current} of {total}",
+            "completed": "You have built {count} sentences!",
+            "loadError": "Could not load the sentences. Try again.",
+            "empty": "There are no sentences with sound here yet."
+        },
+        "pond": {
+            "title": "My pond",
+            "open": "Go to the pond",
+            "instructions": "Choose a thing. Then tap a place in the pond.",
+            "collection": "My things",
+            "places": "Places in the pond",
+            "emptyPlace": "Empty place {number}",
+            "occupiedPlace": "{item} in place {number}",
+            "items": {
+                "lily": "Lily pad",
+                "flower": "Flower",
+                "stone": "Stone",
+                "reeds": "Reeds",
+                "mushroom": "Mushroom",
+                "butterfly": "Butterfly"
+            },
+            "earned": "You earned: {item}!",
+            "empty": "Finish “Build a sentence” in Reading practice. Then you get a thing.",
+            "takeBack": "Tap a thing in the pond to move it.",
+            "placeSelected": "Tap a place in the pond for your thing: {item}.",
+            "loading": "Opening the pond…",
+            "saving": "Saving…",
+            "savingReward": "Saving your thing…",
+            "profileSave": "Your things and pond are saved in your profile.",
+            "guestSave": "Your things are saved in this browser. Clearing saved data removes them.",
+            "loadError": "The pond could not open. Try again.",
+            "saveError": "It did not save. Try putting your thing there again.",
+            "rewardError": "Your thing could not be saved. Press Try again before leaving this page.",
+            "summary": "Things: {collected} · In the pond: {placed}/{places}",
+            "returnItem": "Put it back",
+            "goalsTitle": "My goals",
+            "goals": {
+                "collect": "Collect {count} different things",
+                "practice": "Finish “Build a sentence” {count} times"
+            },
+            "goalDone": "Complete!"
         }
     }
 }

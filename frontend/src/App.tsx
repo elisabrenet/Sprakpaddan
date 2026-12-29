@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import ExerciseCard from './components/ExerciseCard'
 import PronunciationExercise from './components/PronunciationExercise'
 import ChoiceExercise from './components/ChoiceExercise'
+import { WordGameIcon, WordGameMascot } from './components/WordGameControls'
+import ReadingExercise from './components/ReadingExercise'
+import Pond from './components/Pond'
 import ParentAccount from './components/ParentAccount'
 import ChildProfilePicker from './components/ChildProfilePicker'
 import ParentSettingsButton from './components/ParentSettingsButton'
@@ -14,7 +17,7 @@ import type { ChildProfile } from './components/profileTypes'
 import { isDemo, publicAsset } from './demo'
 import './App.css'
 
-type Page = 'pronunciation' | 'reading' | 'wordgame' | 'profiles' | 'parent'
+type Page = 'pond' | 'pronunciation' | 'reading' | 'wordgame' | 'profiles' | 'parent'
 
 function App() {
   const [language, setLanguage] = useState<Language>('sv')
@@ -33,7 +36,10 @@ function AppContent({ language, setLanguage }: {
   const [page, setPage] = useState<Page | null>(null)
   const [selectedChild, setSelectedChild] = useState<ChildProfile | null>(null)
   const [signedIn, setSignedIn] = useState(false)
-  const clearSelectedChild = useCallback(() => setSelectedChild(null), [])
+  const clearSelectedChild = useCallback(() => {
+    setSelectedChild(null)
+    setPage(null)
+  }, [])
   const sessionEnded = useCallback(() => {
     setSignedIn(false)
     setSelectedChild(null)
@@ -68,15 +74,24 @@ function AppContent({ language, setLanguage }: {
   }
 
   function selectProfile(profile: ChildProfile) {
+    setSignedIn(true)
     setSelectedChild(profile)
     returnHome()
+  }
+
+  const canUsePond = isDemo || (signedIn && selectedChild !== null)
+
+  const exerciseProps = {
+    childId: selectedChild?.id ?? null,
+    onReturnToStart: returnHome,
+    onProfileUnavailable: clearSelectedChild,
   }
 
   if (page !== null) {
     return (
       <div className="app-page app-page-training">
         <LanguagePicker language={language} onChange={setLanguage} />
-        <main className={`start-page training-page${page === 'parent' ? ' parent-page' : ''}`}>
+        <main className={`start-page training-page${page === 'parent' ? ' parent-page' : page === 'pond' ? ' pond-page' : ''}`}>
           {page === 'profiles' && (
             <ChildProfilePicker onReturnToStart={returnHome}
               onParentPanel={() => setPage('parent')} onSessionExpired={sessionEnded}
@@ -84,14 +99,15 @@ function AppContent({ language, setLanguage }: {
           )}
 
           {page === 'pronunciation' && (
-            <PronunciationExercise key={selectedChild?.id ?? 'guest'} onReturnToStart={returnHome}
-              childId={selectedChild?.id ?? null} onProfileUnavailable={clearSelectedChild} />
+            <PronunciationExercise key={selectedChild?.id ?? 'guest'} {...exerciseProps} />
           )}
-          {(page === 'reading' || page === 'wordgame') && (
-            <ChoiceExercise mode={page} key={`${page}-${selectedChild?.id ?? 'guest'}`}
-              childId={selectedChild?.id ?? null} onReturnToStart={returnHome}
-              onProfileUnavailable={clearSelectedChild} />
+          {page === 'reading' && (
+            <ReadingExercise key={selectedChild?.id ?? 'guest'} {...exerciseProps} onOpenPond={() => setPage('pond')} />
           )}
+          {page === 'wordgame' && (
+            <ChoiceExercise mode="wordgame" key={selectedChild?.id ?? 'guest'} {...exerciseProps} />
+          )}
+          {page === 'pond' && canUsePond && <Pond key={selectedChild?.id ?? 'guest'} {...exerciseProps} />}
           {page === 'parent' && (
             <>
               <HomeReturnButton onClick={returnHome} />
@@ -147,6 +163,13 @@ function AppContent({ language, setLanguage }: {
           <ExerciseCard title={t.home.wordGame} image={publicAsset('/img/pastelfrog3.png')} imageViewBox="56 68 837 911"
             imageLabel={t.home.cardFrog} onSelect={() => setPage('wordgame')} />
         </nav>
+        {canUsePond && (
+          <button type="button" className="exercise-button pond-entry" onClick={() => setPage('pond')}>
+            <WordGameMascot className="pond-entry-mascot" variant="speech" />
+            <span>{t.pond.title}</span>
+            <WordGameIcon type="next" />
+          </button>
+        )}
       </div>
     </main>
   )

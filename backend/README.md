@@ -12,6 +12,7 @@ PostgreSQL. Skapa därefter kontotabellerna med:
 npm run db:accounts
 npm run db:children
 npm run db:progress
+npm run db:pond
 npm run db:training
 npm run db:reading
 npm run db:wordgame
@@ -53,6 +54,9 @@ De använder slumpade `auth_test_`-, `reading_test_`- och `wordgame_test_`-schem
 | POST /api/children | Skapa en egen barnprofil |
 | PATCH /api/children/:id | Ändra smeknamn och avatar på en egen profil |
 | POST /api/children/:id/completions | Registrera en övad uttalsmening |
+| GET /api/children/:id/pond | Hämta profilens belöningar och damm |
+| POST /api/children/:id/pond/rewards | Hämta en belöning för en avslutad byggomgång |
+| POST /api/children/:id/pond/layout | Spara dammens femton rutor, med mitten reserverad för grodan |
 | GET /api/children/:id/completions | Hämta totalsiffror och de tio senaste övningstillfällena |
 | GET /api/children/:id/training | Hämta profilens träningsval och alla kategorier |
 | PUT /api/children/:id/training | Ersätt profilens träningsval |
@@ -166,9 +170,9 @@ API:t returnerar den ursprungliga frågan som question/choices och de två övri
 i additionalQuestions. Gränssnittet slumpar en fråga när berättelsen öppnas och
 behåller samma fråga och svarsalternativ under nya försök.
 
-Frågetexter och ljudfilnamn finns i
-[ljudlistan för medium](../docs/reading-medium-questions.md). Alla 24 nya frågeljud
-är kopplade i frontend/src/data/readingQuestionAudio.json.
+Frågetexterna finns i `db/seed-reading-questions.sql`. Ljudfilernas kopplingar
+finns i [readingQuestionAudio.json](../frontend/src/data/readingQuestionAudio.json),
+där alla 24 nya frågeljud är kopplade.
 Efter en databasuppdatering exporteras demon från backend med
 node --env-file=.env scripts/export-pages-demo.js.
 
@@ -207,3 +211,17 @@ Token binds till vuxensessionen och löper ut efter högst en timme. Frontend
 behåller den bara medan panelen visas och låser vid återbesök. Barnets profilval,
 övningslistor och registrering av resultat kräver inte upplåst föräldrapanel.
 Testerna använder även panel_test_-scheman som rensas efter körning.
+
+## Grodans damm
+
+Kör `npm run db:pond` efter att barnprofiltabellen har skapats. Kommandot skapar eller uppgraderar `pond_rewards` och `child_ponds` och kan köras igen. Gamla dammar med nio rutor får en ny rad ovanför och nedanför sina befintliga rutor, så att sakerna behåller sin placering runt grodan. Belöningar, profiler och övningsresultat bevaras.
+
+Efter en färdig omgång i Bygg en mening anmäler klienten omgångens `runId` (UUID v4). Servern ger en av sex sorter: näckrosblad, blomma, sten, vass, svamp eller fjäril. En sort som ännu saknas i samlingen prioriteras; när alla finns används sorternas turordning igen. Samma omgång ger samma belöning vid upprepade eller samtidiga anrop. Belöningen är kosmetisk och avslutad omgång rapporteras av klienten.
+
+Varje profil har en egen samling. Dammens layout sparas som en lista med femton rutor, där plats 8 (index 7) är reserverad för grodan. Fjorton rutor kan användas för föremål. Servern kontrollerar att placerade saker finns i samlingen. Placeringar och belöningar uppdateras i transaktioner med låsning av den ägda profilen. Dammen kräver en giltig session och rätt profilägare, men ingen upplåst föräldrapanel. När en profil tas bort raderas dess damm och belöningar med den.
+
+I vanliga appen visas dammen först när en inloggad användare har valt en barnprofil. Gäster kan öva, men får inga dammbelöningar. Endast Pages-demon använder localStorage för dammen; den samlingen förs inte över till en profil och försvinner om webbplatsens lagrade data rensas. Tidigare sparade gästdammar används inte längre och tilldelas inte automatiskt någon barnprofil. Samlingar och placeringar töms inte när övningsomgången avslutas. Äldre lokala dammar med nio rutor läses in med samma placeringar runt grodan och får det större formatet vid nästa sparning.
+
+En placerad sak kan väljas och flyttas direkt till en ny ruta. Om målrutan redan har en sak byter de två sakerna plats. Den valda saken kan även tas tillbaka till samlingen. Målen att samla alla sex sorter och genomföra tio byggomgångar räknas från sparade belöningar; de förloras inte när en sak tas tillbaka.
+
+Prototypens grafik finns i `frontend/src/components/Pond.tsx`, i objektet `decorations`. Komponenten `Decoration` visar samma grafik i belöningsrutan, samlingen och dammen. Grafiken kan senare ersättas med egna bilder.
