@@ -140,10 +140,17 @@
   right: max(var(--header-side), calc((100% - 1440px) / 2 + var(--header-side)));
 }
 
-.home-return-button {
+.home-return-button,
+.listen-icon-button,
+.next-sentence-button,
+.password-help-icon,
+.parent-settings-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.home-return-button {
   width: var(--header-button-size);
   height: var(--header-button-height);
   min-height: var(--header-button-height);
@@ -348,7 +355,6 @@
 .pronunciation-exercise-card .sentence-with-audio,
 .reading-card .sentence-with-audio {
   flex-direction: column;
-  align-items: center;
   justify-content: center;
   gap: var(--pron-sentence-gap);
   width: calc(100% - 4px);
@@ -382,9 +388,6 @@
 }
 
 .next-sentence-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 12px;
   min-width: min(220px, 100% - 4px);
   min-height: clamp(44px, 7.5svh, 60px);
@@ -415,9 +418,13 @@
   max-width: 28rem;
 }
 
-.account-form label {
+.account-form label,
+.password-field {
   display: grid;
   gap: 6px;
+}
+
+.account-form label {
   font-weight: bold;
 }
 
@@ -428,11 +435,6 @@
   border: 1px solid #718a78;
   border-radius: 8px;
   font: inherit;
-}
-
-.password-field {
-  display: grid;
-  gap: 6px;
 }
 
 .password-label {
@@ -447,9 +449,6 @@
 }
 
 .password-help-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 16px;
   height: 16px;
   padding: 0;
@@ -786,7 +785,6 @@
 .parent-page .account-form input:not([type="radio"]):not([type="checkbox"]) {
   min-height: 52px;
   border: 2px solid #123f39;
-  border-radius: 8px;
   background-color: var(--color-surface);
   text-align: left;
   font-size: 1.125rem;
@@ -911,9 +909,6 @@
 }
 
 .listen-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
   width: 44px;
   height: 44px;
@@ -1720,9 +1715,6 @@
 }
 
 .parent-settings-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
   width: var(--header-button-size);
   height: var(--header-button-height);
@@ -2230,14 +2222,13 @@
     margin: 0;
   }
 
-  .wordgame-card:not(.wordgame-listening) .wordgame-picture {
+  .wordgame-picture {
     grid-area: task;
     margin: 0 auto;
   }
 
   .pond-layout {
     grid-template-columns: minmax(0, 1.2fr) minmax(420px, 1fr);
-    align-items: start;
     gap: 24px;
   }
 

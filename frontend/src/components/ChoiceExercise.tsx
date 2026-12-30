@@ -72,7 +72,7 @@ type ChoiceQuestionProps = {
     apiUrl: string
     busy: boolean
     feedbackRef: RefObject<HTMLAudioElement | null>
-    isLastReadingQuestion: boolean
+    isLastQuestion: boolean
     roundProgress: RoundProgress
     onAnswer: (correct: boolean) => void
     onNext: () => void
@@ -81,7 +81,7 @@ type ChoiceQuestionProps = {
 }
 
 function ChoiceQuestion({
-    mode, exercise: item, game, apiUrl, busy, feedbackRef, isLastReadingQuestion, roundProgress, onAnswer,
+    mode, exercise: item, game, apiUrl, busy, feedbackRef, isLastQuestion, roundProgress, onAnswer,
     onNext, onBusyChange, onProfileUnavailable,
 }: ChoiceQuestionProps) {
     const { buttons, choice: text, feedback, wordGame } = useTranslations()
@@ -96,6 +96,8 @@ function ChoiceQuestion({
     const wordCard = getWordGameCard(exercise.image)
     const picturePrompt = game?.mode === 'pictures' ? wordCard : undefined
     const pictureAudio = picturePrompt?.audio
+    const cardClass = mode === 'reading' ? 'reading-card'
+        : picturePrompt ? 'wordgame-card wordgame-listening' : 'wordgame-card'
     const [promptHeard, setPromptHeard] = useState(false)
     const [hintOpen, setHintOpen] = useState(false)
     const [imageError, setImageError] = useState(false)
@@ -105,7 +107,6 @@ function ChoiceQuestion({
         ? pictureChoices(picturePrompt, game.theme).map((card) => ({ id: card.id, text: card.word, card }))
         : shuffle(exercise.choices))
     const nextButton = useRef<HTMLButtonElement>(null)
-    const isLastWordGameQuestion = game !== undefined && game.index === game.total - 1
     const runId = useRef<string | null>(null)
     const pendingAnswer = useRef<{ choiceId: number; requestId: string } | null>(null)
     const [selectedChoice, setSelectedChoice] = useState<number | null>(null)
@@ -171,7 +172,7 @@ function ChoiceQuestion({
     function applyAnswer(choiceId: number, isCorrect: boolean) {
         playFeedback(isCorrect)
         onAnswer(isCorrect)
-        if (isCorrect && (isLastReadingQuestion || isLastWordGameQuestion)) {
+        if (isCorrect && isLastQuestion) {
             onNext()
             return
         }
@@ -219,7 +220,7 @@ function ChoiceQuestion({
     return (
         <div className="exercise-card-layout">
             {game && <WordGameProgress completed={game.index + Number(correct)} total={game.total} />}
-            <section className={`pronunciation-card ${mode === 'wordgame' ? `wordgame-card${picturePrompt ? ' wordgame-listening' : ''}` : 'reading-card'}`}>
+            <section className={`pronunciation-card ${cardClass}`}>
                 <RoundStatus {...roundProgress} />
                 {mode === 'wordgame' ? (
                     <div className="wordgame-task">
@@ -530,7 +531,7 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable, 
             ) : exercise ? (
                 <ChoiceQuestion key={`${exercise.id}-${index}`} mode={mode} exercise={exercise} apiUrl={apiUrl} busy={busy}
                     game={gameRound ? { mode: gameMode, theme, index, total: gameRound.length } : undefined}
-                    feedbackRef={feedbackRef} isLastReadingQuestion={mode === 'reading' && index === round.length - 1}
+                    feedbackRef={feedbackRef} isLastQuestion={index === round.length - 1}
                     roundProgress={roundProgress} onAnswer={recordAnswer}
                     onNext={nextExercise} onBusyChange={setBusy}
                     onProfileUnavailable={onProfileUnavailable} />
