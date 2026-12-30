@@ -1,5 +1,9 @@
 import { Router } from 'express'
-import { validUuid } from './validation.js'
+import { randomInt, randomUUID } from 'node:crypto'
+import { validId, validUuid } from './validation.js'
+import { attemptLimit } from './auth.js'
+import { listPronunciationExercises } from './training.js'
+import { sentenceWordList, matchesSentenceOrder } from '../shared/sentenceWords.js'
 
 const kinds = ['lily', 'flower', 'stone', 'reeds', 'mushroom', 'butterfly']
 const slotCount = 15
@@ -38,6 +42,53 @@ export function createPondRouter(pool) {
         res.json(await readPond(pool, req.childProfileId))
     })
 
+    router.post('/rounds', attemptLimit(30), async (req, res) => {
+        const round = await updatePond(pool, req, async (db) => {
+            const available = (await listPronunciationExercises(db, null, req.childProfileId))
+                .filter((exercise) => {
+                    const words = sentenceWordList(exercise.text)
+                    return exercise.audio && words.length > 1 && words.length <= 100
+                })
+            const exercises = []
+            while (exercises.length < 5 && available.length > 0) {
+                exercises.push(available.splice(randomInt(available.length), 1)[0])
+            }
+            if (exercises.length === 0) return { runId: null, exercises }
+            const runId = randomUUID()
+            await db.query('DELETE FROM sentence_builder_rounds WHERE child_profile_id = $1 AND expires_at <= now()', [req.childProfileId])
+            await db.query('INSERT INTO sentence_builder_rounds (child_profile_id, run_id, exercises) VALUES ($1, $2, $3)',
+                [req.childProfileId, runId, JSON.stringify(exercises)])
+            return { runId, exercises }
+        })
+        res.status(201).json(round)
+    })
+
+    router.post('/rounds/:runId/answers', async (req, res) => {
+        const { exerciseId, selected } = req.body ?? {}
+        if (!validUuid(req.params.runId) || !validId(exerciseId) || !Array.isArray(selected)
+            || selected.length > 100 || !selected.every((id) => Number.isInteger(id) && id >= 0)) {
+            return res.status(400).json({ code: 'invalidAnswer' })
+        }
+        const answer = await updatePond(pool, req, async (db) => {
+            const result = await db.query(
+                'SELECT exercises, completed_count FROM sentence_builder_rounds WHERE child_profile_id = $1 AND run_id = $2 AND expires_at > now()',
+                [req.childProfileId, req.params.runId])
+            const round = result.rows[0]
+            const index = round?.exercises.findIndex((exercise) => exercise.id === exerciseId) ?? -1
+            if (!round || index < 0 || index > round.completed_count) {
+                throw Object.assign(new Error(), { status: 409, code: 'invalidRound' })
+            }
+            const correct = matchesSentenceOrder(sentenceWordList(round.exercises[index].text), selected)
+            if (correct && index === round.completed_count) {
+                round.completed_count++
+                await db.query('UPDATE sentence_builder_rounds SET completed_count = $3 WHERE child_profile_id = $1 AND run_id = $2',
+                    [req.childProfileId, req.params.runId, round.completed_count])
+            }
+            return { correct, completed: round.completed_count === round.exercises.length }
+        })
+        res.json(answer)
+    })
+
     router.post('/rewards', async (req, res) => {
         const runId = req.body?.runId
         if (!validUuid(runId)) return res.status(400).json({ code: 'invalidReward' })
@@ -47,6 +98,13 @@ export function createPondRouter(pool) {
                 [req.childProfileId, runId]
             )
             if (previous.rows[0]) return previous.rows[0]
+            const completed = await db.query(
+                `SELECT 1 FROM sentence_builder_rounds WHERE child_profile_id = $1 AND run_id = $2
+                 AND completed_count = jsonb_array_length(exercises) AND expires_at > now()`,
+                [req.childProfileId, runId])
+            if (completed.rowCount === 0) {
+                throw Object.assign(new Error(), { status: 409, code: 'roundNotCompleted' })
+            }
             const count = await db.query(
                 'SELECT count(*)::int AS total, array_agg(DISTINCT kind) AS collected FROM pond_rewards WHERE child_profile_id = $1',
                 [req.childProfileId]
@@ -84,7 +142,7 @@ export function createPondRouter(pool) {
 
     router.use((error, req, res, next) => {
         if (res.headersSent) return next(error)
-        if (error.status === 400 || error.status === 404) return res.status(error.status).json({ code: 'invalidPond' })
+        if ([400, 404, 409].includes(error.status)) return res.status(error.status).json({ code: error.code ?? 'invalidPond' })
         console.error('Dammen kunde inte sparas:', error.code ?? 'INTERNAL_ERROR')
         res.status(500).json({ code: 'pondUnavailable' })
     })

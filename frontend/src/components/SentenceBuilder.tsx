@@ -18,8 +18,11 @@ type Props = {
     onProfileUnavailable: () => void
 }
 
-function SentenceQuestion({ exercise, isLast, onNext }: {
-    exercise: Exercise; isLast: boolean; onNext: () => void
+function SentenceQuestion({ exercise, isLast, onNext, onCheck }: {
+    exercise: Exercise
+    isLast: boolean
+    onNext: () => void
+    onCheck?: (exerciseId: number, selected: number[]) => Promise<boolean | null>
 }) {
     const { sentenceBuilder: text, buttons, feedback } = useTranslations()
     const words = sentenceWordList(exercise.text)
@@ -30,9 +33,12 @@ function SentenceQuestion({ exercise, isLast, onNext }: {
     const [selected, setSelected] = useState<number[]>([])
     const [result, setResult] = useState<'correct' | 'incorrect' | null>(null)
     const [audioError, setAudioError] = useState(false)
+    const [checking, setChecking] = useState(false)
+    const [checkError, setCheckError] = useState(false)
     const audioRef = useRef<HTMLAudioElement>(null)
     const nextButton = useRef<HTMLButtonElement>(null)
     const correct = result === 'correct'
+    const answerLocked = correct || checking
 
     useEffect(() => {
         const audio = audioRef.current
@@ -59,7 +65,7 @@ function SentenceQuestion({ exercise, isLast, onNext }: {
     }
 
     function moveWord(id: number) {
-        if (correct) return
+        if (answerLocked) return
         setSelected((current) => current.includes(id)
             ? current.filter((wordId) => wordId !== id)
             : [...current, id])
@@ -68,12 +74,21 @@ function SentenceQuestion({ exercise, isLast, onNext }: {
         if (path) void playAudio(path)
     }
 
-    function checkSentence() {
-        if (correct || selected.length !== words.length) return
-        const matches = matchesSentenceOrder(words, selected)
-        setResult(matches ? 'correct' : 'incorrect')
-        void playAudio(matches ? '/audio/ratt.mp3' : '/audio/fel.mp3', 0.1)
-        if (matches && isLast) onNext()
+    async function checkSentence() {
+        if (answerLocked || selected.length !== words.length) return
+        setChecking(true)
+        setCheckError(false)
+        try {
+            const matches = onCheck ? await onCheck(exercise.id, selected) : matchesSentenceOrder(words, selected)
+            if (matches === null) return
+            setResult(matches ? 'correct' : 'incorrect')
+            void playAudio(matches ? '/audio/ratt.mp3' : '/audio/fel.mp3', 0.1)
+            if (matches && isLast) onNext()
+        } catch {
+            setCheckError(true)
+        } finally {
+            setChecking(false)
+        }
     }
 
     return <div className="exercise-card-layout">
@@ -85,7 +100,7 @@ function SentenceQuestion({ exercise, isLast, onNext }: {
                 <p>{text.undoInstruction}</p>
                 <div className="builder-answer">
                     <button type="button" className="listen-icon-button builder-reset"
-                        aria-label={text.clear} title={text.clear} disabled={correct || selected.length === 0}
+                        aria-label={text.clear} title={text.clear} disabled={answerLocked || selected.length === 0}
                         onClick={() => { setSelected([]); setResult(null) }}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                             strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -95,7 +110,7 @@ function SentenceQuestion({ exercise, isLast, onNext }: {
                     <ol className="builder-words" lang="sv" aria-label={text.yourSentence}>
                         {selected.length === 0 && <li>{text.placeholder}</li>}
                         {selected.map((id) => <li key={id}>
-                            <button type="button" className="reading-choice" disabled={correct}
+                            <button type="button" className="reading-choice" disabled={answerLocked}
                                 aria-label={text.removeWord.replace('{word}', () => words[id])}
                                 onClick={() => moveWord(id)}>{words[id]}</button>
                         </li>)}
@@ -104,13 +119,14 @@ function SentenceQuestion({ exercise, isLast, onNext }: {
             </div>
             <div className="builder-words" lang="sv" role="group" aria-label={text.wordBank}>
                 {bank.map((id) => <button key={id} type="button" className="reading-choice"
-                    disabled={correct || selected.includes(id)} onClick={() => moveWord(id)}>{words[id]}</button>)}
+                    disabled={answerLocked || selected.includes(id)} onClick={() => moveWord(id)}>{words[id]}</button>)}
             </div>
             {!correct && <div className="reading-finish-actions">
                 <button type="button" className="exercise-button" onClick={checkSentence}
-                    disabled={selected.length !== words.length}>{text.check}</button>
+                    disabled={checking || selected.length !== words.length}>{text.check}</button>
             </div>}
             {result === 'incorrect' && <p role="status">{text.tryAgain}</p>}
+            {checkError && <p role="alert">{text.checkError}</p>}
             {audioError && <p role="alert">{feedback.audioPlay}</p>}
             <audio ref={audioRef} preload="none" />
         </section>
@@ -121,32 +137,41 @@ function SentenceQuestion({ exercise, isLast, onNext }: {
 
 export default function SentenceBuilder({ childId, onReturnToStart, onProfileUnavailable, onOpenPond, onReturnToActivities }: Props) {
     const { sentenceBuilder: text, buttons, choice, pronunciation } = useTranslations()
-    const [runId, setRunId] = useState(() => crypto.randomUUID())
-    const [exercises, setExercises] = useState<Exercise[]>([])
+    const [runId, setRunId] = useState('')
+    const [round, setRound] = useState<Exercise[]>([])
     const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
     const [retry, setRetry] = useState(0)
     const [index, setIndex] = useState(0)
     const headingRef = useRef<HTMLHeadingElement>(null)
-    const round = exercises.slice(0, 5)
     const finished = round.length > 0 && index >= round.length
 
     useEffect(() => {
         const controller = new AbortController()
         async function load() {
             try {
-                const url = childId === null ? '/api/exercises' : `/api/children/${childId}/exercises`
-                const response = await fetchExercise(url, { signal: controller.signal, cache: 'no-store' })
+                const url = childId === null ? '/api/exercises' : `/api/children/${childId}/pond/rounds`
+                const response = await fetchExercise(url, {
+                    method: childId === null ? 'GET' : 'POST', signal: controller.signal, cache: 'no-store',
+                })
                 if (childId !== null && (response.status === 401 || response.status === 404)) {
                     if (!controller.signal.aborted) onProfileUnavailable()
                     return
                 }
                 if (!response.ok) throw new Error()
-                const data: Exercise[] = await response.json()
-                if (!controller.signal.aborted) {
-                    const available = data.filter((exercise) => exercise.audio && sentenceWordList(exercise.text).length > 1)
-                    setExercises(shuffle(available))
-                    setLoadState('ready')
+                let data: { runId: string | null; exercises: Exercise[] }
+                if (childId === null) {
+                    const exercises: Exercise[] = await response.json()
+                    data = {
+                        runId: crypto.randomUUID(),
+                        exercises: shuffle(exercises.filter((exercise) => exercise.audio && sentenceWordList(exercise.text).length > 1)).slice(0, 5),
+                    }
+                } else {
+                    data = await response.json()
                 }
+                if (controller.signal.aborted) return
+                setRound(data.exercises)
+                setRunId(data.runId ?? '')
+                setLoadState('ready')
             } catch {
                 if (!controller.signal.aborted) setLoadState('error')
             }
@@ -160,6 +185,26 @@ export default function SentenceBuilder({ childId, onReturnToStart, onProfileUna
         if (finished) headingRef.current?.focus()
     }, [index, finished])
 
+    function startNewRound() {
+        setLoadState('loading')
+        setIndex(0)
+        setRetry((current) => current + 1)
+    }
+
+    async function checkAnswer(exerciseId: number, selected: number[]) {
+        const response = await fetchExercise(`/api/children/${childId}/pond/rounds/${runId}/answers`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ exerciseId, selected }), signal: AbortSignal.timeout(15000),
+        })
+        if (response.status === 401 || response.status === 404) {
+            onProfileUnavailable()
+            return null
+        }
+        if (!response.ok) throw new Error('answer')
+        const data: { correct: boolean } = await response.json()
+        return data.correct
+    }
+
     return <>
         <ExerciseNavigation onBack={onReturnToActivities} backLabel={text.changeActivity}
             onReturnHome={onReturnToStart} />
@@ -167,10 +212,7 @@ export default function SentenceBuilder({ childId, onReturnToStart, onProfileUna
         {loadState === 'loading' ? <p role="status">{pronunciation.loading}</p> : loadState === 'error' ? (
             <section className="pronunciation-card exercise-status-card">
                 <p role="alert">{text.loadError}</p>
-                <button type="button" className="exercise-button" onClick={() => {
-                    setLoadState('loading')
-                    setRetry((current) => current + 1)
-                }}>{buttons.retry}</button>
+                <button type="button" className="exercise-button" onClick={startNewRound}>{buttons.retry}</button>
             </section>
         ) : finished ? (
             <section className="pronunciation-card exercise-status-card">
@@ -181,17 +223,14 @@ export default function SentenceBuilder({ childId, onReturnToStart, onProfileUna
                         onOpenPond={onOpenPond} onProfileUnavailable={onProfileUnavailable} />
                 )}
                 <div className="reading-finish-actions">
-                    <button type="button" className="exercise-button" onClick={() => {
-                        setRunId(crypto.randomUUID())
-                        setExercises(shuffle(exercises))
-                        setIndex(0)
-                    }}>{buttons.playAgain}</button>
+                    <button type="button" className="exercise-button" onClick={startNewRound}>{buttons.playAgain}</button>
                     <button type="button" className="exercise-button" onClick={onReturnToStart}>{buttons.returnHome}</button>
                 </div>
             </section>
         ) : round[index] ? (
             <SentenceQuestion key={`${round[index].id}-${index}`} exercise={round[index]}
-                isLast={index === round.length - 1} onNext={() => setIndex((current) => current + 1)} />
+                isLast={index === round.length - 1} onNext={() => setIndex((current) => current + 1)}
+                onCheck={childId === null ? undefined : checkAnswer} />
         ) : <section className="pronunciation-card exercise-status-card"><p role="status">{text.empty}</p></section>}
     </>
 }

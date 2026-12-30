@@ -27,4 +27,13 @@ WHERE jsonb_array_length(layout) = 9;
 ALTER TABLE child_ponds ADD CONSTRAINT child_ponds_layout_check
     CHECK (jsonb_typeof(layout) = 'array' AND jsonb_array_length(layout) = 15 AND layout -> 7 = 'null'::jsonb);
 
+CREATE TABLE IF NOT EXISTS sentence_builder_rounds (
+    child_profile_id INTEGER NOT NULL REFERENCES child_profiles(id) ON DELETE CASCADE,
+    run_id UUID NOT NULL,
+    exercises JSONB NOT NULL CHECK (jsonb_typeof(exercises) = 'array' AND jsonb_array_length(exercises) BETWEEN 1 AND 5),
+    completed_count INTEGER NOT NULL DEFAULT 0 CHECK (completed_count BETWEEN 0 AND jsonb_array_length(exercises)),
+    expires_at TIMESTAMPTZ NOT NULL DEFAULT now() + interval '24 hours',
+    PRIMARY KEY (child_profile_id, run_id)
+);
+
 COMMIT;

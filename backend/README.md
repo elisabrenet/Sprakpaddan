@@ -55,6 +55,8 @@ De använder slumpade `auth_test_`-, `reading_test_`- och `wordgame_test_`-schem
 | PATCH /api/children/:id | Ändra smeknamn och avatar på en egen profil |
 | POST /api/children/:id/completions | Registrera en övad uttalsmening |
 | GET /api/children/:id/pond | Hämta profilens belöningar och damm |
+| POST /api/children/:id/pond/rounds | Starta en servervald omgång i Bygg en mening |
+| POST /api/children/:id/pond/rounds/:runId/answers | Kontrollera ordkortens ordning och registrera rätt svar |
 | POST /api/children/:id/pond/rewards | Hämta en belöning för en avslutad byggomgång |
 | POST /api/children/:id/pond/layout | Spara dammens femton rutor, med mitten reserverad för grodan |
 | GET /api/children/:id/completions | Hämta totalsiffror och de tio senaste övningstillfällena |
@@ -214,9 +216,13 @@ Testerna använder även panel_test_-scheman som rensas efter körning.
 
 ## Grodans damm
 
-Kör `npm run db:pond` efter att barnprofiltabellen har skapats. Kommandot skapar eller uppgraderar `pond_rewards` och `child_ponds` och kan köras igen. Gamla dammar med nio rutor får en ny rad ovanför och nedanför sina befintliga rutor, så att sakerna behåller sin placering runt grodan. Belöningar, profiler och övningsresultat bevaras.
+Kör `npm run db:pond` efter att barnprofiltabellen har skapats. Kommandot skapar eller uppgraderar `pond_rewards`, `child_ponds` och `sentence_builder_rounds` och kan köras igen. Gamla dammar med nio rutor får en ny rad ovanför och nedanför sina befintliga rutor, så att sakerna behåller sin placering runt grodan. Belöningar, profiler och övningsresultat bevaras.
 
-Efter en färdig omgång i Bygg en mening anmäler klienten omgångens `runId` (UUID v4). Servern ger en av sex sorter: näckrosblad, blomma, sten, vass, svamp eller fjäril. En sort som ännu saknas i samlingen prioriteras; när alla finns används sorternas turordning igen. Samma omgång ger samma belöning vid upprepade eller samtidiga anrop. Belöningen är kosmetisk och avslutad omgång rapporteras av klienten.
+För barnprofiler skapas en omgång i Bygg en mening med `POST /api/children/:id/pond/rounds`. Servern väljer upp till fem unika meningar med ljud från profilens träningsurval och sparar dem med ett eget `runId`. Klienten skickar varje svar till `POST /api/children/:id/pond/rounds/:runId/answers` med `{ exerciseId, selected }`, där `selected` innehåller ordkortens index. Servern använder samma ordhantering som frontend, kontrollerar svaret och kräver att meningarna klaras i ordning. Ett omskickat rätt svar räknas inte igen. Omgången gäller i 24 timmar; utgångna omgångar rensas när profilen startar en ny.
+
+Först när alla meningar har godkänts kan `POST /api/children/:id/pond/rewards` med `{ runId }` ge en sak. Okända, utgångna och ofärdiga omgångar avvisas. Servern ger en av sex sorter: näckrosblad, blomma, sten, vass, svamp eller fjäril. En sort som ännu saknas i samlingen prioriteras; när alla finns används sorternas turordning igen. Samma omgång ger samma belöning vid upprepade eller samtidiga anrop. Redan sparade belöningar och placeringar bevaras. Serverkontrollen verifierar inskickade svar, inte att en människa har lyssnat eller lärt sig meningen.
+
+Kör `npm run db:pond` även vid uppdatering från den tidigare versionen. Ingen tabell eller befintlig samling töms. Den gemensamma ordhanteringen finns i `shared/sentenceWords.js`; behåll katalogen `shared` tillsammans med frontend och backend vid driftsättning.
 
 Varje profil har en egen samling. Dammens layout sparas som en lista med femton rutor, där plats 8 (index 7) är reserverad för grodan. Fjorton rutor kan användas för föremål. Servern kontrollerar att placerade saker finns i samlingen. Placeringar och belöningar uppdateras i transaktioner med låsning av den ägda profilen. Dammen kräver en giltig session och rätt profilägare, men ingen upplåst föräldrapanel. När en profil tas bort raderas dess damm och belöningar med den.
 

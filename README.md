@@ -24,7 +24,7 @@ I demon kan du prova alla tre övningstyper utan konto. Barnprofiler, inställni
 - **Språkval.** Gränssnittet finns på svenska och engelska. Övningarna är på svenska.
 - **Skärmar i olika storlekar.** Layouten anpassar sig till mobil, surfplatta och dator.
 
-Inspelningen stannar i webbläsaren och sparas inte i databasen. I en barnprofil registreras uttalsövningen när meningsljudet spelats klart. Inspelningen används för att barnet ska kunna lyssna på sig själv. Bygg en mening återanvänder de korta meningarna och ljudfilerna från uttalsträningen. Den nya övningen fungerar också i demon, men resultat från Bygg en mening sparas ännu inte i profilloggen. Belöningarna för färdiga byggomgångar och placeringarna i dammen sparas däremot separat.
+Inspelningen stannar i webbläsaren och sparas inte i databasen. I en barnprofil registreras uttalsövningen när meningsljudet spelats klart. Inspelningen används för att barnet ska kunna lyssna på sig själv. Bygg en mening återanvänder de korta meningarna och ljudfilerna från uttalsträningen. Den nya övningen fungerar också i demon, men resultat från Bygg en mening sparas ännu inte i profilloggen. Belöningarna för färdiga byggomgångar och placeringarna i dammen sparas däremot separat. För barnprofiler väljer servern omgångens meningar och kontrollerar alla svar innan en belöning kan sparas. Samma omgång ger bara en belöning. Gäster och Pages-demon kontrollerar meningarna lokalt.
 
 ---
 
