@@ -96,6 +96,19 @@ Räknarna ligger i minnet per serverprocess och nollställs vid omstart. Vid dri
 
 Se [paketets dokumentation](https://express-rate-limit.mintlify.app/reference/configuration) för minneslagring, IPv6 och proxyinställningar.
 
+### Säkerhetsheaders
+
+`security-headers.js` använder Helmet och monteras före anropsskydd, JSON-tolkning och API-rutter. Headers finns därmed även på fel och spärrade anrop. Inställningarna omfattar bland annat `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` och policyer för resurser från andra webbursprung. `X-Powered-By` tas bort.
+
+CSP tillåter egna skript och resurser samt `blob:` för lokalt inspelat ljud. Inramning med iframe och objektinbäddningar blockeras. Helmet behåller tillåtelsen för inline-stilar eftersom React använder sådana för bland annat grodans position. `Permissions-Policy` begränsar mikrofonen till samma webbursprung och stänger av kamera och platsåtkomst. Webbläsarens vanliga godkännande för mikrofonen krävs fortfarande.
+
+HSTS och `upgrade-insecure-requests` används endast när `NODE_ENV=production`. HSTS gäller ett år, utan `includeSubDomains` eller `preload`. Produktionsmiljön måste ha fungerande HTTPS. Lokal utveckling med HTTP får ingen tvingande HTTPS-policy.
+
+Detta gäller svar som skickas från Express-servern. CSP och andra dokumentpolicyer på ett API-svar sätter inte automatiskt policyn för frontendens HTML. När frontend serveras separat, exempelvis av Vite, GitHub Pages eller en reverse proxy, behöver dess dokumentheaders konfigureras där. Serverändringen publicerar eller ändrar inte Pages-demon.
+
+Se [Helmets dokumentation](https://helmet.js.org/) för standardheaders och deras inställningar.
+
+
 Barnprofiler tar JSON med `nickname` (1–30 tecken) och `avatar` (en kod från
 avatarlistan). Vuxenkontot hämtas alltid från sessionen. En annan förälders profiler
 visas inte och kan inte ändras. Samma smeknamn kan användas av olika vuxenkonton,

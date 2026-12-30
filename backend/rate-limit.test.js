@@ -1,17 +1,9 @@
 import assert from 'node:assert/strict'
-import { once } from 'node:events'
 import { setTimeout } from 'node:timers/promises'
 import test from 'node:test'
 import express from 'express'
 import { attemptLimit, createApiLimits } from './rate-limit.js'
-
-async function startServer(t, app) {
-    const server = app.listen(0, '127.0.0.1')
-    await once(server, 'listening')
-    t.after(() => new Promise((resolve) => server.close(resolve)))
-    const origin = 'http://127.0.0.1:' + server.address().port
-    return (path = '/api/exercises', options) => fetch(origin + path, options)
-}
+import { startServer } from './test-support/http-server.js'
 
 async function serverFor(t, limits) {
     const app = express()
@@ -76,17 +68,17 @@ test('samtidiga anrop kan inte gå över skrivgränsen', async (t) => {
 
 test('anrop tillåts igen när tidsfönstret har löpt ut', async (t) => {
     const { request } = await serverFor(t, { requests: 1, writes: 1, windowMs: 300 })
-    assert.equal((await request()).status, 200)
-    assert.equal((await request()).status, 429)
+    assert.equal((await request('/api/exercises')).status, 200)
+    assert.equal((await request('/api/exercises')).status, 429)
     await setTimeout(350)
-    assert.equal((await request()).status, 200)
+    assert.equal((await request('/api/exercises')).status, 200)
 })
 
 test('byte av cookie eller egna proxyheaders ger inte en ny kvot', async (t) => {
     // Paketet varnar för otillförlitliga proxyheaders; Express litar inte på dem.
     const warnings = t.mock.method(console, 'error', () => {})
     const { request, calls } = await serverFor(t, { requests: 1 })
-    assert.equal((await request()).status, 200)
+    assert.equal((await request('/api/exercises')).status, 200)
     for (const headers of [{ Cookie: 'other=session' }, { 'X-Forwarded-For': '203.0.113.8' }, { Forwarded: 'for=203.0.113.9' }]) {
         assert.equal((await request('/api/exercises', { headers })).status, 429)
     }

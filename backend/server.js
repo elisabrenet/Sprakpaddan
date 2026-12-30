@@ -6,6 +6,7 @@ import { listPronunciationExercises, listSoundCategories } from './training.js'
 import { createChoiceRouter } from './choice-exercises.js'
 import { createParentPanelRouter } from './parent-panel.js'
 import { createApiLimits } from './rate-limit.js'
+import { createSecurityHeaders } from './security-headers.js'
 
 const { Pool } = pg
 const pool = new Pool()
@@ -13,6 +14,7 @@ const pool = new Pool()
 const app = express()
 const port = 3001
 
+app.use(createSecurityHeaders())
 app.use('/api', createApiLimits())
 app.use(express.json({ limit: '8kb' }))
 app.use('/api/auth', createAuthRouter(pool))
