@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { randomInt, randomUUID } from 'node:crypto'
 import { validId, validUuid } from './validation.js'
-import { attemptLimit } from './auth.js'
+import { attemptLimit } from './rate-limit.js'
 import { listPronunciationExercises } from './training.js'
 import { sentenceWordList, matchesSentenceOrder } from '../shared/sentenceWords.js'
 

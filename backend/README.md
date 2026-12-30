@@ -84,9 +84,17 @@ POST-anrop kräver Origin från frontend. Lokalt tillåts localhost:5173 och
 över HTTPS eftersom sessionscookien då får Secure-flaggan. API och frontend
 förutsätts ligga på samma webbursprung, som med Vites proxy lokalt.
 
-Registrering och inloggning har en enkel försöksbegränsning per IP i serverns minne.
-Den återställs vid omstart och behöver ersättas med en gemensam begränsning vid
-drift med flera serverinstanser. Lösenordsberäkningar begränsas också i antal.
+API-anrop begränsas per IP-adress innan JSON tolkas och innan databasen används. Gränserna finns i `rate-limit.js` och använder `express-rate-limit`:
+
+- Högst 300 API-anrop per minut totalt.
+- Högst 60 skrivande anrop per minut, gemensamt för POST, PUT, PATCH och DELETE. GET, HEAD och OPTIONS räknas bara mot totalgränsen.
+- Registrering har dessutom gränsen 10 försök per 15 minuter, inloggning 20, upplåsning av föräldrapanelen 10 och start av byggomgångar 30.
+
+Vid spärr svarar servern med status 429, ett JSON-fel och `Retry-After` som anger väntetiden i sekunder. Svaret får inte cachelagras. Ljud och bilder ligger utanför `/api` och räknas inte. Samma IP-kvot gäller över alla API-vägar och kan inte nollställas genom att byta cookie. Lösenordsberäkningar begränsas också i antal.
+
+Räknarna ligger i minnet per serverprocess och nollställs vid omstart. Vid drift med flera serverinstanser behövs en gemensam lagring, exempelvis Redis. Klienter som delar IP-adress delar också kvoten. Express litar inte på klientens egna proxyheaders. Vid drift bakom en reverse proxy måste `trust proxy` anpassas till den faktiska, betrodda proxyn och backend skyddas mot direkt åtkomst; sätt inte värdet till `true` utan att kontrollera nätverket. Större nätverksangrepp behöver även skydd hos driftleverantören.
+
+Se [paketets dokumentation](https://express-rate-limit.mintlify.app/reference/configuration) för minneslagring, IPv6 och proxyinställningar.
 
 Barnprofiler tar JSON med `nickname` (1–30 tecken) och `avatar` (en kod från
 avatarlistan). Vuxenkontot hämtas alltid från sessionen. En annan förälders profiler

@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { Router } from 'express'
+import { attemptLimit } from './rate-limit.js'
 
 const derive = promisify(scrypt)
 const cookieName = 'sprakpaddan_session'
@@ -55,31 +56,6 @@ function tokenHash(token) {
 export function sessionHash(req) {
     const token = sessionToken(req)
     return token ? tokenHash(token) : null
-}
-
-export function attemptLimit(maxAttempts) {
-    const attempts = new Map()
-    const windowMs = 15 * 60 * 1000
-
-    return (req, res, next) => {
-        const now = Date.now()
-        for (const [ip, entry] of attempts) {
-            if (entry.expires <= now) attempts.delete(ip)
-        }
-        let entry = attempts.get(req.ip)
-        if (!entry) {
-            if (attempts.size >= 10000) {
-                return res.status(429).json({ error: 'För många försök. Försök igen senare.' })
-            }
-            entry = { count: 0, expires: now + windowMs }
-            attempts.set(req.ip, entry)
-        }
-        if (++entry.count > maxAttempts) {
-            res.set('Retry-After', String(Math.ceil((entry.expires - now) / 1000)))
-            return res.status(429).json({ error: 'För många försök. Vänta 15 minuter och försök igen.' })
-        }
-        next()
-    }
 }
 
 function credentials(body) {

@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { Router } from 'express'
-import { authenticatedParent, attemptLimit, hashPassword, protectAccountRequests, sessionHash, verifyPassword } from './auth.js'
+import { attemptLimit } from './rate-limit.js'
+import { authenticatedParent, hashPassword, protectAccountRequests, sessionHash, verifyPassword } from './auth.js'
 
 const digest = (token) => createHash('sha256').update(token).digest('hex')
 const tokenFrom = (req) => /^[a-f0-9]{64}$/.test(req.get('X-Parent-Unlock') ?? '') ? req.get('X-Parent-Unlock') : null
