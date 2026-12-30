@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import ListenButton from './ListenButton'
 import LocalRecording from './LocalRecording'
 import HomeReturnButton from './HomeReturnButton'
+import ExerciseNavigation from './ExerciseNavigation'
 import ExerciseHeading from './ExerciseHeading'
 import SentenceWords from './SentenceWords'
 import { fetchExercise, publicAsset } from '../demo'
@@ -30,10 +31,11 @@ type PronunciationExerciseProps = {
 }
 
 function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable }: PronunciationExerciseProps) {
-    const { buttons, feedback, home, pronunciation, pronunciationCategories } = useTranslations()
+    const { buttons, choice, feedback, home, pronunciation, pronunciationCategories } = useTranslations()
     const [exerciseIndex, setExerciseIndex] = useState(0)
     const [savingCompletion, setSavingCompletion] = useState(false)
     const [error, setError] = useState<FeedbackState>('')
+    const finishHeading = useRef<HTMLHeadingElement>(null)
     const audioRef = useRef<HTMLAudioElement>(null)
     const recordingAudioRef = useRef<HTMLAudioElement>(null)
     const [recordingActive, setRecordingActive] = useState(false)
@@ -46,12 +48,14 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
     const [categories, setCategories] = useState<SoundCategory[]>([])
     const [categoryError, setCategoryError] = useState<FeedbackState>('')
     const [selectedCategory, setSelectedCategory] = useState<PronunciationCategory | null>(null)
-    const exercise = exercises[exerciseIndex % exercises.length]
+    const exercise = exercises[exerciseIndex]
+    const finished = exercises.length > 0 && exerciseIndex >= exercises.length
     const exerciseKey = `${childId}-${exercise?.id}-${exerciseIndex}`
 
     useEffect(() => {
         window.scrollTo(0, 0)
-    }, [selectedCategory])
+        if (finished) finishHeading.current?.focus()
+    }, [selectedCategory, finished])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -220,8 +224,12 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
 
     function nextSentence() {
         resetSentence()
-        if ((exerciseIndex + 1) % exercises.length === 0) setExercises(shuffle(exercises))
         setExerciseIndex((index) => index + 1)
+    }
+
+    function recordingReady(available: boolean) {
+        if (available && exerciseIndex === exercises.length - 1) nextSentence()
+        else setHasRecording(available)
     }
 
     function selectCategory(category: PronunciationCategory | null) {
@@ -279,20 +287,27 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
         )
     }
 
+    if (finished) return <>
+        <HomeReturnButton onClick={onReturnToStart} />
+        <ExerciseHeading title={home.pronunciation} />
+        <section className="pronunciation-card exercise-status-card" aria-labelledby="pronunciation-finished-title">
+            <h2 ref={finishHeading} id="pronunciation-finished-title" tabIndex={-1}>{choice.finished}</h2>
+            <p>{pronunciation.completed.replace('{count}', String(exercises.length))}</p>
+            <div className="reading-finish-actions">
+                <button type="button" className="exercise-button" onClick={() => selectCategory(null)}>{buttons.backToSounds}</button>
+                <button type="button" className="exercise-button" onClick={onReturnToStart}>{buttons.returnHome}</button>
+            </div>
+        </section>
+    </>
+
     const categoryName = selectedCategory.code === null
         ? pronunciationCategories.mixed
         : pronunciationCategories.soundName.replace('{symbol}', () => soundSymbol(selectedCategory.name))
 
     return (
         <>
-            <nav className="pronunciation-navigation" aria-label={pronunciation.navigation}>
-                <button type="button" className="exercise-button home-return-button"
-                    aria-label={buttons.backToSounds} title={buttons.backToSounds}
-                    onClick={() => selectCategory(null)} disabled={savingCompletion}>
-                    <span className="sound-return-icon" aria-hidden="true" />
-                </button>
-                <HomeReturnButton onClick={onReturnToStart} disabled={savingCompletion} />
-            </nav>
+            <ExerciseNavigation onBack={() => selectCategory(null)} backLabel={buttons.backToSounds}
+                onReturnHome={onReturnToStart} disabled={savingCompletion} />
             <ExerciseHeading title={home.pronunciation} />
             <div className="exercise-card-layout">
                 <section className="pronunciation-card pronunciation-exercise-card" aria-label={pronunciation.category.replace('{category}', () => categoryName)}>
@@ -324,12 +339,12 @@ function PronunciationExercise({ onReturnToStart, childId, onProfileUnavailable 
 
                             <LocalRecording key={exerciseKey} audioRef={recordingAudioRef}
                                 onStopExample={stopPlayback} onRecordingChange={setRecordingActive}
-                                onClipChange={setHasRecording} />
+                                onClipChange={recordingReady} />
                             {error && <p role="status">{feedback[error]}</p>}
                         </>
                     )}
                 </section>
-                {!loading && exercise && hasRecording && (
+                {!loading && exercise && hasRecording && exerciseIndex < exercises.length - 1 && (
                     <button type="button" className="exercise-button next-sentence-button"
                         onClick={nextSentence} disabled={savingCompletion || recordingActive}>
                         {buttons.nextSentence}

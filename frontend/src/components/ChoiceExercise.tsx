@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import ListenButton from './ListenButton'
 import SentenceWords from './SentenceWords'
 import HomeReturnButton from './HomeReturnButton'
+import ExerciseNavigation from './ExerciseNavigation'
 import ExerciseHeading from './ExerciseHeading'
 import { WordGameIcon, WordGameMascot, WordGameOptions, WordGamePicture, WordGameProgress } from './WordGameControls'
 import { getWordGameCard, matchesWordGameTheme, pictureChoices, type WordGameCard, type WordGameMode, type WordGameTheme } from '../data/wordGame'
@@ -56,6 +57,7 @@ type ChoiceItem = {
 }
 type ChoiceExerciseProps = {
     mode: ChoiceMode
+    onReturnToActivities?: () => void
     childId: number | null
     onReturnToStart: () => void
     onProfileUnavailable: () => void
@@ -103,7 +105,6 @@ function ChoiceQuestion({
         ? pictureChoices(picturePrompt, game.theme).map((card) => ({ id: card.id, text: card.word, card }))
         : shuffle(exercise.choices))
     const nextButton = useRef<HTMLButtonElement>(null)
-    const finishTimeout = useRef<number | undefined>(undefined)
     const isLastWordGameQuestion = game !== undefined && game.index === game.total - 1
     const runId = useRef<string | null>(null)
     const pendingAnswer = useRef<{ choiceId: number; requestId: string } | null>(null)
@@ -117,13 +118,18 @@ function ChoiceQuestion({
         const audio = audioRef.current
         return () => {
             audio?.pause()
-            window.clearTimeout(finishTimeout.current)
         }
     }, [])
 
     useEffect(() => {
-        if (correct) nextButton.current?.focus()
-    }, [correct])
+        if (!correct) return
+        if (mode === 'reading') {
+            nextButton.current?.focus()
+            return
+        }
+        const timer = window.setTimeout(onNext, 500)
+        return () => window.clearTimeout(timer)
+    }, [correct, mode, onNext])
 
     async function playAudio(source: string) {
         const audio = audioRef.current
@@ -165,15 +171,12 @@ function ChoiceQuestion({
     function applyAnswer(choiceId: number, isCorrect: boolean) {
         playFeedback(isCorrect)
         onAnswer(isCorrect)
-        if (isCorrect && isLastReadingQuestion) {
+        if (isCorrect && (isLastReadingQuestion || isLastWordGameQuestion)) {
             onNext()
             return
         }
         setSelectedChoice(choiceId)
         setAnswerResults((results) => ({ ...results, [choiceId]: isCorrect }))
-        if (isCorrect && isLastWordGameQuestion) {
-            finishTimeout.current = window.setTimeout(onNext, 500)
-        }
         if (!isCorrect) pendingAnswer.current = null
     }
 
@@ -215,11 +218,11 @@ function ChoiceQuestion({
 
     return (
         <div className="exercise-card-layout">
-            <section className={`pronunciation-card ${mode === 'wordgame' ? 'wordgame-card' : 'reading-card'}${picturePrompt ? ' wordgame-listening' : ''}`}>
+            {game && <WordGameProgress completed={game.index + Number(correct)} total={game.total} />}
+            <section className={`pronunciation-card ${mode === 'wordgame' ? `wordgame-card${picturePrompt ? ' wordgame-listening' : ''}` : 'reading-card'}`}>
                 <RoundStatus {...roundProgress} />
-                {game && <WordGameProgress completed={game.index + Number(correct)} total={game.total} />}
                 {mode === 'wordgame' ? (
-                    <>
+                    <div className="wordgame-task">
                         <div className="wordgame-prompt">
                             <h2>{picturePrompt ? wordGame.pickPicture : text.identifyImage}</h2>
                             {pictureAudio && (
@@ -241,7 +244,7 @@ function ChoiceQuestion({
                             </div>
                         )}
                         {imageError && <p role="alert">{text.imageError}</p>}
-                    </>
+                    </div>
                 ) : (
                     <div className="sentence-with-audio">
                         <p className="reading-sentence"><SentenceWords text={exercise.text ?? ''}
@@ -311,21 +314,19 @@ function ChoiceQuestion({
                 )}
                 {error && <p role="alert">{feedback[error]}</p>}
             </section>
-            {correct && !isLastWordGameQuestion && (
+            {correct && mode === 'reading' && (
                 <button ref={nextButton} type="button" className="exercise-button choice-next-button" onClick={() => {
                     audioRef.current?.pause()
                     feedbackRef.current?.pause()
                     onNext()
-                }}>{mode === 'reading' ? buttons.nextSentence : buttons.next}
-                    {game && <WordGameIcon type="next" />}
-                </button>
+                }}>{buttons.nextSentence}</button>
             )}
         </div>
     )
 }
 
-function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }: ChoiceExerciseProps) {
-    const { buttons, choice: text, feedback, home, readingLevel, wordGame } = useTranslations()
+function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable, onReturnToActivities }: ChoiceExerciseProps) {
+    const { buttons, choice: text, feedback, home, readingLevel, sentenceBuilder, wordGame } = useTranslations()
     const { api, loadError } = modes[mode]
     const apiUrl = childId === null ? `/api/${api}` : `/api/children/${childId}/${api}`
     const [demoReadingLevel, setDemoReadingLevel] = useState<1 | 2 | null>(null)
@@ -434,7 +435,10 @@ function ChoiceExercise({ mode, childId, onReturnToStart, onProfileUnavailable }
     return (
         <>
             <audio ref={feedbackRef} preload="none" />
-            <HomeReturnButton onClick={onReturnToStart} disabled={busy} />
+            {onReturnToActivities ? (
+                <ExerciseNavigation onBack={onReturnToActivities} backLabel={sentenceBuilder.changeActivity}
+                    onReturnHome={onReturnToStart} disabled={busy} />
+            ) : <HomeReturnButton onClick={onReturnToStart} disabled={busy} />}
             <ExerciseHeading title={mode === 'reading' ? home.reading : home.wordGame} />
             {choosingLevel ? (
                 <section className="pronunciation-card exercise-status-card" aria-labelledby="demo-reading-level-title">

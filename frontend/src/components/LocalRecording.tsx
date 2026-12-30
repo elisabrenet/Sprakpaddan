@@ -168,8 +168,8 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         {recording ? (
-                            <rect className="recording-indicator" x="6" y="6" width="12" height="12" rx="2"
-                                fill="currentColor" stroke="none" />
+                            <circle className="recording-indicator" cx="12" cy="12" r="6"
+                                fill="#f06464" stroke="currentColor" strokeWidth="1.5" />
                         ) : (
                             <>
                                 <rect x="9" y="3" width="6" height="12" rx="3" />
@@ -193,8 +193,8 @@ function LocalRecording({ audioRef, onStopExample, onRecordingChange, onClipChan
                     </button>
                 )}
             </div>
-            <p role="status" className={phase === 'idle' ? 'visually-hidden' : 'recording-status'}>{phase === 'requesting' ? status.requesting
-                : phase === 'recording' ? status.recording : phase === 'finishing' ? status.finishing : ''}</p>
+            <p role="status" className={recording ? 'recording-status' : 'visually-hidden'}>
+                {recording ? status.recording : ''}</p>
             {error && <p role="alert">{feedback[error]}</p>}
             <audio ref={audioRef} src={clipUrl || undefined} preload="none"
                 onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />

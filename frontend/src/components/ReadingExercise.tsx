@@ -16,12 +16,10 @@ export default function ReadingExercise({ onOpenPond, ...props }: Props) {
     const { home, sentenceBuilder: text } = useTranslations()
     const [activity, setActivity] = useState<'questions' | 'builder' | null>(null)
 
-    if (activity) return <>
-        {activity === 'builder' ? <SentenceBuilder {...props} onOpenPond={onOpenPond} /> : <ChoiceExercise mode="reading" {...props} />}
-        <button type="button" className="account-mode-button" onClick={() => setActivity(null)}>
-            {text.changeActivity}
-        </button>
-    </>
+    const exerciseProps = { ...props, onReturnToActivities: () => setActivity(null) }
+
+    if (activity === 'builder') return <SentenceBuilder {...exerciseProps} onOpenPond={onOpenPond} />
+    if (activity === 'questions') return <ChoiceExercise mode="reading" {...exerciseProps} />
 
     return <>
         <HomeReturnButton onClick={props.onReturnToStart} />

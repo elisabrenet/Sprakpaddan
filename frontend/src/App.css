@@ -325,7 +325,9 @@
 .pronunciation-exercise-card>p,
 .account-form p,
 .training-settings-form p,
-.parent-code-actions .account-mode-button {
+.parent-code-actions .account-mode-button,
+.wordgame-listening .wordgame-prompt,
+.builder-answer .builder-words {
   margin: 0;
 }
 
@@ -511,8 +513,7 @@
   text-align: center;
 }
 
-.parent-page>section+section,
-.pond-goals {
+.parent-page>section+section {
   margin-top: 28px;
 }
 
@@ -866,12 +867,20 @@
   gap: 16px;
 }
 
+.exercise-game-status,
+.pond-reward,
+.pond-goals li {
+  border: 2px solid var(--color-soft-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
 .exercise-game-status {
   justify-content: space-between;
   align-items: center;
   gap: 4px 8px;
   margin-bottom: 6px;
-  padding: 6px 8px;
+  padding: 10px 14px;
   color: #123f39;
 }
 
@@ -931,7 +940,10 @@
     animation: recording-pulse 1s ease-in-out infinite;
   }
   .wordgame-frog {
-    transition: left 240ms ease-out;
+    transition: left 320ms ease-out;
+  }
+  .wordgame-hop {
+    animation: wordgame-hop 320ms ease-out;
   }
 }
 
@@ -1065,15 +1077,37 @@
   cursor: default;
 }
 
+@keyframes wordgame-hop {
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+
 .wordgame-panel,
 .wordgame-card {
   --wordgame-ink: #123f39;
-  --wordgame-water: #236357;
   --wordgame-reed: #d3ebe0;
 }
 
-.training-page .wordgame-panel {
-  padding: clamp(10px, 2.8vw, 22px);
+.training-page .wordgame-panel,
+.training-page .wordgame-card {
+  padding: clamp(20px, 4vw, 28px);
+}
+
+.training-page .wordgame-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "status" "task" "answers";
+  gap: clamp(24px, 4vw, 32px);
+}
+
+.wordgame-task,
+.wordgame-answers {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wordgame-task {
+  grid-area: task;
 }
 
 .wordgame-banner {
@@ -1084,11 +1118,8 @@
   padding: clamp(12px, 4vw, 28px);
   border: 2px solid var(--wordgame-ink);
   border-radius: 10px;
-  background:
-    repeating-conic-gradient(#ffffff16 0% 25%, transparent 0% 50%) bottom / 16px 16px repeat-x,
-    radial-gradient(ellipse at 86% 45%, #72aa83 0%, transparent 54%),
-    var(--wordgame-water);
-  color: var(--color-on-button);
+  background-color: var(--wordgame-reed);
+  color: var(--wordgame-ink);
   text-align: left;
 }
 
@@ -1101,7 +1132,7 @@
   margin: 0;
   font-family: 'Pixelify Sans', Arial, sans-serif;
   font-size: clamp(1.35rem, 3.9vw, 2.35rem);
-  line-height: 1.05;
+  line-height: 1.2;
   text-align: inherit;
 }
 
@@ -1120,7 +1151,7 @@
 .wordgame-settings {
   display: grid;
   gap: clamp(26px, 4vw, 36px);
-  margin-top: 20px;
+  margin-top: 28px;
   text-align: left;
 }
 
@@ -1181,7 +1212,6 @@
 .wordgame-primary svg,
 .wordgame-prompt svg,
 .wordgame-hint-button svg,
-.wordgame-card + .choice-next-button svg,
 .pond-entry svg {
   flex-shrink: 0;
   width: 20px;
@@ -1221,7 +1251,6 @@
 
 .wordgame-primary,
 .wordgame-listen,
-.wordgame-card + .choice-next-button,
 .reading-question-audio,
 .wordgame-hint-button {
   display: inline-flex;
@@ -1232,7 +1261,6 @@
 
 .training-page .wordgame-primary,
 .training-page .wordgame-listen,
-.training-page .wordgame-card + .choice-next-button,
 .exercise-game-status strong {
   font-family: 'Pixelify Sans', Arial, sans-serif;
   font-size: 1.125rem;
@@ -1249,28 +1277,24 @@
 }
 
 .wordgame-progress {
-  width: 100%;
-  margin: 0 auto clamp(12px, 3vw, 22px);
+  width: min(100%, 640px);
 }
 
 .wordgame-pond {
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-items: end;
-  min-height: 56px;
-  padding-block: 6px;
-  border: 2px solid #5b9989;
-  border-radius: 8px;
-  background:
-    radial-gradient(ellipse at 10% 12px, #ffffff60 0 15%, transparent 18%) 0 0 / 46px 24px,
-    linear-gradient(#d5f1e7, #a4d5c9);
-  box-shadow: inset 0 -4px 0 #6da99955;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  min-height: 88px;
+  padding-block: 12px;
+  border: 2px solid var(--color-soft-border);
+  border-radius: 22px;
+  background-color: #cfe9df;
 }
 
 .wordgame-lily {
-  width: min(72%, 38px);
-  height: 15px;
+  width: min(76%, 48px);
+  height: 24px;
   border: 2px solid #27623f;
   border-radius: 45%;
   background-color: #bfdaa5;
@@ -1284,8 +1308,8 @@
 
 .wordgame-frog {
   position: absolute;
-  bottom: 13px;
-  width: 32px;
+  bottom: 30px;
+  width: clamp(32px, 5vw, 48px);
   transform: translateX(-50%);
 }
 
@@ -1296,29 +1320,29 @@
 }
 
 .wordgame-prompt {
-  margin: 0 auto 10px;
+  margin: 0 auto clamp(20px, 4vw, 28px);
   color: var(--wordgame-ink);
 }
 
 .wordgame-listen {
-  margin-top: clamp(20px, 4vw, 28px);
+  margin-top: clamp(24px, 4vw, 32px);
 }
 
-.wordgame-listening .exercise-game-status {
-  margin-bottom: 14px;
+.wordgame-card .exercise-game-status {
+  grid-area: status;
+  margin: 0;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 2px solid var(--color-soft-border);
+  border-radius: 0;
+  background-color: transparent;
 }
 
-.wordgame-listening .wordgame-progress {
-  margin-bottom: clamp(24px, 4vw, 36px);
-}
-
-.wordgame-listening .wordgame-answers {
-  margin-top: clamp(26px, 5vw, 36px);
-}
-
-.wordgame-listening .wordgame-hint-row,
-.wordgame-listening .wordgame-hint-button {
-  margin-top: clamp(22px, 4vw, 30px);
+.wordgame-card > [role="alert"],
+.wordgame-card .wordgame-hint-row,
+.wordgame-card .wordgame-hint-button {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .wordgame-picture {
@@ -1326,7 +1350,7 @@
   place-items: center;
   width: min(268px, 100%);
   min-height: clamp(128px, 22svh, 200px);
-  margin: 12px auto;
+  margin: 24px auto;
   border: 2px solid #5b9989;
   border-radius: 12px;
   background:
@@ -1344,10 +1368,10 @@
 }
 
 .wordgame-answers {
-  min-width: 0;
-  margin: 16px 0 0;
-  padding: 0;
-  border: 0;
+  grid-area: answers;
+  display: grid;
+  align-content: center;
+  margin: 0;
 }
 
 .wordgame-card .reading-choice {
@@ -1375,9 +1399,18 @@
   background-color: #f9e3dc;
 }
 
-.wordgame-picture-choices {
+.wordgame-card .reading-choices {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.wordgame-card:not(.wordgame-listening) .reading-choices {
+  width: min(100%, 260px);
+  justify-self: center;
+}
+
+.wordgame-card .wordgame-picture-choices {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 2.4vw, 18px);
 }
 
 .wordgame-picture-choices .reading-choice {
@@ -1415,7 +1448,6 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 14px;
 }
 
 .wordgame-hint-mascot {
@@ -1469,10 +1501,6 @@
 
 .wordgame-result .wordgame-secondary:hover {
   background: var(--wordgame-reed);
-}
-
-.wordgame-card+.choice-next-button {
-  min-width: min(160px, 100% - 4px);
 }
 
 .reading-choice .answer-icon-correct {
@@ -1828,14 +1856,34 @@
 }
 
 .builder-answer {
-  align-content: center;
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  min-height: 110px;
-  margin: 0;
-  padding: 16px;
+  min-height: 144px;
+  padding: 56px 16px;
   border: 2px dashed var(--color-soft-border);
   border-radius: 8px;
   background-color: var(--color-panel);
+}
+
+.builder-answer .builder-reset {
+  --control-background: transparent;
+  --control-hover: transparent;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border: 0;
+  box-shadow: none;
+  color: #216e5e;
+}
+
+.builder-answer .builder-reset:active {
+  transform: none;
+  box-shadow: none;
 }
 
 .builder-words > li {
@@ -1879,11 +1927,69 @@
   background-color: var(--color-option);
 }
 
+.training-page .pond-card {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pond-layout,
+.pond-tools {
+  display: grid;
+  gap: 20px;
+}
+
+.pond-workspace,
+.pond-collection,
+.pond-goals {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 20px);
+  border: 2px solid var(--color-soft-border);
+  border-radius: 16px;
+  background-color: var(--color-panel);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.pond-intro p {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.pond-tools h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  text-align: left;
+}
+
+.pond-help {
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-soft-border);
+}
+
+.pond-summary,
+.pond-save-note {
+  font-size: 0.9375rem;
+  color: #436357;
+}
+
+.pond-summary {
+  margin: 0 0 16px;
+}
+
+.pond-save-note {
+  margin: 12px 0 0;
+}
+
 .pond-scene {
   position: relative;
   isolation: isolate;
-  margin: 24px 0;
-  padding: clamp(8px, 2vw, 16px);
+  margin: 16px 0;
+  padding: 8px;
   border: 2px solid var(--color-soft-border);
   border-radius: 16px;
   background-color: #d4eee5;
@@ -1898,7 +2004,6 @@
   background-color: #b6dfcb;
 }
 
-.pond-slots,
 .pond-inventory,
 .pond-goals ul {
   display: grid;
@@ -1906,7 +2011,9 @@
 }
 
 .pond-slots {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .pond-slot,
@@ -1914,7 +2021,7 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  min-height: clamp(56px, 13vw, 80px);
+  min-height: clamp(44px, 12vw, 64px);
 }
 
 .pond-slot {
@@ -1943,7 +2050,7 @@
 
 .pond-slot svg,
 .pond-resident svg {
-  width: clamp(48px, 12vw, 80px);
+  width: clamp(36px, 10vw, 56px);
   max-width: 100%;
   height: auto;
 }
@@ -1951,7 +2058,7 @@
 .pond-decoration {
   display: inline-flex;
   flex-shrink: 0;
-  width: 52px;
+  width: 44px;
 }
 
 .pond-decoration svg {
@@ -1960,27 +2067,37 @@
   height: auto;
 }
 
+.pond-inventory {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+}
+
 .pond-inventory .reading-choice {
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 6px;
+  gap: 8px;
+  min-height: 112px;
+  padding: 12px 6px;
   font-size: 1rem;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .pond-inventory .reading-choice:disabled {
-  opacity: 0.5;
+  background-color: var(--color-surface);
+  color: #436357;
+  border-color: var(--color-soft-border);
+  box-shadow: none;
+}
+
+.pond-inventory strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 400;
 }
 
 .pond-reward {
   margin: 24px auto;
   padding: 20px;
-  border: 2px solid var(--color-soft-border);
-  border-radius: 12px;
-  background-color: var(--color-surface);
-}
-
-.pond-inventory {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
 }
 
 .pond-goals ul {
@@ -1990,25 +2107,35 @@
 }
 
 .pond-goals li {
-  padding: 12px;
-  border: 2px solid var(--color-soft-border);
-  border-radius: 10px;
-  background-color: var(--color-surface);
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
 }
 
-.pond-inventory strong,
 .pond-goals strong {
-  display: block;
-  margin-block: 8px;
+  font-size: 1.0625rem;
 }
 
 .pond-goals progress {
-  display: block;
   width: 100%;
+  height: 10px;
   accent-color: #216e5e;
 }
 
 @media (min-width: 640px) {
+  .pond-inventory {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pond-goals ul,
+  .parent-account-card>.parent-account-actions,
+  .parent-page .child-profile-list,
+  .child-profile-actions.child-profile-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .sentence-with-audio {
     --sentence-min-size: 1.25rem;
   }
@@ -2026,14 +2153,8 @@
   }
 
   .parent-account-card>.parent-account-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 480px;
     margin-inline: auto;
-  }
-
-  .parent-page .child-profile-list,
-  .child-profile-actions.child-profile-menu {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .parent-page .child-profile-list>li {
@@ -2090,21 +2211,31 @@
 
 @media (min-width: 1024px) {
 
-  .app-page-training > .pond-page {
+  .app-page-training > .pond-page,
+  .app-page-training > .wordgame-page {
     max-width: 1120px;
   }
 
-  .training-page .pond-card {
-    width: 100%;
-    max-width: none;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
+  .training-page .wordgame-card:not(.wordgame-listening) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "status status" "prompt prompt" "task answers";
+  }
+
+  .wordgame-card:not(.wordgame-listening) .wordgame-task {
+    display: contents;
+  }
+
+  .wordgame-card:not(.wordgame-listening) .wordgame-prompt {
+    grid-area: prompt;
+    margin: 0;
+  }
+
+  .wordgame-card:not(.wordgame-listening) .wordgame-picture {
+    grid-area: task;
+    margin: 0 auto;
   }
 
   .pond-layout {
-    display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(420px, 1fr);
     align-items: start;
     gap: 24px;
@@ -2113,28 +2244,28 @@
   .pond-workspace,
   .pond-collection,
   .pond-goals {
-    margin: 0;
-    padding: 14px;
-    border: 2px solid var(--color-soft-border);
-    border-radius: 12px;
-    background-color: var(--color-panel);
-    text-align: left;
+    padding: 16px;
   }
 
-  .pond-intro p {
-    margin: 0;
-    line-height: 1.45;
+  .pond-tools {
+    gap: 12px;
+  }
+
+  .pond-tools h2 {
+    margin-bottom: 10px;
+    font-size: 1.125rem;
+  }
+
+  .pond-goals li {
+    gap: 6px;
+    padding: 12px;
   }
 
   .pond-scene {
-    margin: 8px 0;
+    margin: 12px 0;
     padding: 0;
     border: 0;
     background: transparent;
-  }
-
-  .pond-slots {
-    gap: 8px;
   }
 
   .pond-slot,
@@ -2147,89 +2278,22 @@
     width: clamp(36px, 6svh, 48px);
   }
 
-  .pond-help {
-    margin: 12px 0 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--color-soft-border);
-    line-height: 1.4;
-  }
-
   .pond-workspace .reading-finish-actions > button {
     margin-top: 0;
   }
 
-  .pond-tools {
-    display: grid;
-    gap: 12px;
-  }
-
-  .pond-tools h2 {
-    margin-bottom: 8px;
-    font-size: 1.125rem;
-    text-align: left;
-  }
-
-  .pond-summary,
-  .pond-save-note {
-    font-size: 0.875rem;
-    line-height: 1.4;
-    color: #436357;
-  }
-
-  .pond-summary {
-    margin: 0 0 12px;
-  }
-
-  .pond-save-note {
-    margin: 8px 0 0;
-  }
-
   .pond-inventory {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .pond-inventory .reading-choice {
-    min-height: 96px;
-    max-height: 112px;
-    aspect-ratio: 1.2;
-    padding: 6px;
-    text-align: center;
-  }
-
-  .pond-inventory .reading-choice:disabled {
-    opacity: 1;
-    background-color: var(--color-surface);
-    color: #436357;
-    border-color: var(--color-soft-border);
-    box-shadow: none;
-  }
-
-  .pond-inventory .pond-decoration {
-    width: 36px;
-  }
-
-  .pond-inventory strong {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 400;
-  }
-
-  .pond-goals ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
-  .pond-goals li {
-    padding: 6px;
+  .pond-inventory .reading-choice {
+    gap: 4px;
+    min-height: 96px;
+    padding: 4px;
   }
 
-  .pond-goals strong {
-    margin-block: 4px;
-  }
-
-  .pond-goals progress {
-    height: 8px;
+  .pond-inventory .pond-decoration {
+    width: 32px;
   }
 
   .home-shell {

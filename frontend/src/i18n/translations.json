@@ -89,6 +89,7 @@
             "loading": "Hämtar övningar…",
             "empty": "Det finns inga övningar i den här kategorin ännu.",
             "instructions": "Lyssna på meningen och spela in dig själv!",
+            "completed": "Du har övat på {count} meningar!",
             "missingAudio": "Den här meningen saknar ljud just nu."
         },
         "choice": {
@@ -127,7 +128,7 @@
             },
             "empty": "Det finns inga frågor för det här valet. Prova ett annat tema eller spelsätt.",
             "singleMission": "Hjälp grodan lösa en fråga!",
-            "start": "Starta uppdraget",
+            "start": "Starta",
             "listen": "Lyssna på ordet",
             "pickPicture": "Lyssna och hitta bilden",
             "hint": "Be grodan om en ledtråd",
@@ -157,9 +158,7 @@
             }
         },
         "recording": {
-            "requesting": "Väntar på mikrofonen…",
-            "recording": "Spelar in…",
-            "finishing": "Förbereder inspelningen…"
+            "recording": "Spelar in…"
         },
         "account": {
             "loading": "Hämtar konto…",
@@ -324,7 +323,6 @@
             "check": "Kolla meningen",
             "clear": "Börja om meningen",
             "tryAgain": "Inte riktigt än. Lyssna igen och prova att flytta orden.",
-            "progress": "Mening {current} av {total}",
             "completed": "Du har byggt {count} meningar!",
             "loadError": "Meningarna kunde inte hämtas. Försök igen.",
             "empty": "Det finns inga meningar med ljud här ännu."
@@ -457,6 +455,7 @@
             "loading": "Loading exercises…",
             "empty": "There are no exercises in this category yet.",
             "instructions": "Listen to the sentence and record yourself!",
+            "completed": "You practised {count} sentences!",
             "missingAudio": "Audio for this sentence is currently unavailable."
         },
         "choice": {
@@ -495,7 +494,7 @@
             },
             "empty": "There are no questions for this selection. Try another theme or game mode.",
             "singleMission": "Help the frog solve one question!",
-            "start": "Start the mission",
+            "start": "Start",
             "listen": "Listen to the word",
             "pickPicture": "Listen and find the picture",
             "hint": "Ask the frog for a clue",
@@ -525,9 +524,7 @@
             }
         },
         "recording": {
-            "requesting": "Waiting for the microphone…",
-            "recording": "Recording…",
-            "finishing": "Preparing the recording…"
+            "recording": "Recording…"
         },
         "account": {
             "loading": "Loading account…",
@@ -692,7 +689,6 @@
             "check": "Check the sentence",
             "clear": "Start the sentence again",
             "tryAgain": "Not quite yet. Listen again and try moving the words.",
-            "progress": "Sentence {current} of {total}",
             "completed": "You have built {count} sentences!",
             "loadError": "Could not load the sentences. Try again.",
             "empty": "There are no sentences with sound here yet."

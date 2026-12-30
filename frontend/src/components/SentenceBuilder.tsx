@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import HomeReturnButton from './HomeReturnButton'
+import ExerciseNavigation from './ExerciseNavigation'
 import ExerciseHeading from './ExerciseHeading'
 import ListenButton from './ListenButton'
-import SentenceWords from './SentenceWords'
 import { PondReward } from './Pond'
 import { fetchExercise, isDemo, publicAsset } from '../demo'
 import { useTranslations } from '../i18n'
@@ -12,16 +11,17 @@ import wordAudio from '../data/wordAudio.json'
 
 type Exercise = { id: number; text: string; audio: string | null }
 type Props = {
+    onReturnToActivities: () => void
     onOpenPond: () => void
     childId: number | null
     onReturnToStart: () => void
     onProfileUnavailable: () => void
 }
 
-function SentenceQuestion({ exercise, current, total, onNext }: {
-    exercise: Exercise; current: number; total: number; onNext: () => void
+function SentenceQuestion({ exercise, isLast, onNext }: {
+    exercise: Exercise; isLast: boolean; onNext: () => void
 }) {
-    const { sentenceBuilder: text, buttons, choice, feedback } = useTranslations()
+    const { sentenceBuilder: text, buttons, feedback } = useTranslations()
     const words = sentenceWordList(exercise.text)
     const [bank] = useState(() => {
         const order = shuffle(words.map((_, index) => index))
@@ -32,15 +32,11 @@ function SentenceQuestion({ exercise, current, total, onNext }: {
     const [audioError, setAudioError] = useState(false)
     const audioRef = useRef<HTMLAudioElement>(null)
     const nextButton = useRef<HTMLButtonElement>(null)
-    const finishTimeout = useRef<number | undefined>(undefined)
     const correct = result === 'correct'
 
     useEffect(() => {
         const audio = audioRef.current
-        return () => {
-            audio?.pause()
-            window.clearTimeout(finishTimeout.current)
-        }
+        return () => audio?.pause()
     }, [])
 
     useEffect(() => {
@@ -77,49 +73,53 @@ function SentenceQuestion({ exercise, current, total, onNext }: {
         const matches = matchesSentenceOrder(words, selected)
         setResult(matches ? 'correct' : 'incorrect')
         void playAudio(matches ? '/audio/ratt.mp3' : '/audio/fel.mp3', 0.1)
-        if (matches && current === total) finishTimeout.current = window.setTimeout(onNext, 500)
+        if (matches && isLast) onNext()
     }
 
     return <div className="exercise-card-layout">
         <section className="pronunciation-card pronunciation-exercise-card">
-            <p>{text.progress.replace('{current}', String(current)).replace('{total}', String(total))}</p>
             <p className="pronunciation-instruction">{text.instructions}</p>
             <div className="sentence-with-audio">
                 <ListenButton onClick={() => { if (exercise.audio) void playAudio(exercise.audio) }}
                     disabled={!exercise.audio} />
                 <p>{text.undoInstruction}</p>
-                <ol className="builder-words builder-answer" lang="sv" aria-label={text.yourSentence}>
-                    {selected.length === 0 && <li>{text.placeholder}</li>}
-                    {selected.map((id) => <li key={id}>
-                        <button type="button" className="reading-choice" disabled={correct}
-                            aria-label={text.removeWord.replace('{word}', () => words[id])}
-                            onClick={() => moveWord(id)}>{words[id]}</button>
-                    </li>)}
-                </ol>
+                <div className="builder-answer">
+                    <button type="button" className="listen-icon-button builder-reset"
+                        aria-label={text.clear} title={text.clear} disabled={correct || selected.length === 0}
+                        onClick={() => { setSelected([]); setResult(null) }}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="m9 10-5 5 5 5M4 15h11a5 5 0 0 0 0-10h-3" />
+                        </svg>
+                    </button>
+                    <ol className="builder-words" lang="sv" aria-label={text.yourSentence}>
+                        {selected.length === 0 && <li>{text.placeholder}</li>}
+                        {selected.map((id) => <li key={id}>
+                            <button type="button" className="reading-choice" disabled={correct}
+                                aria-label={text.removeWord.replace('{word}', () => words[id])}
+                                onClick={() => moveWord(id)}>{words[id]}</button>
+                        </li>)}
+                    </ol>
+                </div>
             </div>
             <div className="builder-words" lang="sv" role="group" aria-label={text.wordBank}>
                 {bank.map((id) => <button key={id} type="button" className="reading-choice"
                     disabled={correct || selected.includes(id)} onClick={() => moveWord(id)}>{words[id]}</button>)}
             </div>
-            <div className="reading-finish-actions">
+            {!correct && <div className="reading-finish-actions">
                 <button type="button" className="exercise-button" onClick={checkSentence}
-                    disabled={correct || selected.length !== words.length}>{text.check}</button>
-                <button type="button" className="account-mode-button" disabled={correct || selected.length === 0}
-                    onClick={() => { setSelected([]); setResult(null) }}>{text.clear}</button>
-            </div>
-            {result && <p role="status">{correct ? choice.correct : text.tryAgain}</p>}
-            {correct && <p className="reading-sentence" lang="sv">
-                <SentenceWords text={exercise.text} onPlay={(path) => void playAudio(path)} />
-            </p>}
+                    disabled={selected.length !== words.length}>{text.check}</button>
+            </div>}
+            {result === 'incorrect' && <p role="status">{text.tryAgain}</p>}
             {audioError && <p role="alert">{feedback.audioPlay}</p>}
             <audio ref={audioRef} preload="none" />
         </section>
-        {correct && current < total && <button ref={nextButton} type="button"
+        {correct && !isLast && <button ref={nextButton} type="button"
             className="exercise-button choice-next-button" onClick={onNext}>{buttons.nextSentence}</button>}
     </div>
 }
 
-export default function SentenceBuilder({ childId, onReturnToStart, onProfileUnavailable, onOpenPond }: Props) {
+export default function SentenceBuilder({ childId, onReturnToStart, onProfileUnavailable, onOpenPond, onReturnToActivities }: Props) {
     const { sentenceBuilder: text, buttons, choice, pronunciation } = useTranslations()
     const [runId, setRunId] = useState(() => crypto.randomUUID())
     const [exercises, setExercises] = useState<Exercise[]>([])
@@ -161,7 +161,8 @@ export default function SentenceBuilder({ childId, onReturnToStart, onProfileUna
     }, [index, finished])
 
     return <>
-        <HomeReturnButton onClick={onReturnToStart} />
+        <ExerciseNavigation onBack={onReturnToActivities} backLabel={text.changeActivity}
+            onReturnHome={onReturnToStart} />
         <ExerciseHeading title={text.title} />
         {loadState === 'loading' ? <p role="status">{pronunciation.loading}</p> : loadState === 'error' ? (
             <section className="pronunciation-card exercise-status-card">
@@ -190,7 +191,7 @@ export default function SentenceBuilder({ childId, onReturnToStart, onProfileUna
             </section>
         ) : round[index] ? (
             <SentenceQuestion key={`${round[index].id}-${index}`} exercise={round[index]}
-                current={index + 1} total={round.length} onNext={() => setIndex((current) => current + 1)} />
+                isLast={index === round.length - 1} onNext={() => setIndex((current) => current + 1)} />
         ) : <section className="pronunciation-card exercise-status-card"><p role="status">{text.empty}</p></section>}
     </>
 }

@@ -64,17 +64,18 @@ export function WordGameOptions({ game, theme, count, onGameChange, onThemeChang
 
 export function WordGameProgress({ completed, total }: { completed: number; total: number }) {
     const { wordGame } = useTranslations()
+    const frogPosition = 100 * (completed + 0.5) / (total + 1)
     return (
         <div className="wordgame-progress">
             <p className="visually-hidden" role="status">
                 {wordGame.progress.replace('{completed}', String(completed)).replace('{total}', String(total))}
             </p>
-            <div className="wordgame-pond" aria-hidden="true"
-                style={{ gridTemplateColumns: `repeat(${total + 1}, minmax(0, 1fr))` }}>
-                <div className="wordgame-frog" style={{ left: 100 * (completed + 0.5) / (total + 1) + '%' }}><WordGameMascot variant="speech" /></div>
-                <span />
-                {Array.from({ length: total }, (_, index) => (
-                    <span key={index} className="wordgame-lily" data-done={index < completed} />
+            <div className="wordgame-pond" aria-hidden="true">
+                <div className="wordgame-frog" style={{ left: `${frogPosition}%` }}>
+                    <WordGameMascot key={completed} className={completed > 0 ? 'wordgame-hop' : undefined} variant="speech" />
+                </div>
+                {Array.from({ length: total + 1 }, (_, index) => (
+                    <span key={index} className="wordgame-lily" data-done={index > 0 && index <= completed} />
                 ))}
             </div>
         </div>

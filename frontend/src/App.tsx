@@ -91,7 +91,7 @@ function AppContent({ language, setLanguage }: {
     return (
       <div className="app-page app-page-training">
         <LanguagePicker language={language} onChange={setLanguage} />
-        <main className={`start-page training-page${page === 'parent' ? ' parent-page' : page === 'pond' ? ' pond-page' : ''}`}>
+        <main className={`start-page training-page ${page}-page`}>
           {page === 'profiles' && (
             <ChildProfilePicker onReturnToStart={returnHome}
               onParentPanel={() => setPage('parent')} onSessionExpired={sessionEnded}
